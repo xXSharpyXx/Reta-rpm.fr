@@ -484,6 +484,74 @@ export function workoutMeta(S, workoutId) {
   };
 }
 
+/* ---------- the session just finished, for the next-session task ---------- */
+export const NEXT_HISTORY = 8;
+// A set as the next-session task reads it: the numbers, how it was taken, and its type, because
+// a drop set is a lighter set added on purpose, not a plan change (cleanSet leaves type out).
+function nextSet(s) {
+  const o = cleanSet(s);
+  if (typeof s.type === 'string' && s.type) o.type = word(s.type, 16);
+  if (Array.isArray(s.drops) && s.drops.length) {
+    o.drops = s.drops.slice(0, 6).filter(d => d && typeof d === 'object').map(d => {
+      const r = {};
+      for (const k of ['w', 'r']) if (num(d[k]) !== undefined) r[k] = d[k];
+      return r;
+    });
+  }
+  return o;
+}
+const nextModeOf = en => {
+  const sets = setsOf(en);
+  if (en.target?.mode === 'cardio' || sets.some(s => num(s.min) !== undefined)) return 'cardio';
+  if (en.target?.mode === 'time' || sets.some(s => num(s.sec) !== undefined)) return 'time';
+  return 'reps';
+};
+const workingSets = en => setsOf(en).filter(s => s.done && !isWarmupSet(s) && s.type !== 'drop' && s.type !== 'dropset');
+function nextSession(S, workoutId) {
+  const w = findWorkout(S, workoutId);
+  if (!w) return null;
+  const all = (S.workouts || []).filter(x => x && x.d);
+  const before = all.slice(0, Math.max(0, all.indexOf(w)));
+  const cfgs = new Map();
+  (S.routines || []).forEach(r => (r.ex || []).forEach(e => { if (e && !cfgs.has(e.id)) cfgs.set(e.id, e); }));
+  const agg = aggregates(S, [w]);
+  const stalls = new Map(agg.exercises.map(e => [e.id, e.stalls]));
+  return {
+    id: ident(w.id) || null,
+    d: day(w.d),
+    name: word(w.name, NAME_MAX),
+    unit: word(S.unit, 8) || 'kg',
+    noProg: w.noProg === true || w.deload === true,
+    ...(w.note ? { note: String(w.note).slice(0, NOTE_MAX) } : {}),
+    entries: entriesOf(w).slice(0, MAX_ENTRIES_TODAY).map(en => {
+      const cfg = cfgs.get(en.id) || {};
+      const tgt = targetOf(en) || {};
+      const top = workingSets(en).reduce((m, s) => Math.max(m, Number(s.w) || 0), 0);
+      return {
+        id: ident(en.id),
+        name: libraryName(en.id),
+        mode: nextModeOf(en),
+        top,
+        ...(cfg.inc > 0 ? { inc: cfg.inc } : {}),
+        plan: {
+          sets: num(cfg.sets) ?? tgt.sets, reps: num(cfg.reps) ?? tgt.reps,
+          repsMin: num(cfg.repsMin) ?? tgt.reps, repsMax: num(cfg.repsMax) ?? num(cfg.reps) ?? tgt.reps,
+          weight: num(cfg.weight) ?? tgt.weight, sec: num(cfg.sec) ?? tgt.sec, min: num(cfg.min),
+          prog: policy(cfg.prog) ? cfg.prog : null,
+          ...(en.noProg === true || cfg.noProg === true ? { noProg: true } : {})
+        },
+        stalls: stalls.get(ident(en.id)) || 0,
+        ...(en.note ? { note: String(en.note).slice(0, NOTE_MAX) } : {}),
+        today: setsOf(en).slice(0, MAX_SETS_PER_ENTRY).map(nextSet),
+        previous: before.filter(x => entriesOf(x).some(e => e.id === en.id)).slice(-NEXT_HISTORY).map(x => ({
+          d: day(x.d),
+          sets: setsOf(entriesOf(x).find(e => e.id === en.id)).slice(0, MAX_SETS_PER_ENTRY).map(nextSet)
+        }))
+      };
+    })
+  };
+}
+
 /**
  * Build a job payload.
  *
@@ -501,7 +569,7 @@ export function build(S, opts = {}) {
   const profile = opts.intake || coach.profile || null;
   const p = {
     coach_contract: CONTRACT,
-    task: opts.kind === 'review' ? 'review' : opts.kind === 'debrief' ? 'debrief' : opts.kind === 'ask' ? 'ask' : 'create',
+    task: opts.kind === 'review' ? 'review' : opts.kind === 'debrief' ? 'debrief' : opts.kind === 'ask' ? 'ask' : opts.kind === 'next' ? 'next' : 'create',
     meta: {
       profile: opts.handle,
       // Both are short codes in any real state; cut anyway, since the state is the client's.
@@ -537,7 +605,9 @@ export function build(S, opts = {}) {
     .slice(-15);
   if (declined.length) p.previouslyDeclined = declined;
 
-  if (opts.kind === 'debrief') {
+  if (opts.kind === 'next') {
+    p.session = nextSession(S, opts.workoutId);
+  } else if (opts.kind === 'debrief') {
     // One session, read closely: the workout itself, the last few times the same routine was
     // trained, and the stall picture for the exercises in it. No library — a debrief changes
     // nothing and names nothing new.
@@ -615,7 +685,7 @@ export function build(S, opts = {}) {
       p.userNote = String(opts.refine).slice(0, MAX_NOTE_CHARS);
     }
   }
-  if (opts.kind !== 'debrief') {
+  if (opts.kind !== 'debrief' && opts.kind !== 'next') {
     const said = conversation(coach, [opts.note, opts.refine]);
     if (said.length) p.conversation = said;
   }
