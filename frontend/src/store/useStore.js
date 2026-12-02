@@ -112,6 +112,7 @@ export const DEF = {
   exWeights: {}, workouts: [], active: null, customEx: [], gifSize: 'full',
   // Stats activity heatmap metric. Profiles without this key continue to open on time.
   heatmapMetric: 'time',
+  homeWidgets: null,   // { order, hidden } of the cards under Home's calendar (lib/home-layout.js)
   // Settings → Units → "Count warm-ups in volume" (#719): off keeps volume to work sets.
   volumeWarmups: false,
   // How the active workout is laid out — 'cards' (one exercise at a time with Prev/Next),
