@@ -17,7 +17,7 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [claude/charming-dijkstra-e5aj5s]
+    branches: [salles-et-da, claude/charming-dijkstra-e5aj5s]
 
 permissions:
   contents: read
@@ -51,10 +51,19 @@ jobs:
         working-directory: frontend
       - name: Build the APK
         working-directory: frontend/android
-        run: bash ../../scripts/gradle-annotate.sh --no-daemon :app:assembleSideloadDebug
+        run: bash ../../scripts/gradle-annotate.sh --no-daemon -PnoWear :app:assembleSideloadDebug
       - name: Keep the APK
         uses: actions/upload-artifact@v4
         with:
           name: reta-rpm-apk
           path: frontend/android/app/build/outputs/apk/sideload/debug/*.apk
+          if-no-files-found: error
+      - name: Test and build the watch APK
+        working-directory: frontend/android
+        run: bash ../../scripts/gradle-annotate.sh --no-daemon :wear:testDebugUnitTest :wear:assembleDebug
+      - name: Keep the watch APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: reta-rpm-wear-apk
+          path: frontend/android/wear/build/outputs/apk/debug/*.apk
           if-no-files-found: error

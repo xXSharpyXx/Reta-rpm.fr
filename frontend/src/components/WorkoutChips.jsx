@@ -23,7 +23,7 @@ const STATE_WORD = { done: () => t('Finished'), partial: () => t('Started'), tod
 const LIFT_MS = 450
 const SCROLL_SLOP = 8
 
-export default function WorkoutChips({ entries, cur, onPick, onReorder }) {
+export default function WorkoutChips({ entries, cur, onPick, onAdd, onReorder }) {
   const strip = useRef(null)
   const press = useRef(null)      // { i, x0, timer, active, to, el, id }
   const justDragged = useRef(false)
@@ -105,5 +105,7 @@ export default function WorkoutChips({ entries, cur, onPick, onReorder }) {
         <span>{c.n}</span>{c.unit.length > 1 && <Icon name="link" />}
       </button>
     })}
+    {/* Under the last number: one more exercise, without the header's menu. */}
+    {onAdd && <button type="button" className="wchip add" aria-label={t('Add exercise')} title={t('Add exercise')} onClick={onAdd}><Icon name="plus" /></button>}
   </nav>
 }

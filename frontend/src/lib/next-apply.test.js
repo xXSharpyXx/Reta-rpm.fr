@@ -32,3 +32,12 @@ describe('nextApply', () => {
     expect(nextPlanFor(s, 'a')).toMatchObject({ w: 60 })
   })
 })
+
+describe('nextApply and a choice already applied', () => {
+  it('leaves an exercise the lifter applied on the plan page alone', () => {
+    const s = { nextPlan: {}, workouts: [{ id: 'w1', entries: [{ id: 'a', next: { w: 50, r: 10 } }] }] }
+    nextApply(s, result, 'w1', 1000)
+    expect(nextPlanFor(s, 'a')).toBeNull()
+    expect(nextPlanFor(s, 'b')).toBeTruthy()
+  })
+})
