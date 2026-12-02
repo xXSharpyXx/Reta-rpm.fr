@@ -19,6 +19,8 @@ import { dayNoteOf } from '../lib/day-notes.js'
 import { weighInAt } from '../lib/bodyweight.js'
 import WeightRate from '../components/WeightRate.jsx'
 import { SeasonDeco } from '../components/Seasonal.jsx'
+import SwipeCards from '../components/SwipeCards.jsx'
+import { dayShift, clampDayOffset, DAY_SWIPE_SPAN } from '../lib/home-days.js'
 
 // Home = what to do now + a quick glance. Deep charts & history live in Stats.
 export default function Home() {
@@ -28,6 +30,8 @@ export default function Home() {
   // The banner switched off and the sync stuck: a dot on the gear (Settings → Show connection status).
   const trouble = useConnectionTrouble()
   const [weekOffset, setWeekOffset] = useState(0)
+  // The day shown under the week strip, as days from today. A swipe on that row moves it by one.
+  const [dayOff, setDayOff] = useState(0)
 
   const today = new Date()
   // A weekday can hold several routines. `todayRoutines` is the whole day; `routine` is the
@@ -67,7 +71,7 @@ export default function Home() {
     const eff = effectiveRoutineIds(S, iso).length > 0, ovr = S.dayPlan[iso] !== undefined, done = doneDays.has(iso)
     // A day off with a note (#261) reads as excused, not as a plan that went by.
     const dot = done ? ' done' : dayNoteOf(S, iso) ? ' noted' : ovr && eff ? ' ovr' : eff ? ' plan' : ''
-    strip.push(<div key={i} className={'wday' + (iso === todayISO() ? ' today' : '')} {...tappable(() => dayOverrideSheet(iso))}>
+    strip.push(<div key={i} className={'wday' + (iso === todayISO() ? ' today' : '') + (iso === isoOf(dayShift(today, dayOff)) ? ' picked' : '')} {...tappable(() => dayOverrideSheet(iso))}>
       <div className="lbl">{t(DAYS[d.getDay()])}</div><div className="num">{d.getDate()}</div><div className={'dot' + dot} /></div>)
   }
   const wkEnd = new Date(wkStart); wkEnd.setDate(wkStart.getDate() + 6)
@@ -104,6 +108,57 @@ export default function Home() {
   // already in progress wins, as on the today row — starting another would overwrite it.
   const onQueueStart = id => { if (S.active) nav('/workout'); else startFlow([id]) }
 
+  const goDay = off => {
+    const next = clampDayOffset(off)
+    setDayOff(next)
+    // The strip follows the day, so the week being shown is always the week of the day.
+    setWeekOffset(Math.floor((next + weekDayOffset(today.getDay(), ws)) / 7))
+  }
+  // One row per day: today's is the one that starts, resumes or reports the session; any other
+  // day shows its plan and opens that day's sheet.
+  const otherDay = off => {
+    const d = dayShift(today, off)
+    const iso = isoOf(d)
+    const routines = effectiveRoutines(S, iso)
+    const did = S.workouts.filter(w => w.d === iso)
+    return <div className="today-row" data-day-row={iso} {...tappable(() => dayOverrideSheet(iso))}>
+      <div className="row" style={{ gap: 9, minWidth: 0 }}>
+        <span className="lrow-i" style={{ background: did.length ? 'var(--surface-3)' : routines.length ? 'var(--acc)' : 'var(--surface-3)' }}>
+          <Icon name={did.length ? 'checkCircle' : routines.length ? glyphOf(routines[0].emoji) : 'moon'} style={did.length ? { color: 'var(--green)' } : undefined} />
+        </span>
+        <div style={{ minWidth: 0 }}>
+          <div className="lbl2">{d.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'short' })}</div>
+          <div className="ttl">{did.length ? did.map(w => w.name).filter(Boolean).join(' + ') || t('Workout done')
+            : routines.length ? routines.map(r => r.name).join(' + ') : t('Rest day')}</div>
+        </div>
+      </div>
+      {did.length ? <span className="tag" style={{ color: 'var(--green)', background: 'color-mix(in srgb,var(--green) 16%,transparent)' }}>{t('Done')}</span>
+        : routines.length ? <MiniBodyMap routines={routines} body={S.body} /> : <Icon name="plus" className="chev" />}
+    </div>
+  }
+  const dayRow = off => (off === 0 ? todayRow : otherDay(off))
+  const todayRow = (
+      <div className="today-row" {...tappable(onToday)}>
+        <div className="row" style={{ gap: 9, minWidth: 0 }}>
+          <span className="lrow-i" style={{ background: S.active ? 'var(--orange)' : doneToday ? 'var(--surface-3)' : routine ? 'var(--acc)' : 'var(--surface-3)' }}>
+            <Icon name={S.active ? (editingSaved ? 'pencil' : 'play') : doneToday ? 'checkCircle' : routine ? glyphOf(routine.emoji) : 'moon'}
+              style={doneToday && !S.active ? { color: 'var(--green)' } : undefined} />
+          </span>
+          <div style={{ minWidth: 0 }}>
+            <div className="lbl2">{t('Today')}</div>
+            <div className="ttl">{S.active ? (editingSaved ? S.active.name : t('{0} (in progress)', S.active.name))
+              : doneToday ? (doneToday.name ? t('{0} (done)', doneToday.name) : t('Workout done'))
+              : routine ? todayName : t('Rest day')}{todayOvr && routine && !doneToday ? ' · ' + t('rescheduled') : ''}</div>
+            {next && !doneToday && <div className="ss">{t('Next session: {0}, {1}', t(DAYN[next.weekday]), next.routine.name)}</div>}
+          </div>
+        </div>
+        {S.active ? <span className="tag" style={{ color: 'var(--orange)', background: 'color-mix(in srgb,var(--orange) 16%,transparent)' }}>{editingSaved ? t('Edit') : t('Resume')}</span>
+          : doneToday ? <span className="tag" style={{ color: 'var(--green)', background: 'color-mix(in srgb,var(--green) 16%,transparent)' }}>{t('Done')}</span>
+          : routine ? <span className="row" style={{ gap: 8 }}><MiniBodyMap routines={todayRoutines} body={S.body} /><span className="tag acc">{t('Start')}</span></span>
+          : <Icon name="plus" className="chev" />}
+      </div>
+  )
+
   return <div className="narrow">
     <div className="hdr">
       <SeasonDeco spot="header-bats" />
@@ -131,24 +186,11 @@ export default function Home() {
           routine name behind a green Start tag and read as still outstanding (issue #4).
           An in-progress session still wins — that one is happening right now. Tapping the
           row keeps working, so a second session in one day is a tap away, just not urged. */}
-      <div className="today-row" {...tappable(onToday)}>
-        <div className="row" style={{ gap: 9, minWidth: 0 }}>
-          <span className="lrow-i" style={{ background: S.active ? 'var(--orange)' : doneToday ? 'var(--surface-3)' : routine ? 'var(--acc)' : 'var(--surface-3)' }}>
-            <Icon name={S.active ? (editingSaved ? 'pencil' : 'play') : doneToday ? 'checkCircle' : routine ? glyphOf(routine.emoji) : 'moon'}
-              style={doneToday && !S.active ? { color: 'var(--green)' } : undefined} />
-          </span>
-          <div style={{ minWidth: 0 }}>
-            <div className="lbl2">{t('Today')}</div>
-            <div className="ttl">{S.active ? (editingSaved ? S.active.name : t('{0} (in progress)', S.active.name))
-              : doneToday ? (doneToday.name ? t('{0} (done)', doneToday.name) : t('Workout done'))
-              : routine ? todayName : t('Rest day')}{todayOvr && routine && !doneToday ? ' · ' + t('rescheduled') : ''}</div>
-            {next && !doneToday && <div className="ss">{t('Next session: {0}, {1}', t(DAYN[next.weekday]), next.routine.name)}</div>}
-          </div>
-        </div>
-        {S.active ? <span className="tag" style={{ color: 'var(--orange)', background: 'color-mix(in srgb,var(--orange) 16%,transparent)' }}>{editingSaved ? t('Edit') : t('Resume')}</span>
-          : doneToday ? <span className="tag" style={{ color: 'var(--green)', background: 'color-mix(in srgb,var(--green) 16%,transparent)' }}>{t('Done')}</span>
-          : routine ? <span className="row" style={{ gap: 8 }}><MiniBodyMap routines={todayRoutines} body={S.body} /><span className="tag acc">{t('Start')}</span></span>
-          : <Icon name="plus" className="chev" />}
+      <div className="home-day">
+        <SwipeCards index={dayOff + DAY_SWIPE_SPAN} count={DAY_SWIPE_SPAN * 2 + 1} revision={S.active}
+          onNavigate={dir => goDay(dayOff + dir)} renderPreview={dir => dayRow(dayOff + dir)}>
+          {dayRow(dayOff)}
+        </SwipeCards>
       </div>
       {/* The row above starts today's plan in one tap, and so does the Start button in the tab
           bar — which is the whole problem when you want something else. Both jump straight into

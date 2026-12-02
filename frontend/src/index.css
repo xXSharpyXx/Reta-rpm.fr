@@ -2358,3 +2358,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .reorder-name{flex:1;min-width:0;font-size:1.05rem;overflow:hidden;text-overflow:ellipsis}
 .reorder-handle{flex:none;width:44px;height:44px;border:0;background:none;color:var(--label-2);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
 .reorder-foot{padding:12px 14px calc(12px + var(--sab))}
+
+/* Home: the day row is swiped a day at a time; its layers sit on the card, not on the page. */
+.home-day .workout-swipe-card,.home-day .workout-swipe-preview{background:var(--surface)}
+.week .wday.picked:not(.today) .num{color:var(--acc);font-weight:600}
