@@ -336,8 +336,9 @@ describe('the pages', () => {
 
   it('the Fine-tuning switches write S.wc as the old Workout controls sheet did', () => {
     mount('advanced')
+    // the superset buttons are on by default (pairing used to hide in the exercise menu); the switch turns them off
     act(() => rowTitled('Superset buttons in the exercise header').querySelector('[role="switch"]').click())
-    expect(mocks.S.wc.pairButtons).toBe(true)
+    expect(mocks.S.wc.pairButtons).toBe(false)
     // the chip row at the top of a workout (#323) is on by default; its switch turns it off
     const chips = rowTitled('Exercise chips at the top').querySelector('[role="switch"]')
     expect(chips.getAttribute('aria-checked')).toBe('true')

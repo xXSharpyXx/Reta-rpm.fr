@@ -190,6 +190,8 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
   const ex = exOr(entry.id)
   const thumb = !dense && S.gifSize === 'mini' && hasWorkoutMedia(ex)
   const mode = modeOf({ ...(entry.target || {}), id: entry.id })
+  // The last working row of a reps exercise that can carry a drop (not a rest-pause row, not a warm-up).
+  const dropTarget = mode !== 'reps' ? -1 : entry.sets.reduce((at, x, j) => (!isWarmupRow(x) && !isRestPauseSet(x) ? j : at), -1)
   const cardio = mode === 'cardio'
   const timed = mode === 'time'
   // The history the rows were built from: before the session's day when it is logged into the
@@ -821,6 +823,9 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
         <Button size="sm" icon="minus" disabled={entry.sets.length <= setSpanAt(entry.sets, entry.sets.length - 1)[1]} onClick={onRemoveSet}>{t('Remove set')}</Button>
         <Button size="sm" icon="plus" onClick={onAddSet}>{t('Add set')}</Button>
       </div> : <Button size="sm" icon="plus" onClick={onAddSet}>{t('Add set')}</Button>}
+      {/* A drop set is the way most people reach failure: a lighter run straight after the last
+          working set. One visible button, not a setting to find; it adds the drop to that set. */}
+      {dropTarget >= 0 && <Button size="sm" icon="arrowDown" style={{ marginInlineStart: 8 }} onClick={() => addDropRow(dropTarget)}>{t('Drop set')}</Button>}
     </div>
   </>
 }
