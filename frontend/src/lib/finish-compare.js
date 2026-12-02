@@ -23,6 +23,12 @@ export function trendOf(today, last) {
   return dr ? Math.sign(dr) : 0
 }
 
+/** 'up', 'down' or 'hold': where the next weight stands against the heaviest set of today. */
+export function nextDirection(todayTop, nextW) {
+  if (nextW == null) return 'hold'
+  return nextW > todayTop + 1e-9 ? 'up' : nextW < todayTop - 1e-9 ? 'down' : 'hold'
+}
+
 /** Rows for the summary of `w`, read from `st` (which already holds `w`). Cardio and timed sets are left out. */
 export function finishCompare(st, w) {
   const workouts = (st?.workouts || []).filter(x => x && x !== w && x.id !== w?.id && workoutAt(x) < workoutAt(w))
@@ -51,8 +57,7 @@ export function finishCompare(st, w) {
         const nw = built.target?.weight, nr = built.target?.reps
         if (nw != null || nr != null) {
           const kind = built.plan?.kind === 'deload' ? 'deload'
-            : nw != null && nw > top(today) + 1e-9 ? 'up'
-              : nw != null && nw < top(today) - 1e-9 ? 'down' : 'hold'
+            : nextDirection(top(today), nw)
           next = { w: nw ?? null, r: nr ?? null, sets: built.target?.sets ?? null, kind }
         }
       } catch { /* a routine the builder cannot read keeps its row without a "next" */ }

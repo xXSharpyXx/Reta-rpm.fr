@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { finishCompare, trendOf } from './finish-compare.js'
+import { finishCompare, trendOf, nextDirection } from './finish-compare.js'
 
 const set = (w, r, extra = {}) => ({ w, r, done: true, ...extra })
 const routine = { id: 'r1', name: 'A', prog: 'linear', ex: [{ id: 'bench', sets: 3, reps: 5, weight: 60, mode: 'reps' }] }
@@ -29,5 +29,14 @@ describe('last time and next time on the finish summary (#324)', () => {
     expect(row.last).toBeNull()
     expect(row.trend).toBeNull()
     expect(row.next).toBeNull()
+  })
+})
+
+describe('which way the next weight goes', () => {
+  it('is up, down or hold against the heaviest set of today', () => {
+    expect(nextDirection(100, 102.5)).toBe('up')
+    expect(nextDirection(100, 97.5)).toBe('down')
+    expect(nextDirection(100, 100)).toBe('hold')
+    expect(nextDirection(100, null)).toBe('hold')
   })
 })
