@@ -2043,6 +2043,8 @@ export default {
   'Details': 'Докладніше',
   'Progression settings': 'Налаштування прогресії',
   'Last time and next time': 'Минулого разу і наступного',
+  'Back to base': 'Повернути базові значення',
+  'Edited by you': 'Змінено вами',
   'Up on last time': 'Більше, ніж минулого разу',
   'Down on last time': 'Менше, ніж минулого разу',
   'Same as last time': 'Як минулого разу',

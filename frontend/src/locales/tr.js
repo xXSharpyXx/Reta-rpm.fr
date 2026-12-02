@@ -2046,6 +2046,8 @@ export default {
   'Details': 'Ayrıntılar',
   'Progression settings': 'İlerleme ayarları',
   'Last time and next time': 'Geçen sefer ve bir dahaki sefer',
+  'Back to base': 'Taban değerlere dön',
+  'Edited by you': 'Senin tarafından değiştirildi',
   'Up on last time': 'Geçen seferden fazla',
   'Down on last time': 'Geçen seferden az',
   'Same as last time': 'Geçen seferle aynı',

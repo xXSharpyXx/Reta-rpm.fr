@@ -2046,6 +2046,8 @@ export default {
   'Details': 'विवरण',
   'Progression settings': 'प्रोग्रेशन सेटिंग',
   'Last time and next time': 'पिछली बार और अगली बार',
+  'Back to base': 'आधार पर लौटें',
+  'Edited by you': 'आपने बदला',
   'Up on last time': 'पिछली बार से ज़्यादा',
   'Down on last time': 'पिछली बार से कम',
   'Same as last time': 'पिछली बार जितना ही',

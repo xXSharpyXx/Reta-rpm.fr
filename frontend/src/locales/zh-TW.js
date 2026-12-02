@@ -2039,6 +2039,8 @@ export default {
   'Details': '詳細資訊',
   'Progression settings': '漸進設定',
   'Last time and next time': '上次與下次',
+  'Back to base': '恢復基準',
+  'Edited by you': '由你修改',
   'Up on last time': '比上次多',
   'Down on last time': '比上次少',
   'Same as last time': '跟上次一樣',

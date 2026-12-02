@@ -2101,6 +2101,8 @@ export default {
   'Details': 'التفاصيل',
   'Progression settings': 'إعدادات التدرّج',
   'Last time and next time': 'المرة السابقة والمرة القادمة',
+  'Back to base': 'العودة إلى الأساس',
+  'Edited by you': 'عدّلتَه أنت',
   'Up on last time': 'أعلى من المرة السابقة',
   'Down on last time': 'أقل من المرة السابقة',
   'Same as last time': 'مثل المرة السابقة',

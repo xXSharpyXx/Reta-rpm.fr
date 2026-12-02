@@ -2050,6 +2050,8 @@ export default {
   'Details': 'Подробнее',
   'Progression settings': 'Настройки прогрессии',
   'Last time and next time': 'В прошлый раз и в следующий',
+  'Back to base': 'Вернуть базовые значения',
+  'Edited by you': 'Изменено вами',
   'Up on last time': 'Больше, чем в прошлый раз',
   'Down on last time': 'Меньше, чем в прошлый раз',
   'Same as last time': 'Как в прошлый раз',

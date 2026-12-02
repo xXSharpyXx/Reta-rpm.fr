@@ -3,6 +3,7 @@ import { fmtNum } from '../lib/format.js'
 import { t, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { finishCompare } from '../lib/finish-compare.js'
 import Icon from './Icon.jsx'
+import NextEditor from './NextEditor.jsx'
 
 // "60 kg × 5, 5, 4", or "60×5 · 62.5×5" when the weight changed between sets; a bodyweight lift
 // without load is just its reps. A set taken to failure keeps its "F", as it does in the history.
@@ -33,9 +34,11 @@ export default function LastAndNext({ st, w, rows: given }) {
         </div>
         <div className="small">{t('Today')}: {setsLine(row.today, st.unit)}</div>
         {row.last && <div className="fin-last dim" style={{ fontSize: '1rem', textDecoration: row.next && (row.next.kind === 'up' || row.next.kind === 'down') ? 'line-through' : 'none' }}>{t('Last time')}: {setsLine(row.last, st.unit)}</div>}
-        {row.next && <div className={'fin-next ' + (row.next.kind === 'up' ? 'next-up' : row.next.kind === 'down' ? 'next-down' : 'accent')}
-          style={{ fontSize: '1.05rem', fontWeight: 600, ...(row.next.kind === 'up' ? { color: 'var(--green)' } : row.next.kind === 'down' ? { color: 'var(--red)' } : {}) }}>
-          {t('Next time')}: {row.next.w != null ? fmtNum(row.next.w) + ' ' + st.unit : ''}{row.next.w != null && row.next.r != null ? ' × ' : ''}{row.next.r != null ? row.next.r : ''} · {nextWord[row.next.kind]}</div>}
+        {row.next && row.cfg
+          ? <NextEditor exId={row.id} st={st} w={w} row={row} cfg={row.cfg} />
+          : row.next && <div className={'fin-next ' + (row.next.kind === 'up' ? 'next-up' : row.next.kind === 'down' ? 'next-down' : 'accent')}
+            style={{ fontSize: '1.05rem', fontWeight: 600, ...(row.next.kind === 'up' ? { color: 'var(--green)' } : row.next.kind === 'down' ? { color: 'var(--red)' } : {}) }}>
+            {t('Next time')}: {row.next.w != null ? fmtNum(row.next.w) + ' ' + st.unit : ''}{row.next.w != null && row.next.r != null ? ' × ' : ''}{row.next.r != null ? row.next.r : ''} · {nextWord[row.next.kind]}</div>}
       </div>
     })}</div>
   </div>

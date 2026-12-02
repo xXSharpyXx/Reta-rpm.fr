@@ -2057,6 +2057,8 @@ export default {
   'Details': 'รายละเอียด',
   'Progression settings': 'ตั้งค่าการเพิ่มระดับ',
   'Last time and next time': 'ครั้งก่อนและครั้งหน้า',
+  'Back to base': 'กลับไปค่าพื้นฐาน',
+  'Edited by you': 'คุณแก้ไขเอง',
   'Up on last time': 'มากกว่าครั้งก่อน',
   'Down on last time': 'น้อยกว่าครั้งก่อน',
   'Same as last time': 'เท่ากับครั้งก่อน',

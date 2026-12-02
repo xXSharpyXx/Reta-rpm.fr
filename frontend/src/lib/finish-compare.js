@@ -62,7 +62,7 @@ export function finishCompare(st, w) {
         }
       } catch { /* a routine the builder cannot read keeps its row without a "next" */ }
     }
-    rows.push({ id: entry.id, today, last, trend: trendOf(today, last), next })
+    rows.push({ id: entry.id, today, last, trend: trendOf(today, last), next, ...(next && cfg ? { cfg } : {}) })
   }
   return rows
 }

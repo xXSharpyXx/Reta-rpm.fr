@@ -2067,6 +2067,8 @@ export default {
   'Details': 'Detaljer',
   'Progression settings': 'Progressionsinställningar',
   'Last time and next time': 'Förra gången och nästa gång',
+  'Back to base': 'Tillbaka till basen',
+  'Edited by you': 'Ändrad av dig',
   'Up on last time': 'Upp från förra gången',
   'Down on last time': 'Ner från förra gången',
   'Same as last time': 'Samma som förra gången',

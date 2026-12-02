@@ -2049,6 +2049,8 @@ export default {
   'Details': 'Részletek',
   'Progression settings': 'Progresszió beállításai',
   'Last time and next time': 'Legutóbb és legközelebb',
+  'Back to base': 'Vissza az alaphoz',
+  'Edited by you': 'Te módosítottad',
   'Up on last time': 'Több, mint legutóbb',
   'Down on last time': 'Kevesebb, mint legutóbb',
   'Same as last time': 'Ugyanaz, mint legutóbb',

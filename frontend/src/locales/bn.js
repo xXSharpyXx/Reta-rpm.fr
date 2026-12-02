@@ -2120,6 +2120,8 @@ export default {
   'Details': 'বিস্তারিত',
   'Progression settings': 'প্রগ্রেশন সেটিংস',
   'Last time and next time': 'গতবার আর পরের বার',
+  'Back to base': 'বেসে ফিরে যান',
+  'Edited by you': 'আপনি পরিবর্তন করেছেন',
   'Up on last time': 'গতবারের চেয়ে বেশি',
   'Down on last time': 'গতবারের চেয়ে কম',
   'Same as last time': 'গতবারের মতোই',

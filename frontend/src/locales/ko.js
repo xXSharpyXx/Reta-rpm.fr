@@ -2046,6 +2046,8 @@ export default {
   'Details': '세부 정보',
   'Progression settings': '점진적 증가 설정',
   'Last time and next time': '지난번과 다음번',
+  'Back to base': '기본값으로 되돌리기',
+  'Edited by you': '직접 수정함',
   'Up on last time': '지난번보다 늘었어요',
   'Down on last time': '지난번보다 줄었어요',
   'Same as last time': '지난번과 같아요',

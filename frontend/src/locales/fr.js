@@ -2046,6 +2046,8 @@ export default {
   'Details': 'Détails',
   'Progression settings': 'Réglages de progression',
   'Last time and next time': 'La dernière fois et la prochaine',
+  'Back to base': 'Revenir à la base',
+  'Edited by you': 'Modifié par vous',
   'Up on last time': 'En hausse par rapport à la dernière fois',
   'Down on last time': 'En baisse par rapport à la dernière fois',
   'Same as last time': 'Comme la dernière fois',
