@@ -11,6 +11,7 @@ import { backoffStepOf, applyBackoff } from './backoff.js'
 import { dbLoadFor, historyAs, ownedWeightsFor, withMeaning } from './dumbbells.js'
 import { isAssisted } from './exercises.js'
 import { sessionHistory } from './backfill.js'
+import { nextPlanFor } from './next-plan.js'
 
 /**
  * Where a planned session's reps come from (Settings → During a workout). 'plan', the default:
@@ -41,7 +42,12 @@ export function buildPlannedEntry(stored, cfg, routine, { noProg = false } = {})
   const meaning = dbLoadFor(stored, cfg)
   const st = historyAs(stored, cfg.id, meaning)
   // `plan` is kept on the entry purely so the workout can explain the number it chose.
-  const plan = noProg ? { policy: 'off', kind: 'off' } : nextPrescription(st, cfg, routine)
+  // The Coach's decision from the end of the last session, when there is one, takes the rule
+  // engine's place for this exercise (lib/next-plan.js).
+  const decided = noProg ? null : nextPlanFor(stored, cfg.id)
+  const plan = noProg ? { policy: 'off', kind: 'off' }
+    : decided ? { policy: 'coach', kind: 'coach', weight: decided.w ?? undefined, reps: decided.r ?? undefined, sets: decided.sets ?? undefined, sec: decided.sec ?? undefined, reason: decided.reason }
+      : nextPrescription(st, cfg, routine)
   // The warm-up ramp and the prescription snap to the exercise's own increment (1.25 kg
   // plates exist), not the unit default; a timed exercise's `inc` is seconds, so it keeps the
   // default for its optional load.
