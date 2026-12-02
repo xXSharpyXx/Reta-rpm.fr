@@ -19,6 +19,7 @@ import { api, beacon } from '../lib/api.js'
 import { pyramidRestFor, maxRecordAt, isPyramid, pyramidLabel } from '../lib/pyramid.js'
 import { insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor, sideRestFor, ownSetRest, ownExerciseRest, stepUnitIndex, advanceAfterTimedRest } from '../lib/supersetFlow.js'
 import Media from '../components/Media.jsx'
+import WorkoutReorder from '../components/WorkoutReorder.jsx'
 import WorkoutScrollAnchor from '../components/WorkoutScrollAnchor.jsx'
 import WorkoutChips from '../components/WorkoutChips.jsx'
 import { supersetMeta } from '../lib/superset-meta.js'
@@ -50,7 +51,7 @@ import WorkoutMediaSection from '../components/WorkoutMedia.jsx'
 import { isSimple } from '../lib/simple.js'
 import { bindLiveActions } from '../lib/live-activity.js'
 import { isWarmupRow, isFailureSet, isDropSet, isRestPauseSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL } from '../lib/workout-model.js'
-import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry } from '../lib/active-workout-order.js'
+import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry, moveActiveWorkoutUnitTo } from '../lib/active-workout-order.js'
 import { nextOpenSet, workoutKeyAction } from '../lib/workout-keys.js'
 import { restCatchUp } from '../lib/rest-catchup.js'
 import FocusView from './FocusView.jsx'
@@ -1335,17 +1336,14 @@ function ActiveWorkout() {
   // `member`: the exercise ⋯ menu's move, which reorders a superset member inside its superset
   // (lib/active-workout-order.js moveActiveWorkoutEntry). The buttons below the exercise move the
   // whole unit. Both return the same index permutation, so everything below remaps the same way.
-  const moveUnitAt = (at, direction, member = false) => {
+  const runMove = mover => {
     const ui = useUI.getState()
-    const active = useStore.getState().S.active
-    const canMove = member ? canMoveActiveWorkoutEntry : canMoveActiveWorkoutUnit
-    if (ui.work || !canMove(active, at, direction)) return
     // Invalidate an old timed callback before indexes shift. A running rest is not cancelled:
     // it belongs to an exercise (timer.forIdx), and that exercise only changes position.
     ui.stopWork()
     focusPointerEpoch.current++
     update(s => {
-      const moved = (member ? moveActiveWorkoutEntry : moveActiveWorkoutUnit)(s.active, at, direction)
+      const moved = mover(s.active)
       if (!moved) return
       // The marker follows its unit: the superset card's scroll must not read that as a move.
       lastCur.current = s.active.cur
@@ -1356,6 +1354,21 @@ function ActiveWorkout() {
         if (forIdx >= 0) useUI.setState({ timer: { ...rest, forIdx } })
       }
     }, true)
+  }
+  const moveUnitAt = (at, direction, member = false) => {
+    const active = useStore.getState().S.active
+    const canMove = member ? canMoveActiveWorkoutEntry : canMoveActiveWorkoutUnit
+    if (useUI.getState().work || !canMove(active, at, direction)) return
+    runMove(a => (member ? moveActiveWorkoutEntry : moveActiveWorkoutUnit)(a, at, direction))
+  }
+  // The Reorder screen's drag: block `from` goes to where block `to` is (indexes of blocks, a
+  // superset counting as one).
+  const [reordering, setReordering] = useState(false)
+  const reorderTo = (from, to) => {
+    if (useUI.getState().work) return
+    const blocks = supersetUnits(useStore.getState().S.active?.entries || [])
+    if (!blocks[from] || !blocks[to]) return
+    runMove(a => moveActiveWorkoutUnitTo(a, blocks[from][0], blocks[to][0]))
   }
 
   const moveCurrentUnit = direction => moveUnitAt(cur, direction)
@@ -1603,6 +1616,7 @@ function ActiveWorkout() {
       { title: t('This workout'), items: [
         A.backfill && A.entries.length > 0 && { icon: 'checkCircle', label: t('Mark all sets done'), onClick: markAllDone },
         { icon: 'pencil', label: t('Rename workout'), onClick: renameWorkoutSheet },
+        A.entries.length > 1 && { icon: 'chevronsUpDown', label: t('Reorder exercises'), sub: t('Drag them into the order you want'), onClick: () => setReordering(true) },
         { icon: 'layout', label: t('Layout'), sub: LAYOUT_LABEL[workoutView] || LAYOUT_LABEL.cards, onClick: openLayoutMenu },
         { icon: 'note', label: A.note ? t('Edit session note') : t('Add session note'), onClick: sessionNoteSheet },
         !isSimple(S) && noProgSwitchable && { icon: 'chartLineSlash', label: t('Don’t count for progression'), sub: t('Every exercise in this workout'), on: sessionNoProg(A), onClick: toggleSessionNoProg },
@@ -2172,6 +2186,8 @@ function ActiveWorkout() {
   }, [])
 
   return <WorkoutScrollAnchor enabled={collapseOn} collapsed={[...collapsed].join(',')}>
+    {reordering && <WorkoutReorder entries={A.entries} onMove={reorderTo} onRemove={confirmRemoveExercise}
+      onBack={() => setReordering(false)} onDone={() => setReordering(false)} />}
     {/* In list mode the whole session scrolls under the header, so the header (name, clock,
         set counter, discard/finish, progress) stays pinned — the one thing you want in view
         while you are somewhere in the middle of a long stack. Cards mode never scrolls far. */}

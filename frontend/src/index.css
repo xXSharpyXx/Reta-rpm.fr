@@ -2346,3 +2346,19 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 /* The Workouts page's start card and its two glued buttons (views/Plan.jsx). */
 .today-card .today-other{width:100%;margin-top:8px}
 .plan-views{margin:14px 0 10px}
+/* The Reorder screen of a running workout (components/WorkoutReorder.jsx): a full screen over the
+   session, one row per exercise (a round picture, the name), a red minus on the left, a handle on the
+   right to hold and move it. */
+.reorder-page{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--sat)}
+.reorder-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}
+.reorder-hdr h3{margin:0;font-size:1.05rem}
+.reorder-list{flex:1;overflow-y:auto;padding:4px 14px}
+.reorder-row{display:flex;align-items:center;gap:8px;padding:8px 0;transition:transform var(--fast) var(--ease)}
+.reorder-members{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.reorder-member{display:flex;align-items:center;gap:12px;min-width:0}
+.reorder-minus{flex:none;width:30px;height:30px;border-radius:99px;border:0;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center}
+.reorder-pic{flex:none;width:48px;height:48px;border-radius:99px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center}
+.reorder-pic img{width:100%;height:100%;object-fit:cover}
+.reorder-name{flex:1;min-width:0;font-size:1.05rem;overflow:hidden;text-overflow:ellipsis}
+.reorder-handle{flex:none;width:44px;height:44px;border:0;background:none;color:var(--label-2);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.reorder-foot{padding:12px 14px calc(12px + var(--sab))}
