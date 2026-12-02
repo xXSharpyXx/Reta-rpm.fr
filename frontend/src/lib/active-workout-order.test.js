@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry } from './active-workout-order.js'
+import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry, moveActiveWorkoutUnitTo } from './active-workout-order.js'
 import { supersetFlowStep } from './supersetFlow.js'
 import { supersetUnits } from './history.js'
 import { LANGS, DERIVED_LOCALES } from './i18n-core.js'
@@ -191,5 +191,27 @@ describe('active workout move locale coverage', () => {
     }
     expect(Object.hasOwn(PT_BR_OVERRIDES, 'Move up')).toBe(true)
     expect(Object.hasOwn(PT_BR_OVERRIDES, 'Move down')).toBe(true)
+  })
+})
+
+describe('moving a block of the active workout to another place (the Reorder screen)', () => {
+  it('moves a lone exercise to the front and keeps the exercise on screen selected', () => {
+    const active = { cur: 1, entries: [entry('a'), entry('b'), entry('c')] }
+    const moved = moveActiveWorkoutUnitTo(active, 2, 0)
+    expect(moved.indices).toEqual([2, 0, 1])
+    expect(active.entries.map(e => e.id)).toEqual(['c', 'a', 'b'])
+    expect(active.cur).toBe(2)
+  })
+  it('moves a whole superset as one block', () => {
+    const active = { cur: 0, entries: [entry('a'), entry('b', { sg: 's1' }), entry('c', { sg: 's1' }), entry('d')] }
+    const moved = moveActiveWorkoutUnitTo(active, 1, 3)
+    expect(active.entries.map(e => e.id)).toEqual(['a', 'd', 'b', 'c'])
+    expect(moved.indices).toEqual([0, 3, 1, 2])
+  })
+  it('refuses a move onto itself or out of range', () => {
+    const active = { cur: 0, entries: [entry('a'), entry('b')] }
+    expect(moveActiveWorkoutUnitTo(active, 0, 0)).toBeNull()
+    expect(moveActiveWorkoutUnitTo(active, 0, 5)).toBeNull()
+    expect(active.entries.map(e => e.id)).toEqual(['a', 'b'])
   })
 })

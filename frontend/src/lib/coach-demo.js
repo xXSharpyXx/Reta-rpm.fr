@@ -213,7 +213,18 @@ export const demoAsk = (S, text) => start('ask', () => ({
   planHash: planHash(S), iteration: 1, prev: waitingProposal(pending),
   answer: t('This is the demo, so there is no AI model behind me. On your own server I answer questions like “{0}” with your plan, your last sessions and the workout you are doing right now.', String(text || '').slice(0, 80)),
 }))
-export const demoResolve = () => { pending = pending?.kind === 'ask' ? waitingProposal(pending.prev) : null; return { ok: true } }
+// The demo has no model: it moves each weighted exercise one step up, which is what the rules say too.
+export const demoNext = (S, workoutId) => {
+  const w = (S.workouts || []).find(x => x && x.id === workoutId)
+  if (!w) throw Object.assign(new Error(t('There’s no workout to look at yet. Log one first.')), { status: 409, code: 'noworkout' })
+  return start('next', () => ({
+    id: 'demo-next-' + Date.now().toString(36), kind: 'next', createdAt: Date.now(), expiresAt: Date.now() + 864e5,
+    planHash: planHash(S), iteration: 1, prev: waitingProposal(pending), workout: { id: w.id, d: w.d, name: w.name || null },
+    summary: t('This is the demo, so there is no AI model behind me. On your own server I read this session against your last ones and decide each exercise’s next weight, reps and sets.'),
+    exercises: [],
+  }))
+}
+export const demoResolve = () => { pending = (pending?.kind === 'ask' || pending?.kind === 'next') ? waitingProposal(pending.prev) : null; return { ok: true } }
 export const demoDisclosure = () => ({
   provider: 'demo', providerLabel: t('the configured AI provider'),
   categories: ['plan', 'training', 'bodyweight', 'profile', 'prefs'], version: 1
