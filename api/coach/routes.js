@@ -111,6 +111,18 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
       } catch (e) { failEnqueue(res, e); }
     },
 
+    // The next session, decided for each exercise of a finished workout. Applied by the app to
+    // its own state; it holds the pending slot only as long as an answer to a question does.
+    'POST /api/coach/next': async (req, res) => {
+      const user = guard(req, res); if (!user) return;
+      const body = await readBody(req);
+      if (!body.workoutId) return json(res, 400, { error: 'workoutId is required', code: 'invalid' });
+      try {
+        const job = jobs.enqueue(user.id, { kind: 'next', lang: body.lang, workoutId: String(body.workoutId).slice(0, 40) });
+        json(res, 202, { job });
+      } catch (e) { failEnqueue(res, e); }
+    },
+
     // A question in the chat. Answered in words; nothing to apply. The running session rides
     // along when there is one, since the server never holds it.
     'POST /api/coach/ask': async (req, res) => {

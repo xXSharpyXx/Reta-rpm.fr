@@ -240,7 +240,7 @@ export function enqueue(uid, opts) {
     id: crypto.randomBytes(8).toString('hex'),
     uid,
     forgetSeq: forgetSeq.get(uid) || 0,
-    kind: opts.kind,                                  // 'create' | 'review' | 'debrief' | 'ask'
+    kind: opts.kind,                                  // 'create' | 'review' | 'debrief' | 'ask' | 'next'
     trigger: opts.trigger || 'manual',                // 'manual' | 'scheduled'
     workoutId: opts.workoutId ? String(opts.workoutId).slice(0, 40) : null,
     intake: opts.intake || null,
@@ -335,7 +335,7 @@ async function execute(job) {
   const refusal = privilegeRefusal(adapter);
   if (refusal) return finish(job, { outcome: 'failed', errorClass: 'unprivileged', detail: refusal });
 
-  if (job.kind === 'debrief' && !payloadLib.findWorkout(S, job.workoutId)) {
+  if ((job.kind === 'debrief' || job.kind === 'next') && !payloadLib.findWorkout(S, job.workoutId)) {
     return finish(job, { outcome: 'failed', errorClass: 'noworkout' });
   }
 
@@ -398,8 +398,8 @@ async function execute(job) {
       // push, and says so itself when it next comes to the foreground (lib/coach-schedule.js).
       ...(job.trigger === 'scheduled' ? { trigger: 'scheduled' } : {}),
       // A debrief names the session it read, so the card can show it after the fact.
-      ...(job.kind === 'debrief' ? { workout: payloadLib.workoutMeta(S, job.workoutId) } : {}),
-      ...(job.kind === 'ask' ? { prev: waitingProposal(readUser(job.uid).pending) } : {}),
+      ...(job.kind === 'debrief' || job.kind === 'next' ? { workout: payloadLib.workoutMeta(S, job.workoutId) } : {}),
+      ...(job.kind === 'ask' || job.kind === 'next' ? { prev: waitingProposal(readUser(job.uid).pending) } : {}),
       ...attempt.result
     };
     return finish(job, { outcome: 'ready', pending });
@@ -421,7 +421,7 @@ export function resolvePending(uid, { accepted = [], rejected = [], dismissed = 
     accepted: accepted.length, rejected: rejected.length, at: Date.now()
   }].slice(-HISTORY_MAX);
   // A read answer gives back the proposal it was asked beside (core/pending.js).
-  const back = rec.pending.kind === 'ask' ? waitingProposal(rec.pending.prev) : null;
+  const back = (rec.pending.kind === 'ask' || rec.pending.kind === 'next') ? waitingProposal(rec.pending.prev) : null;
   writeUser(uid, { ...rec, pending: back, history });
   return { ok: true };
 }
