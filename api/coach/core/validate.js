@@ -687,3 +687,89 @@ export function validateDebrief(data) {
   if (errors.length) return fail(errors);
   return { ok: true, proposal: { summary: clampStr(data.summary.trim(), 600), score, ...lists } };
 }
+
+/* =============================== next-session proposals =============================== */
+
+const NEXT_BAND = [0.8, 1.1];
+const NEXT_KEYS = new Set(['id', 'weight', 'reps', 'sets', 'sec', 'minutes', 'reason', 'painNote']);
+// A note that itself asks for a lighter load. Conservative: on doubt a pain note does not lower.
+const NOTE_ASKS_LOWER = /\b(lower|reduce|decrease|drop the (weight|load)|go lighter|lighter)\b|baisse|diminu|r[ée]duire|moins lourd|plus l[ée]ger|alléger/i;
+export const noteAsksLower = text => NOTE_ASKS_LOWER.test(String(text || ''));
+
+/**
+ * Validate the next-session proposal for a finished workout: one entry per exercise of that
+ * session at most, numbers inside a band around what was lifted. It can change weight, reps and
+ * sets (or seconds / minutes by mode), never the exercise itself.
+ * Returns { ok, proposal:{ summary, exercises } } | { ok:false, errors }.
+ */
+export function validateNext(data, payload = {}) {
+  if (!data || typeof data !== 'object') return fail(['the answer was not an object']);
+  const errors = [];
+  if (!isStr(data.summary)) errors.push('summary is required — two or three sentences on what you decided and why');
+  if (!Array.isArray(data.exercises)) return fail([...errors, 'exercises must be an array']);
+  const known = new Map(((payload.session || {}).entries || []).map(e => [e.id, e]));
+  const seen = new Set();
+  const out = [];
+  data.exercises.forEach((e, i) => {
+    const where = `exercises[${i}]`;
+    if (!e || typeof e !== 'object') { errors.push(`${where} is not an object`); return; }
+    const bad = Object.keys(e).filter(k => !NEXT_KEYS.has(k));
+    if (bad.length) { errors.push(`${where} has "${bad.join('", "')}" — you may only change weight, reps, sets, sec or minutes; never swap or replace an exercise`); return; }
+    const en = known.get(e.id);
+    if (!en) { errors.push(`${where}.id "${e.id}" is not an exercise of this session`); return; }
+    if (seen.has(e.id)) { errors.push(`${where}.id "${e.id}" appears twice`); return; }
+    seen.add(e.id);
+    const mode = en.mode === 'cardio' || en.mode === 'time' ? en.mode : 'reps';
+    const plan = en.plan || {};
+    const clean = { id: e.id };
+    const allowed = mode === 'cardio' ? ['minutes'] : mode === 'time' ? ['sec', 'sets'] : ['weight', 'reps', 'sets'];
+    ['weight', 'reps', 'sets', 'sec', 'minutes'].forEach(k => {
+      if (e[k] == null) return;
+      if (!allowed.includes(k)) errors.push(`${where}.${k} does not apply to a ${mode} exercise (allowed: ${allowed.join(', ')})`);
+    });
+    if (e.weight != null && mode === 'reps') {
+      const top = isNum(en.top) ? en.top : 0;
+      const inc = isNum(en.inc) && en.inc > 0 ? en.inc : 0.25;
+      if (!isNum(e.weight) || e.weight < 0) errors.push(`${where}.weight must be a number`);
+      else {
+        if (top > 0 && (e.weight < top * NEXT_BAND[0] - 1e-9 || e.weight > top * NEXT_BAND[1] + 1e-9)) {
+          errors.push(`${where}.weight ${e.weight} is outside ${NEXT_BAND[0]} to ${NEXT_BAND[1]} times today's ${top}`);
+        }
+        const steps = e.weight / inc;
+        if (Math.abs(steps - Math.round(steps)) > 1e-6) errors.push(`${where}.weight ${e.weight} is not a multiple of ${inc}`);
+        if (e.painNote === true && top > 0 && e.weight < top && !noteAsksLower(en.note)) {
+          errors.push(`${where} sets a lower weight because of pain, but a pain note explains why a session stopped; it does not lower next time's weight unless the user's note asks for it`);
+        }
+        clean.weight = e.weight;
+      }
+    }
+    if (e.reps != null && mode === 'reps') {
+      const lo = isNum(plan.repsMin) ? plan.repsMin : 1;
+      const hi = isNum(plan.repsMax) ? plan.repsMax : lo;
+      if (!isInt(e.reps, 1, 100) || e.reps < lo - 3 || e.reps > hi + 3) errors.push(`${where}.reps ${e.reps} is not within 3 of ${lo}-${hi}`);
+      else clean.reps = e.reps;
+    }
+    if (e.sets != null && mode !== 'cardio') {
+      const base = isNum(plan.sets) ? plan.sets : 3;
+      if (!isInt(e.sets, 1, 10) || Math.abs(e.sets - base) > 2) errors.push(`${where}.sets ${e.sets} must be 1 to 10 and within 2 of the plan's ${base}`);
+      else clean.sets = e.sets;
+    }
+    if (e.sec != null && mode === 'time') {
+      if (!isInt(e.sec, 5, 3600)) errors.push(`${where}.sec must be a whole number of seconds`);
+      else {
+        const b = isNum(plan.sec) ? plan.sec : null;
+        if (b && (e.sec < b * 0.5 || e.sec > b * 2)) errors.push(`${where}.sec ${e.sec} is too far from ${b}`);
+        else clean.sec = e.sec;
+      }
+    }
+    if (e.minutes != null && mode === 'cardio') {
+      if (!isInt(e.minutes, 1, 180)) errors.push(`${where}.minutes must be a whole number from 1 to 180`);
+      else clean.minutes = e.minutes;
+    }
+    clean.reason = clampStr(isStr(e.reason) ? e.reason.trim() : '', 300);
+    if (e.painNote === true) clean.painNote = true;
+    out.push(clean);
+  });
+  if (errors.length) return fail(errors);
+  return { ok: true, proposal: { summary: clampStr(data.summary.trim(), 1500), exercises: out } };
+}
