@@ -71,7 +71,9 @@ export function finishCompare(st, w, { extra = {} } = {}) {
       } catch { /* a routine the builder cannot read keeps its row without a "next" */ }
     }
     rows.push({
-      id: entry.id, rid: entry.rid || null, today, last, trend: trendOf(today, last), next,
+      id: entry.id, rid: entry.rid || null,
+      // The routine's own numbers: where "Refuse" goes back to.
+      base: cfg && cfg.weight != null && cfg.reps != null ? { w: Number(cfg.weight), r: Number(cfg.reps) } : null, today, last, trend: trendOf(today, last), next,
       editable, step, isNew: !own && !!cfg,
       // Every set that was done, in order, with what kind of set it was (the bubble on its row).
       sets: (Array.isArray(entry.sets) ? entry.sets : []).filter(s => s && s.done && Number(s.r) > 0)

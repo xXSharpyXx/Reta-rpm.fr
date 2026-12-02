@@ -2,6 +2,8 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, smOf, searchExercises, similarExercises, exOr, isAssisted, betterWeight, beatsWeight, isCustomEx } from './lib/exercises.js'
+import { useNextReview, startNextReview } from './lib/next-review.js'
+import CoachAdvice from './components/CoachAdvice.jsx'
 import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V } from './lib/equipment.js'
 import { fmtDaysAgo, fmtDate, fmtDateRange, fmtNum, fmtPlate, exerciseNameText, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/format.js'
 import { lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, effectiveRoutineIds, workoutDay, workoutVolume, sessionVolume, countsWarmups, setsDone, setsDoneActive, setUnitsTotal, lastBW, sessionSections, setLabel, defaultConfig, pickedExerciseConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX } from './lib/history.js'
@@ -3600,12 +3602,15 @@ function FinishFlow({ w, prs, templates, past = false, close }) {
   const st = useStore(s => s.S)
   const rec = (st.workouts || []).find(x => sameWorkout(x, w)) || w
   const [plan] = useState(() => planOf(st, rec, templates))
+  // The Coach reads the saved session while the plan page is open; it finishes even if this closes.
+  useEffect(() => { if (!past && rec.id) startNextReview(rec.id) }, [])
+  const review = useNextReview(s => (past ? null : s.byId[rec.id]))
   // A workout logged into the past plans nothing: its next session is not this one's to decide.
   const [page, setPage] = useState(plan.any && !past ? 'plan' : 'summary')
   if (page === 'plan') return <FinishPlan w={rec} templates={templates} plan={plan} onDone={() => setPage('summary')} />
-  return <FinishSummary w={w} prs={prs} close={close} />
+  return <FinishSummary w={w} prs={prs} close={close} review={review} />
 }
-function FinishSummary({ w, prs, close }) {
+function FinishSummary({ w, prs, close, review }) {
   const st = useStore(s => s.S)
   // The record as the store holds it now: a corrected duration shows here at once.
   const rec = (st.workouts || []).find(x => sameWorkout(x, w)) || w
@@ -3651,6 +3656,7 @@ function FinishSummary({ w, prs, close }) {
       <Row icon="mapPin" title={t('Gym')} value={place || t('Select')} accessory="chevron"
         onClick={() => ui().openSheet(c2 => <PlacePicker value={place} onPick={setPlace} close={c2} />)} />
     </div>
+    <CoachAdvice review={review} />
     <Button variant="primary" onClick={save}>{t('Save')}</Button>
   </div>
 }

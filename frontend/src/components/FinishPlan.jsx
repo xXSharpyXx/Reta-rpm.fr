@@ -6,7 +6,7 @@
 // routine unless the switch says otherwise, a new one stays out unless it is switched in, and one
 // line offers today's order and set counts. Apply writes the choices on the saved workout
 // (lib/next-choice.js) and the structure on the routine (lib/session-routines.js planEx).
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { t } from '../lib/i18n.js'
 import { exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { EXIDX } from '../lib/exercises.js'
@@ -14,6 +14,8 @@ import { fmtNum } from '../lib/format.js'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { finishCompare } from '../lib/finish-compare.js'
+import { useNextReview } from '../lib/next-review.js'
+import CoachAdvice from './CoachAdvice.jsx'
 import { setNextChoices } from '../lib/next-choice.js'
 import { planEx } from '../lib/session-routines.js'
 import { Button, NumberField, Switch } from './ui.jsx'
@@ -25,8 +27,8 @@ const round2 = v => Math.round(v * 100) / 100
 
 /** What the policy proposes, as a choice (the old numbers where it names none). */
 export const proposalOf = row => ({ w: row.next.w ?? row.was.w, r: row.next.r ?? row.was.r })
-/** Refusing: today's weight, and the reps the proposal asks (or today's target). */
-export const keptOf = row => ({ w: row.was.w, r: row.was.r ?? row.next.r })
+/** Refusing: back to the routine's own weight and reps, never today's numbers (today's only when the routine names none). */
+export const keptOf = row => row.base || ({ w: row.was.w, r: row.was.r ?? row.next.r })
 
 /**
  * What the plan page has to show for `rec` (the saved workout) and `templates` (the routines the
@@ -53,9 +55,10 @@ export function planOf(st, rec, templates = []) {
 
 function SetCell({ kind, value, old, step, min, decimal, onChange, locked }) {
   const bump = dir => onChange(Math.max(min, round2((Number(value) || 0) + dir * step)))
+  const dir = old == null || old === value ? '' : Number(value) > Number(old) ? ' up' : ' down'
   return <div className={'stp ' + kind + (locked ? ' plain' : '')}>
     {!locked && <button type="button" aria-label={t('Decrease')} onClick={() => bump(-1)}><Icon name="minus" /></button>}
-    <span className="val plan-val">
+    <span className={'val plan-val' + dir}>
       {old != null && old !== value && <s className="was" aria-label={t('Was {0}', fmtNum(old))}>{fmtNum(old)}</s>}
       {locked ? <span className="plan-fixed">{fmtNum(value)}</span> : <NumberField decimal={decimal} value={value} onChange={v => onChange(Math.max(min, v))} />}
     </span>
@@ -63,14 +66,18 @@ function SetCell({ kind, value, old, step, min, decimal, onChange, locked }) {
   </div>
 }
 
-function PlanCard({ row, unit, value, refused, onValue, onRefuse, onValidate, extra }) {
+function PlanCard({ row, unit, value, refused, validated, thinking, reason, onValue, onRefuse, onValidate, extra }) {
   let work = 0
   const shown = refused ? null : value
   return <div className="card plan-card" data-plan-card={row.id}>
     <div className="row between" style={{ gap: 8, marginBottom: 6 }}>
       <div className={'tt ' + nameClass(row.id)} style={{ fontWeight: 600, minWidth: 0 }}>{nameOf(row.id)}</div>
       {row.isNew && <span className="tag acc nocap">{t('New')}</span>}
+      {validated && !refused && <span className="tag nocap" data-validated style={{ color: 'var(--green)' }}>{t('Validated')}</span>}
     </div>
+    {thinking && <div className="dim small" data-thinking role="status">{t('The Coach is reading your session…')}</div>}
+    {!thinking && !refused && row.next.sets != null && row.next.sets !== row.sets.filter(x => x.kind !== 'warm').length && <div className="small" data-next-sets>{t('Sets')}: {row.sets.filter(x => x.kind !== 'warm').length} → {row.next.sets}</div>}
+    {!thinking && !refused && reason && <div className="dim small" data-reason>{reason}</div>}
     <div className="sethead"><span className="n-sp" /><span className="w-sp">{unit}</span><span className="r-sp">{t('Reps')}</span><span className="ck-sp" /></div>
     {row.sets.map((s, i) => {
       const warm = s.kind === 'warm'
@@ -104,16 +111,26 @@ function SwitchRow({ label, checked, onChange }) {
   </div>
 }
 
-export default function FinishPlan({ w, templates, plan, onDone }) {
+export default function FinishPlan({ w, templates, plan: first, onDone }) {
   const st = useStore(s => s.S)
-  const [vals, setVals] = useState(() => Object.fromEntries(plan.rows.map(r => [r.id, r.chosen || proposalOf(r)])))
+  const review = useNextReview(s => s.byId[w.id])
+  // The proposals again whenever the Coach's decision lands (S.nextPlan), so what it decided shows
+  // in the cards that the lifter has not touched yet.
+  const plan = useMemo(() => (review ? planOf(st, w, templates) : first), [review?.state, st.nextPlan])
+  const [vals, setVals] = useState(() => Object.fromEntries(first.rows.map(r => [r.id, r.chosen || proposalOf(r)])))
+  const touched = useRef(new Set())
+  useEffect(() => {
+    if (review?.state !== 'done') return
+    setVals(v => ({ ...v, ...Object.fromEntries(plan.rows.filter(r => !touched.current.has(r.id)).map(r => [r.id, r.chosen || proposalOf(r)])) }))
+  }, [review?.state])
+  const [validated, setValidated] = useState({})
   const [refused, setRefused] = useState({})
   const [keep, setKeep] = useState({})
   const [addOn, setAddOn] = useState({})
   const [today, setToday] = useState({})
   const key = (rid, id) => rid + ':' + id
   const routineName = rid => st.routines.find(r => r.id === rid)?.name || ''
-  const setVal = (id, patch) => { setVals(v => ({ ...v, [id]: { ...v[id], ...patch } })); setRefused(r => ({ ...r, [id]: false })) }
+  const setVal = (id, patch) => { touched.current.add(id); setVals(v => ({ ...v, [id]: { ...v[id], ...patch } })); setRefused(r => ({ ...r, [id]: false })) }
   const addedInRows = new Set(plan.rows.filter(r => r.isNew).map(r => r.id))
   const routineOf = id => templates.find(tp => tp.changes.added.includes(id))?.routineId
 
@@ -145,10 +162,12 @@ export default function FinishPlan({ w, templates, plan, onDone }) {
       const rid = routineOf(row.id)
       const extra = row.isNew && rid ? <SwitchRow label={t('Add to routine')} checked={addOn[key(rid, row.id)] === true}
         onChange={on => setAddOn(a => ({ ...a, [key(rid, row.id)]: on }))} /> : null
-      return <PlanCard key={row.id} row={row} unit={st.unit} value={vals[row.id]} refused={!!refused[row.id]} extra={extra}
+      const decided = st.nextPlan && st.nextPlan[row.id]
+      const reason = decided && decided.source === 'coach' && decided.from === w.id ? decided.reason : ''
+      return <PlanCard key={row.id} row={row} unit={st.unit} value={vals[row.id] || proposalOf(row)} refused={!!refused[row.id]} validated={!!validated[row.id]} thinking={review?.state === 'running'} reason={reason} extra={extra}
         onValue={patch => setVal(row.id, patch)}
         onRefuse={() => setRefused(r => ({ ...r, [row.id]: true }))}
-        onValidate={() => setRefused(r => ({ ...r, [row.id]: false }))} />
+        onValidate={() => { setRefused(r => ({ ...r, [row.id]: false })); setValidated(v => ({ ...v, [row.id]: true })) }} />
     })}
     {plan.added.filter(a => !addedInRows.has(a.id)).map(a => <div key={key(a.routineId, a.id)} className="card plan-card" data-plan-card={a.id}>
       <div className="row between"><div className={'tt ' + nameClass(a.id)} style={{ fontWeight: 600 }}>{nameOf(a.id)}</div><span className="tag acc nocap">{t('New')}</span></div>
@@ -164,6 +183,7 @@ export default function FinishPlan({ w, templates, plan, onDone }) {
       <SwitchRow label={templates.length > 1 ? t('Use today’s order and sets') + ' · ' + routineName(tp.routineId) : t('Use today’s order and sets')}
         checked={!!today[tp.routineId]} onChange={on => setToday(x => ({ ...x, [tp.routineId]: on }))} />
     </div>)}
+    <CoachAdvice review={review} />
     <Button variant="primary" icon="checkCircle" onClick={apply}>{t('Apply')}</Button>
     <div style={{ height: 8 }} />
     <Button variant="ghost" className="dim" onClick={onDone}>{t('Skip')}</Button>
