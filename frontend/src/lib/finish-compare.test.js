@@ -40,3 +40,17 @@ describe('which way the next weight goes', () => {
     expect(nextDirection(100, null)).toBe('hold')
   })
 })
+
+describe('a lighter set added on top of the plan', () => {
+  const plan3 = { id: 'r1', name: 'A', prog: 'linear', ex: [{ id: 'bench', sets: 3, reps: 5, weight: 60, mode: 'reps' }] }
+  const w = (id, d, sets) => ({ id, d, start: Date.parse(d + 'T10:00:00'), end: Date.parse(d + 'T11:00:00'),
+    entries: [{ id: 'bench', rid: 'r1', target: { ...plan3.ex[0] }, sets }] })
+  it('does not lower next time or add a set to it', () => {
+    const now = w('w2', '2026-10-03', [set(60, 5), set(60, 5), set(60, 5), set(45, 12)])
+    const [row] = finishCompare({ unit: 'kg', routines: [plan3], workouts: [now], exWeights: {} }, now)
+    expect(row.today).toHaveLength(4)
+    expect(row.next.w).toBeGreaterThanOrEqual(60)
+    expect(row.next.sets).toBe(3)
+    expect(row.next.kind).not.toBe('down')
+  })
+})
