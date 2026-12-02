@@ -4,6 +4,9 @@
 import pt from './pt.js'
 
 export const PT_BR_OVERRIDES = {
+  'Reorder': 'Reorganizar',
+  'Hold to move': 'Mantenha pressionado para mover',
+  'Drag them into the order you want': 'Arraste-os para a ordem que quiser',
   "Avg. bpm": "Bpm médio",
   "Avg. heart rate (bpm)": "Frequência cardíaca média (bpm)",
   "Compared with the routine: {0}.": "Em relação à rotina: {0}.",
