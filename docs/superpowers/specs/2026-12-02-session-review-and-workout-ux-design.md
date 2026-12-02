@@ -41,7 +41,7 @@ dos" on Smith calves), and expect the app to understand that without changing th
 
 ## Anti-goals (a failure even if it "works")
 
-- A loading screen that stalls the user after a workout. Hard cap, then fall back to the rules.
+- A wait the user cannot leave: the summary can be closed while the review runs.
 - The AI quietly lowering weights after a painful set, or inventing sets from nowhere.
 - Text sent to a provider without the existing Coach consent.
 
@@ -58,7 +58,10 @@ C. Better rules only. Kept as the fallback, not the main path: cannot read notes
 1. `doFinishWorkout` saves the workout as today and opens `FinishSummary`.
 2. The summary starts the review job for the saved workout. Each exercise row in "Last time and
    next time" shows today and last time at once, and a small loading state in place of "Next
-   time". Timeout (my call): 30 s on cloud providers, then the rules' number stays.
+   time". No short cap (the user's call: a good programme is worth waiting about a minute for). The
+   wait is explicit, with a progress state and a way to close the summary and let it finish
+   in the background; the technical ceiling is the Coach's existing 5 minute provider timeout
+   (`TIMEOUT_MS`), after which the rules' numbers stay.
 3. When the result arrives each row shows the proposal (see UI below) and the reason, one line.
 4. Nothing is saved to the plan until the proposal is stored (below). Closing the summary keeps
    whatever is shown, including the rules' numbers.
@@ -67,8 +70,11 @@ C. Better rules only. Kept as the fallback, not the main path: cannot read notes
 
 Runs when the Coach is on and reachable (server Coach, or the phone's own key), the person has
 given the Coach consent, and a daily cap on the phone is not exhausted. It ignores the Coach's
-cadence (`api/coach/core/due.js`): it is per session by design. Skipped for deload and
-`noProg` routines, and for cardio and timed exercises (the summary already leaves those out).
+cadence (`api/coach/core/due.js`): it is per session by design. Nothing is skipped by rule:
+cardio, timed exercises and deload sessions go to the AI too, which reads them for what they
+are (the user's call). The payload carries each exercise's mode (reps, timed, cardio) and the
+session's `noProg`/deload flag so the model can tell; the output fields it may set depend on
+the mode (minutes and speed for cardio, seconds for timed).
 
 ### Payload (allowlist in `api/coach/core/payload.js`)
 
@@ -152,12 +158,13 @@ for the base weight, nor towards the number of sets. Unit tests beside the code
 
 ## Part 3: home screen
 
-1. **Swipe between weeks, progressively.** The week card on Home changes week only by arrow
-   buttons today (`weekOffset`), and there is no swipe, so the change is instant. My reading
-   of the request: swipe the week strip sideways and see the neighbouring week follow the
-   finger. `components/SwipeCards.jsx` already does exactly that in the workout (preview
-   under the card, commit at 70 px or a fling), so Home reuses it. If the user meant a
-   different "day" swipe, this is the call to correct.
+1. **Swipe between days, progressively.** The user says swiping on Home changes the day. This
+   checkout's `views/Home.jsx` has no swipe and no selected day (only week arrows and a fixed
+   "Today" row), so I cannot see the behaviour being described; the plan starts by finding it
+   (another build or branch?). Target: the day card (selected day's session) follows the
+   finger with the neighbouring day visible underneath and commits on release.
+   `components/SwipeCards.jsx` already does exactly that in the workout (preview under the
+   card, commit at 70 px or a fling), so Home reuses it.
 2. **Widgets.** Home becomes a stack of widget cards: the calendar fixed on top, then body
    weight, measurements, and one card per block of the Stats page. Long press on any widget
    enters edit mode: a top-right button, reorder by drag, hide/show per widget. The choice
@@ -202,14 +209,14 @@ real; before that it is tested against the demo provider (`lib/coach-demo.js`) a
 
 ## Left to the builder
 
-Exact timeouts, the weight band (0.8 to 1.1) and set bounds, the prompt wording, the widget
+The weight band (0.8 to 1.1) and set bounds, the prompt wording, the widget
 list from Stats, the visual style of the Reorder screen (follow the screenshot), the French
 wording of new strings.
 
 ## Calls I made, to check
 
-- Swipe on Home means the week strip, not individual days.
+- Home swipe is by day (the user's correction), built on `SwipeCards`; I could not find the existing day swipe in this checkout.
 - Refusing a proposal goes back to the routine's base, not to something lighter than today.
 - Decisions stored in `S.nextPlan`, not in the routine.
-- 30 s cap on the review; fallback is silent but the "Conseil" button says it was rules.
-- The review is skipped for cardio, timed, deload and no-progression routines.
+- No short cap on the review; ceiling is the existing 5 minute provider timeout, then rules.
+- The review covers every exercise, cardio, timed and deload included.
