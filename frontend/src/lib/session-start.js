@@ -12,6 +12,8 @@ import { dbLoadFor, historyAs, ownedWeightsFor, withMeaning } from './dumbbells.
 import { isAssisted } from './exercises.js'
 import { sessionHistory } from './backfill.js'
 import { gymHistory, defaultGymFor } from './gyms.js'
+import { nextPlanFor } from './next-plan.js'
+import { nextChoiceOf } from './next-choice.js'
 
 /**
  * Where a planned session's reps come from (Settings → During a workout). 'plan', the default:
@@ -47,7 +49,19 @@ export function buildPlannedEntry(stored, cfg, routine, { noProg = false, gym } 
   const meaning = dbLoadFor(stored, cfg)
   const st = historyAs(stored, cfg.id, meaning)
   // `plan` is kept on the entry purely so the workout can explain the number it chose.
-  const plan = noProg ? { policy: 'off', kind: 'off' } : nextPrescription(st, cfg, routine)
+  // The Coach's decision from the end of the last session, when there is one, takes the rule
+  // engine's place for this exercise (lib/next-plan.js).
+  let decided = noProg ? null : nextPlanFor(stored, cfg.id)
+  // What the lifter typed at the end of that session wins over the Coach's weight and reps for the
+  // same session (lib/next-choice.js); the Coach's sets, seconds and minutes still apply.
+  if (decided) {
+    const fromW = (stored.workouts || []).find(x => x && x.id === decided.from)
+    const chosen = nextChoiceOf((fromW?.entries || []).find(e => e && e.id === cfg.id))
+    if (chosen) decided = { ...decided, w: chosen.w, r: chosen.r }
+  }
+  const plan = noProg ? { policy: 'off', kind: 'off' }
+    : decided ? { policy: 'coach', kind: 'coach', weight: decided.w ?? undefined, reps: decided.r ?? undefined, sets: decided.sets ?? undefined, sec: decided.sec ?? undefined, reason: decided.reason }
+      : nextPrescription(st, cfg, routine)
   // The warm-up ramp and the prescription snap to the exercise's own increment (1.25 kg
   // plates exist), not the unit default; a timed exercise's `inc` is seconds, so it keeps the
   // default for its optional load.
