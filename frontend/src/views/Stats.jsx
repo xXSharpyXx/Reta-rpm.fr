@@ -161,7 +161,7 @@ function profileBodyweightKg(S) {
   return S.unit === 'lb' ? last.w * LB_TO_KG : last.w
 }
 
-function MuscleBalance({ S }) {
+export function MuscleBalance({ S }) {
   const nav = useNavigate()
   const [view, setView] = useState('balance')
   const [win, setWin] = useState(7)
@@ -357,7 +357,7 @@ function MuscleBalance({ S }) {
 // Every number carries how much of the training it speaks for: rating is optional and off by
 // default, so a partly rated history is the normal case, and an average without its
 // denominator would quietly speak for sets that were never rated.
-function EffortCard({ S }) {
+export function EffortCard({ S }) {
   const [win, setWin] = useState(90)
   const kind = displayScale(S)
   const hd = scaleName(kind)

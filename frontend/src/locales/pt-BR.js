@@ -4,6 +4,9 @@
 import pt from './pt.js'
 
 export const PT_BR_OVERRIDES = {
+  'Hide': 'Ocultar',
+  'Not shown': 'Não mostrados',
+  'Hold a card to rearrange. Hidden cards can be added back.': 'Mantenha um cartão pressionado para reordená-lo. Os cartões ocultos podem ser adicionados de volta.',
   'Reorder': 'Reorganizar',
   'Hold to move': 'Mantenha pressionado para mover',
   'Drag them into the order you want': 'Arraste-os para a ordem que quiser',
