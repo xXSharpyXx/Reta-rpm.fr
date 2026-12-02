@@ -71,4 +71,27 @@ describe('finish summary: keep an added exercise in the routine', () => {
     await settle()
     expect(host.querySelector('[data-keep-in-routine]')).toBeNull()
   })
+
+  it('asks whether to keep it, and always proposes a weight, reps and sets for it', async () => {
+    install([clone(bench), clone(raise)])
+    act(() => finishWorkoutNow())
+    renderTopSheet()
+    await settle()
+    expect(host.querySelector('[data-keep-in-routine]').textContent).toContain('Keep it for next time?')
+    // The proposal sits in "Last time and next time", for the new exercise as for the others.
+    const rows = [...host.querySelectorAll('.list .item')]
+    const row = rows.find(r => r.querySelector('[data-next="w"]') && r.textContent.includes('8'))
+    expect(row).toBeTruthy()
+    expect(host.querySelectorAll('[data-next="w"]').length).toBe(2)
+  })
+
+  it('leaves the routine as it was on "No thanks"', async () => {
+    install([clone(bench), clone(raise)])
+    act(() => finishWorkoutNow())
+    renderTopSheet()
+    await settle()
+    act(() => button('No thanks').click())
+    expect(S().routines[0].ex.map(x => x.id)).toEqual(['0025'])
+    expect(button('Add it to “Push A”')).toBeUndefined()
+  })
 })

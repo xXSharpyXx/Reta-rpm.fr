@@ -54,3 +54,14 @@ describe('a lighter set added on top of the plan', () => {
     expect(row.next.kind).not.toBe('down')
   })
 })
+
+describe('an exercise added during the session', () => {
+  it('still gets a proposal, built from the setup it was done with', () => {
+    const now = { id: 'w9', d: '2026-10-03', start: Date.parse('2026-10-03T10:00:00'), end: Date.parse('2026-10-03T11:00:00'),
+      entries: [{ id: 'raise', rid: 'r1', addedInSession: true, target: { id: 'raise', sets: 2, reps: 12, weight: 8, mode: 'reps' }, sets: [set(8, 12), set(8, 12)] }] }
+    const [row] = finishCompare({ unit: 'kg', routines: [routine], workouts: [now], exWeights: {} }, now)
+    expect(row.next).toBeTruthy()
+    expect(row.next.w).toBeGreaterThanOrEqual(8)
+    expect(row.cfg).toMatchObject({ id: 'raise', sets: 2, reps: 12 })
+  })
+})

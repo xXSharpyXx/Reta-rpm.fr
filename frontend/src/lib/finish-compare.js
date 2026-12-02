@@ -49,8 +49,11 @@ export function finishCompare(st, w) {
     }
     let next = null
     const routine = entry.rid ? (st.routines || []).find(r => r.id === entry.rid) : null
-    const cfg = routine && !routine.excludeFromProgression && !entry.noProg && !w.noProg
-      ? (routine.ex || []).find(c => c?.id === entry.id) : null
+    const counts = routine && !routine.excludeFromProgression && !entry.noProg && !w.noProg
+    // An exercise the routine does not have (one added during the session) is proposed from the
+    // setup it was done with, so the summary can always say what it would open at next time.
+    const own = counts ? (routine.ex || []).find(c => c?.id === entry.id) : null
+    const cfg = own || (counts && entry.target ? { ...entry.target, id: entry.id } : null)
     if (cfg) {
       try {
         const built = buildPlannedEntry(st, cfg, routine)
