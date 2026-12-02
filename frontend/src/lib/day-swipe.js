@@ -29,3 +29,8 @@ export function weekOffsetOf(iso, todayIso, weekStart = 1) {
   const first = today - ((dow - weekStart + 7) % 7)
   return Math.floor((dayNumber(iso) - first) / 7)
 }
+
+// The days the panel can be swiped across, either side of today (components/SwipeCards.jsx wants a count).
+export const DAY_SPAN = 60
+/** Calendar days from `todayIso` to `iso`, held inside the swipe window. */
+export const dayOffsetOf = (iso, todayIso) => Math.max(-DAY_SPAN, Math.min(DAY_SPAN, dayNumber(iso) - dayNumber(todayIso)))

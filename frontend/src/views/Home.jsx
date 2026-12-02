@@ -6,7 +6,8 @@ import { fmtNum, fmtVol, fmtDate, todayISO, isoOf, weekStartOf, weekDayOffset, d
 import { HOME_WIDGETS, homeLayout } from '../lib/home-layout.js'
 import { hasEffort, hasEstimableEffort } from '../lib/effort.js'
 import WidgetEditor, { Held } from '../components/HomeWidgets.jsx'
-import { swipeDays, shiftDay, weekOffsetOf } from '../lib/day-swipe.js'
+import { swipeDays, shiftDay, weekOffsetOf, dayOffsetOf, DAY_SPAN, SWIPE_LEFT_IS_BEFORE } from '../lib/day-swipe.js'
+import SwipeCards from '../components/SwipeCards.jsx'
 import { t, tn, dateLocale } from '../lib/i18n.js'
 import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, starterPlanSheet, bwDeltaColor, weighInsSheet, workoutDetailSheet, exerciseHistorySheet } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
@@ -48,7 +49,8 @@ export default function Home() {
   const [selDay, setSelDay] = useState(todayISO)
   // A sideways swipe on the week and the day under it moves the picked day by one (lib/day-swipe.js).
   const swipeFrom = useRef(null)
-  const onSwipeStart = e => { const p = e.touches?.[0]; swipeFrom.current = e.touches?.length === 1 && p ? { x: p.clientX, y: p.clientY } : null }
+  // The panel under the strip has its own swipe, which follows the finger (SwipeCards below).
+  const onSwipeStart = e => { if (e.target?.closest?.('.home-day')) { swipeFrom.current = null; return } const p = e.touches?.[0]; swipeFrom.current = e.touches?.length === 1 && p ? { x: p.clientX, y: p.clientY } : null }
   const onSwipeEnd = e => {
     const from = swipeFrom.current, p = e.changedTouches?.[0]
     swipeFrom.current = null
@@ -103,6 +105,8 @@ export default function Home() {
   // already in progress wins, as on the today row — starting another would overwrite it.
   const onQueueStart = id => { if (S.active) nav('/workout'); else startFlow([id]) }
 
+  const pickDay = iso => { setSelDay(iso); setWeekOffset(weekOffsetOf(iso, todayISO(), weekStartOf(S))) }
+  const dayPanel = iso => <DayWorkouts S={S} iso={iso} who={user?.name || ''} next={iso === todayISO() && !S.active ? next : null} />
   // The cards under the calendar. Each is drawn only when its own switch (Settings) allows it, and
   // the layout (lib/home-layout.js) decides which of those are shown and in what order.
   const widgetDefs = {
@@ -222,7 +226,13 @@ export default function Home() {
       </div>}
       {/* The day picked on the week (today by default): what was trained on it, each session
           with its name, date and duration, and "See more" opening its exercises in place. */}
-      <DayWorkouts S={S} iso={selDay} who={user?.name || ''} next={selDay === todayISO() && !S.active ? next : null} />
+      <div className="home-day">
+        <SwipeCards index={dayOffsetOf(selDay, todayISO()) + DAY_SPAN} count={DAY_SPAN * 2 + 1} revision={S.active}
+          onNavigate={dir => pickDay(shiftDay(selDay, SWIPE_LEFT_IS_BEFORE ? -dir : dir))}
+          renderPreview={dir => dayPanel(shiftDay(selDay, SWIPE_LEFT_IS_BEFORE ? -dir : dir))}>
+          {dayPanel(selDay)}
+        </SwipeCards>
+      </div>
       <SeasonDeco spot="home-hero" />
     </div>
 

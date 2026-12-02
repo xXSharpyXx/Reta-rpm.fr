@@ -39,3 +39,12 @@ describe('weekOffsetOf: which week the picked day sits in, from the week of toda
     expect(weekOffsetOf('2026-11-21', '2026-11-24', 0)).toBe(-1)
   })
 })
+
+import { dayOffsetOf, DAY_SPAN } from './day-swipe.js'
+describe('dayOffsetOf', () => {
+  it('counts calendar days from today and stays inside the swipe window', () => {
+    expect(dayOffsetOf('2026-12-05', '2026-12-02')).toBe(3)
+    expect(dayOffsetOf('2026-11-30', '2026-12-02')).toBe(-2)
+    expect(dayOffsetOf('2030-01-01', '2026-12-02')).toBe(DAY_SPAN)
+  })
+})

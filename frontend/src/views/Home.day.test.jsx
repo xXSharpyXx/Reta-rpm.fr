@@ -13,6 +13,8 @@ import { shiftDay } from '../lib/day-swipe.js'
 import Home from './Home.jsx'
 
 const nav = vi.fn()
+const swipeCards = vi.hoisted(() => ({ props: null }))
+vi.mock('../components/SwipeCards.jsx', () => ({ default: props => { swipeCards.props = props; return <div data-swipe>{props.children}</div> } }))
 vi.mock('react-router-dom', () => ({ useNavigate: () => nav }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
@@ -144,28 +146,43 @@ describe('Home: swipe the day', () => {
     act(() => { el.dispatchEvent(touch('touchstart', 200, 300)) })
     act(() => { el.dispatchEvent(touch('touchend', 200 + dx, 300 + dy)) })
   }
-  it('a swipe toward the left goes to the day before, toward the right to the day after', () => {
+  const strip = () => host.querySelector('.week')
+  it('a swipe on the panel follows the finger: a drag to the left goes to the day before, to the right to the day after', () => {
     setS()
     mount()
-    swipe(panel(), -90)
+    act(() => swipeCards.props.onNavigate(1))
     expect(panel().dataset.day).toBe(shiftDay(todayISO(), -1))
-    swipe(panel(), 90)
-    swipe(panel(), 90)
+    act(() => swipeCards.props.onNavigate(-1))
+    act(() => swipeCards.props.onNavigate(-1))
     expect(panel().dataset.day).toBe(shiftDay(todayISO(), 1))
+  })
+  it('the neighbouring day is what shows under the card as it moves', () => {
+    setS()
+    mount()
+    const preview = document.createElement('div')
+    const r = createRoot(preview)
+    act(() => r.render(swipeCards.props.renderPreview(1)))
+    expect(preview.querySelector('.dayw').dataset.day).toBe(shiftDay(todayISO(), -1))
+    act(() => r.unmount())
+  })
+  it('a sideways swipe on the week strip still moves the day', () => {
+    setS()
+    mount()
+    swipe(strip(), -90)
+    expect(panel().dataset.day).toBe(shiftDay(todayISO(), -1))
   })
   it('keeps the picked day on the strip, whichever week it falls in', () => {
     setS()
     mount()
-    for (let i = 0; i < 9; i++) swipe(panel(), -90)
+    for (let i = 0; i < 9; i++) swipe(strip(), -90)
     expect(panel().dataset.day).toBe(shiftDay(todayISO(), -9))
     expect(host.querySelectorAll('.wday.sel')).toHaveLength(1)
   })
   it('a short or mostly vertical swipe does nothing', () => {
     setS()
     mount()
-    swipe(panel(), -20)
-    swipe(panel(), -90, 120)
+    swipe(strip(), -20)
+    swipe(strip(), -90, 120)
     expect(panel().dataset.day).toBe(todayISO())
   })
 })
-
