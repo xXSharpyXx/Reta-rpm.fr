@@ -1364,11 +1364,13 @@ function ActiveWorkout() {
   // The Reorder screen's drag: block `from` goes to where block `to` is (indexes of blocks, a
   // superset counting as one).
   const [reordering, setReordering] = useState(false)
-  const reorderTo = (from, to) => {
+  const reorderEntries = (fromIdx, toIdx) => {
     if (useUI.getState().work) return
+    runMove(a => moveActiveWorkoutUnitTo(a, fromIdx, toIdx))
+  }
+  const reorderTo = (from, to) => {
     const blocks = supersetUnits(useStore.getState().S.active?.entries || [])
-    if (!blocks[from] || !blocks[to]) return
-    runMove(a => moveActiveWorkoutUnitTo(a, blocks[from][0], blocks[to][0]))
+    if (blocks[from] && blocks[to]) reorderEntries(blocks[from][0], blocks[to][0])
   }
 
   const moveCurrentUnit = direction => moveUnitAt(cur, direction)
@@ -2067,7 +2069,7 @@ function ActiveWorkout() {
   // spare on a phone (a second line under the name). With the chips off it sits in the header.
   const sessionMap = wc.muscleMap ? <SessionMapButton entries={A.entries} body={S.body} /> : null
   const chipRow = wc.exerciseChips && A.entries.length > 0
-    ? <div className="wchips-row"><WorkoutChips entries={A.entries} cur={listMode ? visibleExercise : cur} onPick={pickChip} onAdd={addExercise} />{sessionMap}</div>
+    ? <div className="wchips-row"><WorkoutChips entries={A.entries} cur={listMode ? visibleExercise : cur} onPick={pickChip} onAdd={addExercise} onReorder={editing ? undefined : reorderEntries} />{sessionMap}</div>
     : null
 
   // Hardware keys (issue #133, lib/workout-keys.js): Space or Enter ticks the next set, ← and →
