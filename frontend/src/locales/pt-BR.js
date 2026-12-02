@@ -5,6 +5,9 @@ import pt from './pt.js'
 
 export const PT_BR_OVERRIDES = {
   'Edited by you': 'Editado por você',
+  'The Coach is reading your session…': 'O Coach está lendo o seu treino…',
+  'The Coach is still thinking. It can take about a minute.': 'O Coach ainda está pensando. Pode levar cerca de um minuto.',
+  'This is the demo, so there is no AI model behind me. On your own server I read this session against your last ones and decide each exercise’s next weight, reps and sets.': 'Esta é a demonstração, então não há nenhum modelo de IA por trás. No seu próprio servidor eu leio este treino em comparação com os últimos e decido o peso, as repetições e as séries de cada exercício para a próxima vez.',
   'The search finds it by these too. Separate them with commas.': 'A busca também encontra o exercício por estes. Separe com vírgulas.',
   'Save names': 'Salvar nomes',
   'Handy when you compare with another app. Records ignore warm-ups either way.': 'Ajuda quando você compara com outro app. Os recordes ignoram o aquecimento de qualquer jeito.',

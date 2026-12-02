@@ -46,7 +46,7 @@ export function buildPlannedEntry(stored, cfg, routine, { noProg = false } = {})
   // engine's place for this exercise (lib/next-plan.js).
   const decided = noProg ? null : nextPlanFor(stored, cfg.id)
   const plan = noProg ? { policy: 'off', kind: 'off' }
-    : decided ? { policy: 'coach', kind: 'coach', weight: decided.w ?? undefined, reps: decided.r ?? undefined, sets: decided.sets ?? undefined, sec: decided.sec ?? undefined, reason: decided.reason }
+    : decided ? { policy: 'coach', kind: 'coach', weight: decided.w ?? undefined, reps: decided.r ?? undefined, sets: decided.sets ?? undefined, sec: decided.sec ?? undefined, min: decided.min ?? undefined, reason: decided.reason }
       : nextPrescription(st, cfg, routine)
   // The warm-up ramp and the prescription snap to the exercise's own increment (1.25 kg
   // plates exist), not the unit default; a timed exercise's `inc` is seconds, so it keeps the
@@ -62,6 +62,8 @@ export function buildPlannedEntry(stored, cfg, routine, { noProg = false } = {})
   const built = applyPrescription(buildSets(st, cfg, { step: ramp, rid: routine?.id, useTarget: plan.kind === 'off' && !fromLast, planReps }), plan, ramp, barFloor(st, cfg.id), isAssisted(cfg))
   const rows = backoffStep ? applyBackoff(built, backoffStep) : built
   const sets = applyIntensifierPlan(rows, cfg, dropGrid(st, cfg))
+  // A cardio exercise the Coach gave new minutes: every row it opens with takes them.
+  if (plan.min != null) sets.forEach(r => { if (r && r.min != null) r.min = plan.min })
   const target = { ...cfg }
   // Stamped on the session, so the meaning it was logged with stays with it (dumbbells.js).
   if (meaning !== 'as') target.dbLoad = meaning

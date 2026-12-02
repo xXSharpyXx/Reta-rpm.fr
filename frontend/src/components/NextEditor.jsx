@@ -25,7 +25,7 @@ export default function NextEditor({ exId, st, w: workout, row, cfg }) {
   const todayTop = top(row.today)
   const dir = nextDirection(todayTop, now.w)
   const save = (patch, reason) => useStore.getState().update(s => {
-    setNextPlan(s, exId, { ...now, ...patch, from: workout?.id ?? null, reason: reason ?? stored?.reason ?? '', at: Date.now() })
+    setNextPlan(s, exId, { ...now, ...patch, from: workout?.id ?? null, byUser: true, reason: reason ?? stored?.reason ?? '', at: Date.now() })
   })
   // A weight of 0 is only valid for a lift that has none; reps and sets start at 1.
   const valid = (k, v) => Number.isFinite(v) && (k === 'w' ? (v > 0 || !(todayTop > 0)) : v >= 1)

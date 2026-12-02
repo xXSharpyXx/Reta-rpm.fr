@@ -17,7 +17,7 @@ export function setsLine(sets, unit) {
   return sets.map(s => (s.w > 0 ? fmtNum(s.w) + '×' : '') + reps(s)).join(' · ')
 }
 const TREND = { 1: ['arrowUp', 'var(--green)'], 0: ['minus', 'var(--text-2)'], [-1]: ['arrowDown', 'var(--orange)'] }
-export default function LastAndNext({ st, w, rows: given }) {
+export default function LastAndNext({ st, w, rows: given, thinking = false }) {
   const rows = given || finishCompare(st, w)
   if (!rows.length) return null
   const nextWord = { up: t('step up'), hold: t('same again'), down: t('lighter'), deload: t('deload') }
@@ -34,7 +34,9 @@ export default function LastAndNext({ st, w, rows: given }) {
         </div>
         <div className="small">{t('Today')}: {setsLine(row.today, st.unit)}</div>
         {row.last && <div className="fin-last dim" style={{ fontSize: '1rem', textDecoration: row.next && (row.next.kind === 'up' || row.next.kind === 'down') ? 'line-through' : 'none' }}>{t('Last time')}: {setsLine(row.last, st.unit)}</div>}
-        {row.next && row.cfg
+        {thinking && row.next
+          ? <div className="fin-thinking dim small" data-thinking role="status" style={{ fontSize: '1rem' }}>{t('The Coach is reading your session…')}</div>
+          : row.next && row.cfg
           ? <NextEditor exId={row.id} st={st} w={w} row={row} cfg={row.cfg} />
           : row.next && <div className={'fin-next ' + (row.next.kind === 'up' ? 'next-up' : row.next.kind === 'down' ? 'next-down' : 'accent')}
             style={{ fontSize: '1.05rem', fontWeight: 600, ...(row.next.kind === 'up' ? { color: 'var(--green)' } : row.next.kind === 'down' ? { color: 'var(--red)' } : {}) }}>

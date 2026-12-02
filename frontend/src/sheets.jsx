@@ -1,6 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
+import { useNextReview, startNextReview } from './lib/next-review.js'
 import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipmentOf, byCategory, smOf, searchExercises, similarExercises, exOr, isAssisted, betterWeight, beatsWeight, isCustomEx } from './lib/exercises.js'
 import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V } from './lib/equipment.js'
 import { fmtDate, fmtDateRange, fmtNum, fmtPlate, exerciseNameText, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/format.js'
@@ -3619,8 +3620,23 @@ function CardioDone({ st, w }) {
   </div>
 }
 
-function FinishSummary({ w, prs, e1prs = [], additions = [], close }) {
+// The Coach's read of the saved session (lib/next-review.js), started here and finished even if the
+// summary is closed first. Below the rows, a button opens its explanation, or says why there is none.
+function CoachAdvice({ review }) {
+  const [open, setOpen] = useState(false)
+  if (!review) return null
+  const text = review.state === 'running' ? t('The Coach is still thinking. It can take about a minute.')
+    : review.state === 'done' && review.summary ? review.summary
+    : t('The Coach wasn’t available, so the usual rules chose these numbers.')
+  return <div style={{ textAlign: 'start', marginBottom: 12 }}>
+    <Button data-advice onClick={() => setOpen(o => !o)}>{t('Advice')}</Button>
+    {open && <div className="card small" data-advice-text role="status" style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>{text}</div>}
+  </div>
+}
+function FinishSummary({ w, prs, e1prs = [], additions = [], close, auto = false }) {
   const st = useStore(s => s.S)
+  const review = useNextReview(s => (auto ? s.byId[w.id] : null))
+  useEffect(() => { if (auto) startNextReview(w.id) }, [])
   return <div style={{ textAlign: 'center', padding: '8px 0' }}>
     {/* Sticky, so the summary can be left from the top however far it has been scrolled. */}
     <div className="fin-x"><button type="button" className="iconbtn" aria-label={t('Close')} onClick={() => closeThenNav(close, '/home')}><Icon name="xmark" /></button></div>
@@ -3639,9 +3655,10 @@ function FinishSummary({ w, prs, e1prs = [], additions = [], close }) {
     <h4 className="sec" style={{ textAlign: 'start' }}>{t('What you just trained')}</h4>
     <BodyMap load={loadOfWorkouts([w])} body={st.body} />
     <div style={{ height: 14 }} />
-    <LastAndNext st={st} w={w} />
+    <LastAndNext st={st} w={w} thinking={review?.state === 'running'} />
     <CardioDone st={st} w={w} />
     <KeepInRoutine additions={additions} />
+    <CoachAdvice review={review} />
     {/* The moment for a progress photo or the clip of a set: the workout is already saved, so
         what is added here goes straight onto its record. */}
     <div style={{ textAlign: 'start' }}><WorkoutMediaSection w={w} hint /></div>
@@ -3742,5 +3759,5 @@ function doFinishWorkout() {
   // into s.active, which is gone. What it held is not logged, like any set left unchecked.
   useUI.getState().stopWork()
   beep(snd(), 880, 0.15); beep(snd(), 1100, 0.15, 0.18); beep(snd(), 1320, 0.3, 0.36)
-  ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} additions={additions} close={close} />, { kind: 'center', locked: true, wide: true })
+  ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} additions={additions} close={close} auto={!past} />, { kind: 'center', locked: true, wide: true })
 }

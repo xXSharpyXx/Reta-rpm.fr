@@ -11,7 +11,7 @@
 /** The stored decision for `exId`, or null. */
 export function nextPlanFor(st, exId) {
   const p = st && st.nextPlan && st.nextPlan[exId]
-  return p && typeof p === 'object' && (p.w != null || p.r != null || p.sets != null || p.sec != null) ? p : null
+  return p && typeof p === 'object' && (p.w != null || p.r != null || p.sets != null || p.sec != null || p.min != null) ? p : null
 }
 
 /** Writes `plan` for `exId` into a draft `S`, unless a newer one is already there. */
