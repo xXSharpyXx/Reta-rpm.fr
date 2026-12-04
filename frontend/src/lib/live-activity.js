@@ -82,8 +82,8 @@ export function upcomingSets (S) {
 }
 
 /**
- * The set to do, as the Android lock screen spells it: "60 kg × 8", "+10 kg × 12" or "12 reps"
- * for a bodyweight set, "20 kg per dumbbell × 10", a hold's duration. Empty when the set has
+ * The set to do, as the Android lock screen spells it: "60 kg × 8 reps", "+10 kg × 12 reps" or
+ * "12 reps" for a bodyweight set, "20 kg per dumbbell × 10 reps", a hold's duration. Empty when the set has
  * nothing to say (the setLabel line stands in then).
  */
 export function loadLine (S, e, s) {
@@ -94,9 +94,9 @@ export function loadLine (S, e, s) {
   if (kind === 'time') return fmtSec(Number(s?.sec) || 0) + (w > 0 ? ' · ' + fmtNum(w) + ' ' + unit : '')
   const r = Number(s?.r) || 0
   const cfg = { ...(e.target || {}), id: e.target?.id ?? e.id }
-  if (isBw(cfg)) return w > 0 ? `+${fmtNum(w)} ${unit} × ${r}` : t('{0} reps', r)
+  if (isBw(cfg)) return w > 0 ? `+${fmtNum(w)} ${unit} × ${t('{0} reps', r)}` : t('{0} reps', r)
   const bell = perBellOf(e) === 'each' ? ' ' + t('per dumbbell') : ''
-  return `${fmtNum(w)} ${unit}${bell} × ${r}`
+  return `${fmtNum(w)} ${unit}${bell} × ${t('{0} reps', r)}`
 }
 
 function setView (S, A, { entryIdx, setIdx, restAfter, unit }) {

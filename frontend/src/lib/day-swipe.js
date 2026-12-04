@@ -1,9 +1,9 @@
 // Swiping the day on Home: a sideways swipe on the week and the day under it moves the picked day
 // one day, so the day before or after is one gesture away instead of a tap on the strip.
-// The direction is the owner's: toward the left goes to the day before, toward the right to the day
-// after (one constant, SWIPE_LEFT_IS_BEFORE, flips it).
+// The direction is the owner's, as on a phone's own calendar: dragging toward the right brings the day
+// before, toward the left the day after (one constant, SWIPE_LEFT_IS_BEFORE, flips it).
 export const SWIPE_MIN_PX = 50
-export const SWIPE_LEFT_IS_BEFORE = true
+export const SWIPE_LEFT_IS_BEFORE = false
 
 /** -1 (the day before), +1 (the day after) or 0 for a swipe of (dx, dy) pixels: short or mostly vertical ones do nothing. */
 export function swipeDays(dx, dy) {

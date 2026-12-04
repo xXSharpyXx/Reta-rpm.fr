@@ -2367,3 +2367,16 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 
 /* Home: the day panel is swiped a day at a time; its layers sit on the card. */
 .home-day .workout-swipe-card,.home-day .workout-swipe-preview{background:var(--surface)}
+
+/* components/HomeWidgets.jsx: Home's edit mode. The cards shrink a little (as a phone's home screen
+   does when you hold an icon), carry a minus on their top corner, and are dragged by a finger on
+   the card itself; a plus tile at the bottom brings the hidden ones back. */
+.widget-edit-row{transition:transform var(--fast) var(--ease)}
+.widget-edit-card{position:relative;transform:scale(.94);transform-origin:center top;animation:widget-dezoom .18s var(--ease)}
+.widget-edit-card>.card{margin-bottom:0}
+.widget-edit-row{margin-bottom:10px}
+.widget-edit-grab{position:absolute;inset:0;z-index:1;touch-action:none;cursor:grab;border-radius:var(--radius, 16px);outline-offset:2px}
+.widget-edit-minus{position:absolute;top:-8px;inset-inline-start:-8px;z-index:2;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.widget-edit-plus{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:14px;margin:4px 0 10px;border:1.5px dashed var(--label-3);border-radius:16px;background:none;color:var(--acc);font:inherit;font-weight:500;cursor:pointer}
+@keyframes widget-dezoom{from{transform:scale(1)}to{transform:scale(.94)}}
+@media (prefers-reduced-motion:reduce){.widget-edit-card{animation:none}}

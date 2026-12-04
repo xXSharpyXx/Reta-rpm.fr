@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- "Workout in progress", expanded (LiveSessionService): the label (Rest, Let's go, Workout in
-     progress) in the accent, the countdown large, then the exercise with its machine, then the set
-     number with the weight and reps. The buttons come from the system under it. -->
+     progress) in the accent on the left with the rest's countdown large on the right, then the
+     weight and reps of the set in big letters, then the exercise with its machine, then the set
+     number. The buttons come from the system under it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -10,37 +11,57 @@
     android:paddingTop="2dp"
     android:paddingBottom="4dp">
 
-    <TextView
-        android:id="@+id/live_label"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:letterSpacing="0.08"
-        android:maxLines="1"
-        android:textColor="#E0524E"
-        android:textSize="11sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <Chronometer
-        android:id="@+id/live_chrono"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:countDown="true"
-        android:fontFeatureSettings="tnum"
-        android:includeFontPadding="false"
-        android:textColor="#FFFFFF"
-        android:textSize="40sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
+        <TextView
+            android:id="@+id/live_label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:letterSpacing="0.08"
+            android:maxLines="1"
+            android:textColor="#E0524E"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <!-- Running: the system counts this down itself. Paused: the still time in the TextView. -->
+        <Chronometer
+            android:id="@+id/live_chrono"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:countDown="true"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:textColor="#FFFFFF"
+            android:textSize="40sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/live_clock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:textColor="#FFFFFF"
+            android:textSize="40sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <TextView
-        android:id="@+id/live_big"
+        android:id="@+id/live_load"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:ellipsize="end"
         android:maxLines="2"
         android:textColor="#FFFFFF"
-        android:textSize="20sp"
+        android:textSize="24sp"
         android:textStyle="bold" />
 
     <TextView

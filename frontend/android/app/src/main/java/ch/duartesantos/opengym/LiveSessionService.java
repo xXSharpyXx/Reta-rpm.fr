@@ -303,7 +303,7 @@ public class LiveSessionService extends Service {
             // status bar chip, the exercise as the title, the set and the load underneath.
             String title = resting || paused || letsGo ? label + " · " + exName : exName;
             b.setContentTitle(title);
-            b.setContentText(join(machine, setText));
+            b.setContentText(join(load, join(setLine, machine)));
             b.setColor(accent);
             Bundle extras = new Bundle();
             extras.putBoolean("android.requestPromotedOngoing", true);
@@ -319,8 +319,8 @@ public class LiveSessionService extends Service {
         RemoteViews big = new RemoteViews(getPackageName(), R.layout.live_session_big);
         // Running: the Chronometer's base. Paused: the time held, shown as a still m:ss.
         long base = paused ? restLeftMs : SystemClock.elapsedRealtime() + (restEndsAt - now);
-        fill(small, true, label, accent, resting, paused, base, exName, machine, setText);
-        fill(big, false, label, accent, resting, paused, base, exName, machine, setText);
+        fill(small, true, label, accent, resting, paused, base, exName, machine, setLine, load);
+        fill(big, false, label, accent, resting, paused, base, exName, machine, setLine, load);
         b.setContentTitle(resting || paused ? label : exName);
         b.setContentText(setText);
         b.setColor(BG);
@@ -333,28 +333,39 @@ public class LiveSessionService extends Service {
         return b.build();
     }
 
-    // `compact`: the collapsed card, two lines beside the clock at most, so the machine rides on
-    // the exercise's line.
+    // The card, the same ids in both layouts. Left: the label (expanded only), the weight and reps of
+    // the set in big letters, the exercise with its machine, the set number (expanded only). Right,
+    // in big letters: the rest's countdown, or the held time while paused. `compact` is the collapsed
+    // card, two lines at most, so the label rides on the exercise's line there.
     private static void fill(RemoteViews v, boolean compact, String label, int accent, boolean resting, boolean paused, long base,
-                             String exName, String machine, String setText) {
+                             String exName, String machine, String setLine, String load) {
         v.setTextViewText(R.id.live_label, label.toUpperCase());
         v.setTextColor(R.id.live_label, accent);
-        String exLine;
+        v.setViewVisibility(R.id.live_label, compact ? View.GONE : View.VISIBLE);
         if (resting) {
             v.setViewVisibility(R.id.live_chrono, View.VISIBLE);
-            v.setViewVisibility(R.id.live_big, View.GONE);
+            v.setViewVisibility(R.id.live_clock, View.GONE);
             v.setChronometer(R.id.live_chrono, base, null, true);
             if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(R.id.live_chrono, true);
-            exLine = join(exName, machine);
+        } else if (paused) {
+            v.setViewVisibility(R.id.live_chrono, View.GONE);
+            v.setChronometer(R.id.live_chrono, 0, null, false);
+            v.setViewVisibility(R.id.live_clock, View.VISIBLE);
+            v.setTextViewText(R.id.live_clock, clock(base));
         } else {
             v.setViewVisibility(R.id.live_chrono, View.GONE);
-            v.setViewVisibility(R.id.live_big, View.VISIBLE);
             v.setChronometer(R.id.live_chrono, 0, null, false);
-            v.setTextViewText(R.id.live_big, paused ? clock(base) : compact ? join(exName, machine) : exName);
-            exLine = paused ? join(exName, machine) : compact ? "" : machine;
+            v.setViewVisibility(R.id.live_clock, View.GONE);
         }
+        String sub = join(exName, machine);
+        String main = !load.isEmpty() ? load : !setLine.isEmpty() ? setLine : sub;
+        if (main.equals(sub)) sub = "";
+        v.setTextViewText(R.id.live_load, main);
+        v.setViewVisibility(R.id.live_load, main.isEmpty() ? View.GONE : View.VISIBLE);
+        String exLine = compact && (resting || paused) ? join(label, sub) : sub;
         v.setTextViewText(R.id.live_ex, exLine);
         v.setViewVisibility(R.id.live_ex, exLine.isEmpty() ? View.GONE : View.VISIBLE);
+        String setText = !compact && !load.isEmpty() ? setLine : "";
         v.setTextViewText(R.id.live_set, setText);
         v.setViewVisibility(R.id.live_set, setText.isEmpty() ? View.GONE : View.VISIBLE);
     }

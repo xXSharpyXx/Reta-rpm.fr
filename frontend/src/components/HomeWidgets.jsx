@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
 import { HOME_WIDGETS, homeLayout, moveWidget, setWidgetHidden } from '../lib/home-layout.js'
@@ -23,28 +23,57 @@ export function Held({ onHold, children }) {
 
 const labelOf = id => t(HOME_WIDGETS.find(w => w.id === id)?.label || id)
 
-/** The editing view: the calendar card stays on top, the others are moved by their handle and hidden or added back. */
-export default function WidgetEditor({ S, available }) {
+/**
+ * Edit mode, the way a phone's home screen does it: the cards stay as they are but shrink a
+ * little, each has a "−" on its top corner to take it off, a finger on a card drags it to another
+ * place, and a "+" at the bottom brings a hidden one back. Every change is saved the moment it is
+ * made, so there is no Save: Done, or simply going back, leaves the editor.
+ */
+export default function WidgetEditor({ S, available, defs }) {
   const { shown, hidden } = homeLayout(S, available)
+  const [adding, setAdding] = useState(false)
   const upd = fn => useStore.getState().update(s => fn(s))
   const reorder = useListReorder(shown.length, (from, to) => upd(s => moveWidget(s, available, from, to)))
-  return <div className="card" data-widget-editor="">
-    <div className="muted small" style={{ marginBottom: 8 }}>{t('Hold a card to rearrange. Hidden cards can be added back.')}</div>
-    <div className="reorder-list" ref={reorder.listRef} style={{ padding: 0, overflow: 'visible' }}>
-      {shown.map((id, i) => <div key={id} data-reorder-row="" data-widget-row={id} className="reorder-row" style={reorder.rowStyle(i)}>
-        <div className="reorder-members"><div className="reorder-member">
-          <button type="button" className="reorder-minus" data-widget-hide={id} aria-label={t('Hide')} onClick={() => upd(s => setWidgetHidden(s, available, id, true))}><Icon name="minus" /></button>
-          <span className="reorder-name">{labelOf(id)}</span>
-        </div></div>
-        <button type="button" className="reorder-handle" aria-label={t('Hold to move')} {...reorder.handle(i)}><Icon name="hamburger" /></button>
+  return <div data-widget-editor="" className="widget-edit">
+    <div className="reorder-list widget-edit-list" ref={reorder.listRef} style={{ padding: 0, overflow: 'visible' }}>
+      {shown.map((id, i) => <div key={id} data-reorder-row="" data-widget-row={id} className="widget-edit-row" style={reorder.rowStyle(i)}>
+        <div className="widget-edit-card">
+          {defs[id]}
+          <div className="widget-edit-grab" aria-label={t('Hold to move')} role="button" tabIndex={0} {...reorder.handle(i)} />
+          <button type="button" className="reorder-minus widget-edit-minus" data-widget-hide={id} aria-label={t('Hide') + ' ' + labelOf(id)} onClick={() => upd(s => setWidgetHidden(s, available, id, true))}><Icon name="minus" /></button>
+        </div>
       </div>)}
     </div>
-    {hidden.length > 0 && <>
-      <h4 className="sec" style={{ marginTop: 12 }}>{t('Not shown')}</h4>
+    {hidden.length > 0 && <button type="button" className="widget-edit-plus" data-widget-plus="" aria-expanded={adding} onClick={() => setAdding(a => !a)}>
+      <Icon name="plus" /><span>{t('Add')}</span>
+    </button>}
+    {adding && hidden.length > 0 && <div className="card" data-widget-off-list="">
+      <h4 className="sec" style={{ marginTop: 0 }}>{t('Not shown')}</h4>
       {hidden.map(id => <div key={id} className="row between" data-widget-off={id} style={{ padding: '8px 0' }}>
         <span>{labelOf(id)}</span>
-        <Button size="sm" variant="tinted" data-widget-add={id} onClick={() => upd(s => setWidgetHidden(s, available, id, false))}>{t('Add')}</Button>
+        <Button size="sm" variant="tinted" data-widget-add={id} onClick={() => { upd(s => setWidgetHidden(s, available, id, false)); if (hidden.length === 1) setAdding(false) }}>{t('Add')}</Button>
       </div>)}
-    </>}
+    </div>}
   </div>
+}
+
+/**
+ * While editing, the system back (Android's gesture or button, the browser's) leaves the editor
+ * instead of the screen, and what was changed is already saved. One history entry is pushed for
+ * it, and taken off again when the editor closes some other way (Done).
+ */
+export function useBackLeavesEditor(editing, leave) {
+  const leaveRef = useRef(leave)
+  leaveRef.current = leave
+  useEffect(() => {
+    if (!editing) return undefined
+    history.pushState({ openGymWidgets: true }, '')
+    let popped = false
+    const onPop = () => { popped = true; leaveRef.current() }
+    window.addEventListener('popstate', onPop)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      if (!popped && history.state && history.state.openGymWidgets) history.back()
+    }
+  }, [editing])
 }
