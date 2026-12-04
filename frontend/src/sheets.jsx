@@ -2565,6 +2565,12 @@ function DayOverride({ iso, close }) {
   // that date with the day's routines picked, where the time and the duration can still change.
   const missed = iso < todayISO() && effIds.length > 0 && !workoutsOn(st, iso).length
   const logIt = () => { close(); logPastWorkoutSheet({ iso, routineIds: effIds }) }
+  // From today on, a day with nothing logged offers to train it: the day's planned session, or a
+  // freestyle one when nothing is planned. A day that already has a session logged offers nothing
+  // (and never lists the finished one). The session starts now, whichever day was looked at.
+  const canStart = iso >= todayISO() && !st.active && !workoutsOn(st, iso).length
+  const startIt = () => { close(); startFlow(effIds.length ? effIds : []) }
+  const startName = effIds.length ? deriveSessionName(effIds.map(id => st.routines.find(r => r.id === id)?.name).filter(Boolean)) : ''
   // A note on a day off (#261, lib/day-notes.js): offered on today and past days with nothing
   // logged, kept in view on any day that already has one. Quiet on purpose: a row, not a button.
   const note = dayNoteOf(st, iso)
@@ -2593,6 +2599,13 @@ function DayOverride({ iso, close }) {
   return <>
     <h3>{fmtDate(iso, true)}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>{t('Weekly plan:')} {weeklyNames.length ? deriveSessionName(weeklyNames) : t('Rest')}{changed && <span style={{ color: 'var(--orange)' }}> · {t('changed for this day')}</span>}<br />{t('Sick, missed a day or want a different session? Pick what to train instead.')}</div>
+    {canStart && <div className="list" style={{ marginBottom: 14 }}>
+      <div className="item" {...tappable(startIt)}>
+        <span className="lrow-i" style={{ background: 'var(--acc)' }}><Icon name={effIds.length ? 'play' : 'dumbbell'} /></span>
+        <div className="grow"><div className="tt">{startName || t('Freestyle workout (pick as you go)')}</div></div>
+        <span className="tag acc">{t('Start')}</span>
+      </div>
+    </div>}
     {missed && <div style={{ marginBottom: 14 }}><Button variant="primary" icon="checkCircle" onClick={logIt}>{t('Log this workout')}</Button></div>}
     {canNote && <div className="day-note" style={{ marginBottom: 14 }}>
       <div className="item day-note-row" {...tappable(() => dayNoteSheet(iso))}>
