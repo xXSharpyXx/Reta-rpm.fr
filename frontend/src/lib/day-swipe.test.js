@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { swipeDays, shiftDay, weekOffsetOf } from './day-swipe.js'
 
 describe('swipeDays: which way a sideways swipe moves the day', () => {
-  it('a swipe toward the left goes to the day before, toward the right to the day after', () => {
-    expect(swipeDays(-80, 5)).toBe(-1)
-    expect(swipeDays(80, -5)).toBe(1)
+  it('a swipe toward the right goes to the day before, toward the left to the day after', () => {
+    expect(swipeDays(80, -5)).toBe(-1)
+    expect(swipeDays(-80, 5)).toBe(1)
   })
   it('ignores a short swipe, a mostly vertical one and a tap', () => {
     expect(swipeDays(-30, 0)).toBe(0)

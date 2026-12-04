@@ -321,8 +321,8 @@ describe('the Android lock screen', () => {
     const stop = await L.startLiveActivitySync({ useStore, useUI })
     await vi.runAllTimersAsync()
     const [, st, attrs] = calls[0]
-    expect(st.cur).toMatchObject({ setLine: 'Set 1 of 2', load: '60 kg × 8', machine: '' })
-    expect(st.ahead[0].load).toBe('62.5 kg × 6')
+    expect(st.cur).toMatchObject({ setLine: 'Set 1 of 2', load: '60 kg × 8 reps', machine: '' })
+    expect(st.ahead[0].load).toBe('62.5 kg × 6 reps')
     for (const k of ['title', 'letsGo', 'setDone', 'plus30', 'skipRest', 'rest']) expect(typeof attrs.labels[k], k).toBe('string')
     stop()
   })

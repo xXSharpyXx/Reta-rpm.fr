@@ -7,7 +7,7 @@ import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../store/useStore.js'
-import { dayOverrideSheet, workoutDetailSheet } from '../sheets.jsx'
+import { dayOverrideSheet, workoutDetailSheet, startFlow } from '../sheets.jsx'
 import { todayISO, isoOf } from '../lib/format.js'
 import { shiftDay } from '../lib/day-swipe.js'
 import Home from './Home.jsx'
@@ -32,7 +32,7 @@ const workout = (iso, name, more = {}) => ({
 let host, root
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
-  nav.mockClear(); dayOverrideSheet.mockClear(); workoutDetailSheet.mockClear()
+  nav.mockClear(); startFlow.mockClear(); dayOverrideSheet.mockClear(); workoutDetailSheet.mockClear()
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -147,14 +147,14 @@ describe('Home: swipe the day', () => {
     act(() => { el.dispatchEvent(touch('touchend', 200 + dx, 300 + dy)) })
   }
   const strip = () => host.querySelector('.week')
-  it('a swipe on the panel follows the finger: a drag to the left goes to the day before, to the right to the day after', () => {
+  it('a swipe on the panel follows the finger: a drag to the right goes to the day before, to the left to the day after', () => {
     setS()
     mount()
     act(() => swipeCards.props.onNavigate(1))
-    expect(panel().dataset.day).toBe(shiftDay(todayISO(), -1))
-    act(() => swipeCards.props.onNavigate(-1))
-    act(() => swipeCards.props.onNavigate(-1))
     expect(panel().dataset.day).toBe(shiftDay(todayISO(), 1))
+    act(() => swipeCards.props.onNavigate(-1))
+    act(() => swipeCards.props.onNavigate(-1))
+    expect(panel().dataset.day).toBe(shiftDay(todayISO(), -1))
   })
   it('the neighbouring day is what shows under the card as it moves', () => {
     setS()
@@ -162,27 +162,76 @@ describe('Home: swipe the day', () => {
     const preview = document.createElement('div')
     const r = createRoot(preview)
     act(() => r.render(swipeCards.props.renderPreview(1)))
-    expect(preview.querySelector('.dayw').dataset.day).toBe(shiftDay(todayISO(), -1))
+    expect(preview.querySelector('.dayw').dataset.day).toBe(shiftDay(todayISO(), 1))
     act(() => r.unmount())
   })
   it('a sideways swipe on the week strip still moves the day', () => {
     setS()
     mount()
-    swipe(strip(), -90)
+    swipe(strip(), 90)
     expect(panel().dataset.day).toBe(shiftDay(todayISO(), -1))
+    swipe(strip(), -90)
+    swipe(strip(), -90)
+    expect(panel().dataset.day).toBe(shiftDay(todayISO(), 1))
   })
   it('keeps the picked day on the strip, whichever week it falls in', () => {
     setS()
     mount()
-    for (let i = 0; i < 9; i++) swipe(strip(), -90)
+    for (let i = 0; i < 9; i++) swipe(strip(), 90)
     expect(panel().dataset.day).toBe(shiftDay(todayISO(), -9))
     expect(host.querySelectorAll('.wday.sel')).toHaveLength(1)
   })
   it('a short or mostly vertical swipe does nothing', () => {
     setS()
     mount()
-    swipe(strip(), -20)
-    swipe(strip(), -90, 120)
+    swipe(strip(), 20)
+    swipe(strip(), 90, 120)
     expect(panel().dataset.day).toBe(todayISO())
+  })
+})
+
+describe('Home — today\'s call to action', () => {
+  const cta = () => host.querySelector('[data-day-start]')
+
+  it('offers the planned session when nothing is logged yet, and starts it', () => {
+    setS()
+    mount()
+    expect(cta().dataset.dayStart).toBe('planned')
+    expect(cta().textContent).toBe('Start the planned session')
+    expect(panel().textContent).not.toContain('No workout this day')
+    click(cta())
+    expect(startFlow).toHaveBeenCalledWith(['r1'])
+  })
+
+  it('offers a free workout on a day with no plan', () => {
+    setS({ week: {} })
+    mount()
+    expect(cta().dataset.dayStart).toBe('free')
+    expect(cta().textContent).toBe('Free workout')
+    click(cta())
+    expect(startFlow).toHaveBeenCalledWith([])
+  })
+
+  it('also lets a planned day go free instead', () => {
+    setS()
+    mount()
+    click([...host.querySelectorAll('button')].find(b => b.textContent === 'Free workout'))
+    expect(startFlow).toHaveBeenCalledWith([])
+  })
+
+  it('offers nothing while a session is in progress', () => {
+    setS({ active: { id: 'a', name: 'Push', d: todayISO(), start: Date.now(), entries: [], routineIds: ['r1'] } })
+    mount()
+    expect(cta()).toBeNull()
+    expect(panel().textContent).not.toContain('No workout this day')
+  })
+
+  it('offers nothing once today is logged, and other days keep the plain line', () => {
+    setS({ workouts: [workout(todayISO(), 'Push Day')] })
+    mount()
+    expect(cta()).toBeNull()
+    click(otherDay())
+    expect(cta()).toBeNull()
+    expect(panel().textContent).toContain('No workout this day')
   })
 })

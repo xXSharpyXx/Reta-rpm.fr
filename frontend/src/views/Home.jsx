@@ -5,7 +5,7 @@ import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, streakWeeks, l
 import { fmtNum, fmtVol, fmtDate, todayISO, isoOf, weekStartOf, weekDayOffset, durPart, DAYS, DAYN } from '../lib/format.js'
 import { HOME_WIDGETS, homeLayout } from '../lib/home-layout.js'
 import { hasEffort, hasEstimableEffort } from '../lib/effort.js'
-import WidgetEditor, { Held } from '../components/HomeWidgets.jsx'
+import WidgetEditor, { Held, useBackLeavesEditor } from '../components/HomeWidgets.jsx'
 import { swipeDays, shiftDay, weekOffsetOf, dayOffsetOf, DAY_SPAN, SWIPE_LEFT_IS_BEFORE } from '../lib/day-swipe.js'
 import SwipeCards from '../components/SwipeCards.jsx'
 import { t, tn, dateLocale } from '../lib/i18n.js'
@@ -25,6 +25,7 @@ import WeightRate from '../components/WeightRate.jsx'
 import { SeasonDeco } from '../components/Seasonal.jsx'
 import { APP_NAME } from '../lib/brand.js'
 import { isSimple } from '../lib/simple.js'
+import { deriveSessionName } from '../lib/session-merge.js'
 import { avgBpmOf } from '../components/HeartRate.jsx'
 import { Thumb } from '../components/Media.jsx'
 import { EXIDX } from '../lib/exercises.js'
@@ -45,6 +46,7 @@ export default function Home() {
   const trouble = useConnectionTrouble()
   const [weekOffset, setWeekOffset] = useState(0)
   const [editing, setEditing] = useState(false)
+  useBackLeavesEditor(editing, () => setEditing(false))
   // The day the panel under the week shows: today until another day is tapped.
   const [selDay, setSelDay] = useState(todayISO)
   // A sideways swipe on the week and the day under it moves the picked day by one (lib/day-swipe.js).
@@ -105,8 +107,11 @@ export default function Home() {
   // already in progress wins, as on the today row — starting another would overwrite it.
   const onQueueStart = id => { if (S.active) nav('/workout'); else startFlow([id]) }
 
+  // The call to action on today when nothing is logged yet: the planned session, or a free one on a
+  // day with no plan. A session in progress has its own row above, so the panel offers nothing then.
+  const onStartToday = ids => { if (S.active) nav('/workout'); else startFlow(ids) }
   const pickDay = iso => { setSelDay(iso); setWeekOffset(weekOffsetOf(iso, todayISO(), weekStartOf(S))) }
-  const dayPanel = iso => <DayWorkouts S={S} iso={iso} who={user?.name || ''} next={iso === todayISO() && !S.active ? next : null} />
+  const dayPanel = iso => <DayWorkouts S={S} iso={iso} who={user?.name || ''} next={iso === todayISO() && !S.active ? next : null} onStart={onStartToday} />
   // The cards under the calendar. Each is drawn only when its own switch (Settings) allows it, and
   // the layout (lib/home-layout.js) decides which of those are shown and in what order.
   const widgetDefs = {
@@ -236,7 +241,7 @@ export default function Home() {
       <SeasonDeco spot="home-hero" />
     </div>
 
-    {editing ? <WidgetEditor S={S} available={available} /> : <>
+    {editing ? <WidgetEditor S={S} available={available} defs={widgetDefs} /> : <>
       {/* The cards below the calendar are widgets: pressed and held, any of them opens the editor. */}
       {shownWidgets.map(id => <Held key={id} onHold={() => setEditing(true)}>{widgetDefs[id]}</Held>)}
     </>}
@@ -297,12 +302,23 @@ function DayWorkoutCard({ S, w, who }) {
   </div>
 }
 
-function DayWorkouts({ S, iso, next, who }) {
+function DayWorkouts({ S, iso, next, who, onStart }) {
   const ws = S.workouts.filter(w => (workoutDay(w) || w.d) === iso)
-  const label = iso === todayISO() ? t('Today') : fmtDate(iso, true)
+  const isToday = iso === todayISO()
+  const label = isToday ? t('Today') : fmtDate(iso, true)
+  // Today with nothing logged yet: instead of "nothing done", the way to do something. The routines
+  // planned for the day start together; with no plan it is a free session. Hidden while one runs.
+  const planned = isToday ? effectiveRoutines(S, iso).filter(r => (r.ex || []).length) : []
+  const cta = isToday && !ws.length
   return <div className="dayw" data-day={iso}>
     <div className="dayw-lbl">{label}</div>
     {ws.length ? ws.map((w, i) => <DayWorkoutCard key={w.id || i} S={S} w={w} who={who} />)
+      : cta ? (S.active ? null : <div className="dayw-empty dayw-cta">
+        {planned.length > 0 && <div className="small muted">{deriveSessionName(planned.map(r => r.name || ''))}</div>}
+        <Button variant="primary" icon="play" data-day-start={planned.length ? 'planned' : 'free'}
+          onClick={() => onStart(planned.map(r => r.id))}>{planned.length ? t('Start the planned session') : t('Free workout')}</Button>
+        {planned.length > 0 && <button type="button" className="plan-textbtn dayw-plan" onClick={() => onStart([])}>{t('Free workout')}</button>}
+      </div>)
       : <div className="dayw-empty">
       <div className="muted">{t('No workout this day')}</div>
       {next && <div className="small dim">{t('Next session: {0}, {1}', t(DAYN[next.weekday]), next.routine.name)}</div>}
