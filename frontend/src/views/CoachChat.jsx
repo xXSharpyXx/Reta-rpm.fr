@@ -25,7 +25,7 @@ import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import ChatInput from '../components/ChatInput.jsx'
 import {
-  coachAvailable, hasConsent, emptyCoach, appendChat, recordTiming, estimateMs, profileLines,
+  coachAvailable, hasConsent, emptyCoach, appendChat, appendAskAnswer, recordTiming, estimateMs, profileLines,
   markStale, applicable, applyChangeSet, applyCreatedPlan, recordDismissal, recordDebrief, logEntry,
   changeTitle, changeValues, exName, canRevert, revertLast
 } from '../lib/coach.js'
@@ -109,10 +109,7 @@ export default function CoachChat() {
   // shows it pending cannot write it twice — and the server is told it was read.
   useEffect(() => {
     if (!pending || pending.kind !== 'ask' || job) return
-    update(s => {
-      if ((s.coach?.chat || []).some(m => m.pid === pending.id)) return
-      appendChat(s, { role: 'coach', kind: 'text', text: String(pending.answer || ''), pid: pending.id })
-    })
+    update(s => appendAskAnswer(s, pending))
     resolvePending({ accepted: ['ask'] }).catch(() => {}).finally(() => refresh())
   }, [pending?.id, !!job])
 

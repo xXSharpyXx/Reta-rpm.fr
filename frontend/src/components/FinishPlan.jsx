@@ -14,7 +14,7 @@ import { fmtNum } from '../lib/format.js'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { finishCompare } from '../lib/finish-compare.js'
-import { useNextReview } from '../lib/next-review.js'
+import { useNextReview, retryNextReview } from '../lib/next-review.js'
 import CoachAdvice from './CoachAdvice.jsx'
 import { setNextChoices } from '../lib/next-choice.js'
 import { planEx } from '../lib/session-routines.js'
@@ -111,17 +111,42 @@ function SwitchRow({ label, checked, onChange }) {
   </div>
 }
 
-export default function FinishPlan({ w, templates, plan: first, onDone }) {
+/* The moment to say how it went, before the Coach decides: pain, tiredness, too easy. The words
+   go on the workout as its session note, which is what the Coach reads. */
+const FEELINGS = () => [t('Too easy'), t('Too hard'), t('Felt great'), t('Tired'), t('Back pain'), t('Shoulder pain'), t('Knee pain')]
+
+export function FinishFeeling({ note: first, maxLength, onSend, noteRef, onFocus }) {
+  const [note, setNote] = useState(first || '')
+  const add = word => setNote(n => (n.includes(word) ? n : (n.trim() ? n.trim() + ', ' : '') + word).slice(0, maxLength))
+  return <div className="fin2" data-finish-feeling>
+    <div className="fin2-head"><h3 className="fin2-title">{t('Session note')}</h3></div>
+    <p className="muted small" style={{ marginTop: 0 }}>{t('Say how it went. The Coach reads it before choosing your next weights.')}</p>
+    <textarea ref={noteRef} className="fin2-note" rows={4} maxLength={maxLength} value={note}
+      placeholder={t('How did your workout go?')} onFocus={onFocus} onChange={e => setNote(e.target.value)} />
+    <div className="feel-chips">
+      {FEELINGS().map(f => <button key={f} type="button" className="coach-chip" onClick={() => add(f)}>{f}</button>)}
+    </div>
+    <Button variant="primary" icon="sparkles" data-send-feeling onClick={() => onSend(note)}>{t('Ask the Coach')}</Button>
+  </div>
+}
+
+export default function FinishPlan({ w, templates, plan: first, ai, onDone }) {
   const st = useStore(s => s.S)
   const review = useNextReview(s => s.byId[w.id])
+  // With the Coach choosing the weights (`ai`) nothing computed by a rule is proposed: an
+  // exercise it has not decided stands at what was lifted today.
+  const waiting = ai && (!review || review.state === 'running')
+  const failed = ai && review?.state === 'rules'
   // The proposals again whenever the Coach's decision lands (S.nextPlan), so what it decided shows
   // in the cards that the lifter has not touched yet.
   const plan = useMemo(() => (review ? planOf(st, w, templates) : first), [review?.state, st.nextPlan])
-  const [vals, setVals] = useState(() => Object.fromEntries(first.rows.map(r => [r.id, r.chosen || proposalOf(r)])))
+  const startOf = r => r.chosen || (ai && !(st.nextPlan?.[r.id]?.source === 'coach' && st.nextPlan[r.id].from === w.id)
+    ? { w: r.was.w, r: r.was.r ?? r.next.r } : proposalOf(r))
+  const [vals, setVals] = useState(() => Object.fromEntries(first.rows.map(r => [r.id, startOf(r)])))
   const touched = useRef(new Set())
   useEffect(() => {
     if (review?.state !== 'done') return
-    setVals(v => ({ ...v, ...Object.fromEntries(plan.rows.filter(r => !touched.current.has(r.id)).map(r => [r.id, r.chosen || proposalOf(r)])) }))
+    setVals(v => ({ ...v, ...Object.fromEntries(plan.rows.filter(r => !touched.current.has(r.id)).map(r => [r.id, startOf(r)])) }))
   }, [review?.state])
   const [validated, setValidated] = useState({})
   const [refused, setRefused] = useState({})
@@ -155,9 +180,26 @@ export default function FinishPlan({ w, templates, plan: first, onDone }) {
     onDone()
   }
 
+  // Nothing to look at until the Coach has answered. Going on does not stop it: its answer still
+  // lands on the next session (lib/next-review.js).
+  if (waiting) return <div className="fin2" data-finish-plan>
+    <div className="fin2-head"><h3 className="fin2-title">{t('Next session')}</h3></div>
+    <div className="ai-wait" data-thinking role="status">
+      <span className="coach-av live"><Icon name="sparkles" /></span>
+      <div>{t('The Coach is reading your session…')}</div>
+      <div className="dim small">{t('The Coach is still thinking. It can take about a minute.')}</div>
+    </div>
+    <Button variant="ghost" className="dim" data-no-wait onClick={onDone}>{t('Continue without waiting')}</Button>
+  </div>
+
   return <div className="fin2" data-finish-plan>
     <div className="fin2-head"><h3 className="fin2-title">{t('Next session')}</h3></div>
     <p className="muted small" style={{ marginTop: 0 }}>{t('Check what changes next time. Nothing is saved until you apply.')}</p>
+    {ai && review?.state === 'done' && review.summary && <div className="card small ai-says" data-advice-text>{review.summary}</div>}
+    {failed && <div className="card small ai-says" data-ai-failed role="status">
+      <div>{t('The Coach could not answer. These are today’s weights, change them if you like.')}</div>
+      <Button size="sm" icon="reset" data-ai-retry onClick={() => retryNextReview(w.id)}>{t('Try again')}</Button>
+    </div>}
     {plan.rows.map(row => {
       const rid = routineOf(row.id)
       const extra = row.isNew && rid ? <SwitchRow label={t('Add to routine')} checked={addOn[key(rid, row.id)] === true}
@@ -183,7 +225,7 @@ export default function FinishPlan({ w, templates, plan: first, onDone }) {
       <SwitchRow label={templates.length > 1 ? t('Use today’s order and sets') + ' · ' + routineName(tp.routineId) : t('Use today’s order and sets')}
         checked={!!today[tp.routineId]} onChange={on => setToday(x => ({ ...x, [tp.routineId]: on }))} />
     </div>)}
-    <CoachAdvice review={review} />
+    {!ai && <CoachAdvice review={review} />}
     <Button variant="primary" icon="checkCircle" onClick={apply}>{t('Apply')}</Button>
     <div style={{ height: 8 }} />
     <Button variant="ghost" className="dim" onClick={onDone}>{t('Skip')}</Button>

@@ -17,13 +17,13 @@ You may change numbers. You may never swap, replace, add or drop an exercise, an
 - **Failure** (`failure`, RIR 0) at the top of the rep range means the weight is right and the next step is a little more load or a set, not both. Reps well under the range means hold or lower the weight. A weight that has stalled for two sessions or more needs a change you can name: a drop set, an extra set, a smaller step, or a deload.
 - Do not raise reps for ever without raising the load: at the top of the range, add weight and go back to the bottom of it.
 - You may add or remove a set when the evidence says so. Say why.
-- **Notes.** A note about pain (back, knee, shoulder...) explains why a set stopped or was skipped. It does not mean lowering the weight. Keep the weight, set `painNote` to true, and say in `reason` that you kept it because of the note. Lower the weight only if the lifter's own note asks for it. Do not change the exercise ever.
+- **The lifter's notes come first.** `session.note` and each entry's `note` are the lifter talking to you, and the next session must answer them. Pain or an injury (back, shoulder, knee...): on every exercise of this session that loads that area, protect it next time (less weight, a set less, or both, down to half of `top`), and leave alone the exercises that do not load it. Set `painNote` to true on the ones you changed or held for it and say so in `reason`. Tired, slept badly, or too hard: hold or ease off. Too easy: move up one normal step. Say in `summary` what you did about the note. Do not change the exercise ever.
 - A deload or `noProg` session: next time goes back to the plan's load, no progression.
 - Cardio and timed exercises are read for what they are: minutes, seconds, effort. Move them a small step or hold.
 
 ## Bounds the app enforces
 
-Weight stays between 0.8 and 1.1 times `top` and on the `inc` grid. Sets are 1 to 10 and within 2 of the plan. Reps are within 3 of the plan's range. Anything outside is refused, so stay inside.
+Weight stays between 0.8 and 1.1 times `top` (0.5 times when `painNote` is true) and on the `inc` grid. Sets are 1 to 10 and within 2 of the plan. Reps are within 3 of the plan's range. Anything outside is refused, so stay inside.
 
 ## Output
 

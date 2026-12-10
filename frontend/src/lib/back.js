@@ -13,12 +13,21 @@ import { MOBILE } from './mobile.js'
 import { useUI } from '../store/useUI.js'
 import { t } from './i18n.js'
 
+// What is open over the page without being a sheet (Home's card editor). Android's back closes
+// the newest one before it looks at the page: on Home, back would otherwise arm "exit the app".
+const layers = []
+export function pushBackLayer(close) {
+  layers.push(close)
+  return () => { const i = layers.lastIndexOf(close); if (i >= 0) layers.splice(i, 1) }
+}
+
 // How long a first back press stays armed as "press again to exit" (the toast shows 2.2s).
 export const EXIT_WINDOW = 2000
 
 // What a back press means, given what is on screen. Pure, so the table below is testable.
-export function decideBack({ top, pathname, canGoBack, exitArmed }) {
+export function decideBack({ top, layer, pathname, canGoBack, exitArmed }) {
   if (top) return top.locked ? 'ignore' : 'sheet'   // a locked sheet swallows back on purpose
+  if (layer) return 'layer'
   // A root tab must not replay older tabs or abandoned detail pages before it can exit.
   const atRoot = pathname === '/' || /^\/(home|plan|stats|library)\/?$/i.test(pathname)
   if (canGoBack && !atRoot) return 'history'
@@ -32,6 +41,7 @@ export function makeBackHandler({ getSheets, getLocation = () => ({}), closeShee
     const { pathname, key } = getLocation()
     const action = decideBack({
       top: sheets[sheets.length - 1],
+      layer: layers.length > 0,
       pathname,
       canGoBack: !!ev.canGoBack,
       // A tab switch, even away and back, cancels the warning from the previous entry.
@@ -39,6 +49,7 @@ export function makeBackHandler({ getSheets, getLocation = () => ({}), closeShee
     })
     if (action !== 'arm-exit') armedAt = -Infinity
     if (action === 'sheet') closeSheet(sheets[sheets.length - 1].id)
+    else if (action === 'layer') layers[layers.length - 1]()
     else if (action === 'history') goBack()
     else if (action === 'arm-exit') { armedAt = now(); armedKey = key; toast(t('Press back again to exit')) }
     else if (action === 'exit') exit()

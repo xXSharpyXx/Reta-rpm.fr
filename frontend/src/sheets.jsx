@@ -3,6 +3,7 @@ import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, smOf, searchExercises, similarExercises, exOr, isAssisted, betterWeight, beatsWeight, isCustomEx } from './lib/exercises.js'
 import { useNextReview, startNextReview } from './lib/next-review.js'
+import { useCoachGate } from './lib/use-coach-gate.js'
 import CoachAdvice from './components/CoachAdvice.jsx'
 import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V } from './lib/equipment.js'
 import { fmtDaysAgo, fmtDate, fmtDateRange, fmtNum, fmtPlate, exerciseNameText, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/format.js'
@@ -29,7 +30,7 @@ import ExerciseAliasesEditor, { ExerciseAliasesField, ExerciseAliasesLink } from
 import { SG_NAME_MAX } from './lib/superset-meta.js'
 import { REST_MAX, fmtRest, restWheelValue } from './lib/duration.js'
 import Icon from './components/Icon.jsx'
-import FinishPlan, { planOf } from './components/FinishPlan.jsx'
+import FinishPlan, { FinishFeeling, planOf } from './components/FinishPlan.jsx'
 import { SeasonDeco } from './components/Seasonal.jsx'
 import { Button, Slider, Switch, Segmented, SelectRow, Row, TextField, NumberField, MultiSelectRow } from './components/ui.jsx'
 import { glyphOf, GLYPH_GROUPS, DEFAULT_GLYPH } from './lib/glyphs.js'
@@ -2585,6 +2586,12 @@ function DayOverride({ iso, close }) {
   // that date with the day's routines picked, where the time and the duration can still change.
   const missed = iso < todayISO() && effIds.length > 0 && !workoutsOn(st, iso).length
   const logIt = () => { close(); logPastWorkoutSheet({ iso, routineIds: effIds }) }
+  // From today on, a day with nothing logged offers to train it: the day's planned session, or a
+  // freestyle one when nothing is planned. A day that already has a session logged offers nothing
+  // (and never lists the finished one). The session starts now, whichever day was looked at.
+  const canStart = iso >= todayISO() && !st.active && !workoutsOn(st, iso).length
+  const startIt = () => { close(); startFlow(effIds.length ? effIds : []) }
+  const startName = effIds.length ? deriveSessionName(effIds.map(id => st.routines.find(r => r.id === id)?.name).filter(Boolean)) : ''
   // A note on a day off (#261, lib/day-notes.js): offered on today and past days with nothing
   // logged, kept in view on any day that already has one. Quiet on purpose: a row, not a button.
   const note = dayNoteOf(st, iso)
@@ -2611,6 +2618,7 @@ function DayOverride({ iso, close }) {
   return <>
     <h3>{fmtDate(iso, true)}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>{t('Weekly plan:')} {weeklyNames.length ? deriveSessionName(weeklyNames) : t('Rest')}{changed && <span style={{ color: 'var(--orange)' }}> · {t('changed for this day')}</span>}<br />{t('Sick, missed a day or want a different session? Pick what to train instead.')}</div>
+    {canStart && <div style={{ marginBottom: 14 }}><Button variant="primary" icon="play" data-sheet-start={effIds.length ? 'planned' : 'free'} onClick={startIt}>{effIds.length ? t('Start') + ' · ' + startName : t('Free workout')}</Button></div>}
     {missed && <div style={{ marginBottom: 14 }}><Button variant="primary" icon="checkCircle" onClick={logIt}>{t('Log this workout')}</Button></div>}
     {canNote && <div className="day-note" style={{ marginBottom: 14 }}>
       <div className="item day-note-row" {...tappable(() => dayNoteSheet(iso))}>
@@ -3602,13 +3610,33 @@ function FinishFlow({ w, prs, templates, past = false, close }) {
   const st = useStore(s => s.S)
   const rec = (st.workouts || []).find(x => sameWorkout(x, w)) || w
   const [plan] = useState(() => planOf(st, rec, templates))
-  // The Coach reads the saved session while the plan page is open; it finishes even if this closes.
-  useEffect(() => { if (!past && rec.id) startNextReview(rec.id) }, [])
+  // With a Coach that has the lifter's go-ahead, it chooses the next weights, and it reads the
+  // session note first: so the note is asked for before anything else.
+  const gate = useCoachGate()
+  const [ai] = useState(() => !past && gate.ok && !!st.coach?.consent?.agreedAt)
+  // Otherwise it reads the saved session while the plan page is open; it finishes even if this closes.
+  useEffect(() => { if ((!ai || !plan.any) && !past && rec.id) startNextReview(rec.id) }, [])
   const review = useNextReview(s => (past ? null : s.byId[rec.id]))
   // A workout logged into the past plans nothing: its next session is not this one's to decide.
-  const [page, setPage] = useState(plan.any && !past ? 'plan' : 'summary')
-  if (page === 'plan') return <FinishPlan w={rec} templates={templates} plan={plan} onDone={() => setPage('summary')} />
-  return <FinishSummary w={w} prs={prs} close={close} review={review} />
+  const [page, setPage] = useState(plan.any && !past ? (ai ? 'feeling' : 'plan') : 'summary')
+  const noteRef = useRef(null)
+  const onNoteFocus = useSheetKeyboard(noteRef)
+  const send = async text => {
+    const note = text.trim().slice(0, NOTE_MAX)
+    update(s => {
+      const saved = s.workouts.find(x => sameWorkout(x, w))
+      if (!saved || note === (saved.note || '')) return
+      if (note) saved.note = note; else delete saved.note
+      stampWorkout(saved)
+    })
+    setPage('plan')
+    // A server's Coach reads the server's copy: the note has to be there first.
+    try { await useStore.getState().pushState() } catch { /* offline: the Coach says so itself */ }
+    startNextReview(rec.id)
+  }
+  if (page === 'feeling') return <FinishFeeling note={rec.note} maxLength={NOTE_MAX} onSend={send} noteRef={noteRef} onFocus={onNoteFocus} />
+  if (page === 'plan') return <FinishPlan w={rec} templates={templates} plan={plan} ai={ai} onDone={() => setPage('summary')} />
+  return <FinishSummary w={w} prs={prs} close={close} review={ai ? null : review} />
 }
 function FinishSummary({ w, prs, close, review }) {
   const st = useStore(s => s.S)
@@ -3616,7 +3644,7 @@ function FinishSummary({ w, prs, close, review }) {
   const rec = (st.workouts || []).find(x => sameWorkout(x, w)) || w
   const noteRef = useRef(null)
   const onNoteFocus = useSheetKeyboard(noteRef)
-  const [note, setNote] = useState(w.note || '')
+  const [note, setNote] = useState(rec.note || '')
   const [place, setPlace] = useState(placeOf(w))
   const save = () => {
     update(s => {

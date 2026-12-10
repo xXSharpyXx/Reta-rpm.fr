@@ -691,11 +691,8 @@ export function validateDebrief(data) {
 /* =============================== next-session proposals =============================== */
 
 const NEXT_BAND = [0.8, 1.1];
+const NEXT_PAIN_FLOOR = 0.5;
 const NEXT_KEYS = new Set(['id', 'weight', 'reps', 'sets', 'sec', 'minutes', 'reason', 'painNote']);
-// A note that itself asks for a lighter load. Conservative: on doubt a pain note does not lower.
-const NOTE_ASKS_LOWER = /\b(lower|reduce|decrease|drop the (weight|load)|go lighter|lighter)\b|baisse|diminu|r[ée]duire|moins lourd|plus l[ée]ger|alléger/i;
-export const noteAsksLower = text => NOTE_ASKS_LOWER.test(String(text || ''));
-
 /**
  * Validate the next-session proposal for a finished workout: one entry per exercise of that
  * session at most, numbers inside a band around what was lifted. It can change weight, reps and
@@ -732,14 +729,13 @@ export function validateNext(data, payload = {}) {
       const inc = isNum(en.inc) && en.inc > 0 ? en.inc : 0.25;
       if (!isNum(e.weight) || e.weight < 0) errors.push(`${where}.weight must be a number`);
       else {
-        if (top > 0 && (e.weight < top * NEXT_BAND[0] - 1e-9 || e.weight > top * NEXT_BAND[1] + 1e-9)) {
-          errors.push(`${where}.weight ${e.weight} is outside ${NEXT_BAND[0]} to ${NEXT_BAND[1]} times today's ${top}`);
+        // A pain the lifter wrote about (this exercise's note or the session's) may take much more off.
+        const floor = e.painNote === true && (en.note || (payload.session || {}).note) ? NEXT_PAIN_FLOOR : NEXT_BAND[0];
+        if (top > 0 && (e.weight < top * floor - 1e-9 || e.weight > top * NEXT_BAND[1] + 1e-9)) {
+          errors.push(`${where}.weight ${e.weight} is outside ${floor} to ${NEXT_BAND[1]} times today's ${top}`);
         }
         const steps = e.weight / inc;
         if (Math.abs(steps - Math.round(steps)) > 1e-6) errors.push(`${where}.weight ${e.weight} is not a multiple of ${inc}`);
-        if (e.painNote === true && top > 0 && e.weight < top && !noteAsksLower(en.note)) {
-          errors.push(`${where} sets a lower weight because of pain, but a pain note explains why a session stopped; it does not lower next time's weight unless the user's note asks for it`);
-        }
         clean.weight = e.weight;
       }
     }

@@ -32,10 +32,10 @@ import org.json.JSONObject;
  * "Workout in progress" on the lock screen while a workout runs (lib/live-activity.js sends what
  * it shows). Public on the lock screen, on a silent channel of its own, one card:
  *
- *   resting   the rest counting down (a Chronometer the system runs: nothing reposts it per
- *             second), then the exercise, the machine, the set number and the weight × reps
- *   rest over "Let's go" with the same lines, and one short buzz, no sound
- *   lifting   the exercise, its machine and the set to do
+ *   resting   the weight × reps of the set and the rest counting down (a Chronometer the
+ *             system runs: nothing reposts it per second)
+ *   rest over "Let's go" above the set, and one short buzz, no sound
+ *   lifting   the weight × reps and the session's time
  *
  * Buttons: +30 s and Skip rest while resting, Set done otherwise. A tap is applied here at once
  * (the card moves on by itself, as the iPhone's does) and queued for the page, which applies it to
@@ -260,14 +260,14 @@ public class LiveSessionService extends Service {
         long now = System.currentTimeMillis();
         boolean resting = restEndsAt > now;
         boolean paused = !resting && restLeftMs > 0;
-        String exName = cur == null ? labels.optString("allDone", "") : cur.optString("exName", "");
-        String machine = cur == null ? "" : cur.optString("machine", "");
-        String setLine = cur == null ? "" : cur.optString("setLine", "");
+        // The set and the time, nothing else (owner, 2026-12-10): "60 kg × 8 reps" and a clock.
+        // The exercise's name, the machine and the set number are on the workout screen.
         String load = cur == null ? "" : cur.optString("load", cur.optString("target", ""));
-        String setText = join(setLine, load);
-        String label = resting || paused ? labels.optString("rest", "Rest")
-                : letsGo ? labels.optString("letsGo", "Let's go")
-                : labels.optString("title", "Workout in progress");
+        String main = !load.isEmpty() ? load
+                : cur == null ? labels.optString("allDone", "") : cur.optString("exName", "");
+        String label = letsGo && !resting && !paused ? labels.optString("letsGo", "Let's go") : "";
+        // While lifting, the clock is the session's own, counting up.
+        long start = attrs.optLong("start", 0);
 
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(this, CHANNEL_ID)
@@ -282,10 +282,13 @@ public class LiveSessionService extends Service {
         if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_LOW);
         if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
 
-        // The rest's countdown, run by the system.
+        // The rest's countdown, or the session's time while lifting, run by the system.
         if (resting) {
             b.setWhen(restEndsAt).setShowWhen(true).setUsesChronometer(true);
             if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true);
+        } else if (!paused && start > 0) {
+            b.setWhen(start).setShowWhen(true).setUsesChronometer(true);
+            if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(false);
         } else {
             b.setShowWhen(false).setUsesChronometer(false);
         }
@@ -299,11 +302,9 @@ public class LiveSessionService extends Service {
 
         boolean promote = canPromote(this);
         if (promote) {
-            // Android 16 Live Update: the system's template, the countdown in the header and in the
-            // status bar chip, the exercise as the title, the set and the load underneath.
-            String title = resting || paused || letsGo ? label + " · " + exName : exName;
-            b.setContentTitle(title);
-            b.setContentText(join(load, join(setLine, machine)));
+            // Android 16 Live Update: the system's template, the set as the title and the clock in
+            // the header and in the status bar chip.
+            b.setContentTitle(join(label, main));
             b.setColor(accent);
             Bundle extras = new Bundle();
             extras.putBoolean("android.requestPromotedOngoing", true);
@@ -313,16 +314,17 @@ public class LiveSessionService extends Service {
             return b.build();
         }
 
-        // Everywhere else: the dark card, the countdown the largest thing on it. Collapsed (48dp
-        // from Android 12 on) on one line, expanded with room for every line.
+        // Everywhere else: the dark card, the set on the left and the clock on the right.
         RemoteViews small = new RemoteViews(getPackageName(), R.layout.live_session);
         RemoteViews big = new RemoteViews(getPackageName(), R.layout.live_session_big);
-        // Running: the Chronometer's base. Paused: the time held, shown as a still m:ss.
-        long base = paused ? restLeftMs : SystemClock.elapsedRealtime() + (restEndsAt - now);
-        fill(small, true, label, accent, resting, paused, base, exName, machine, setLine, load);
-        fill(big, false, label, accent, resting, paused, base, exName, machine, setLine, load);
-        b.setContentTitle(resting || paused ? label : exName);
-        b.setContentText(setText);
+        // The Chronometer's base: the rest's end, or the session's start. Paused: the time held,
+        // shown as a still m:ss.
+        long base = paused ? restLeftMs
+                : resting ? SystemClock.elapsedRealtime() + (restEndsAt - now)
+                : SystemClock.elapsedRealtime() - Math.max(0, now - start);
+        fill(small, label, accent, resting, paused, start > 0, base, main);
+        fill(big, label, accent, resting, paused, start > 0, base, main);
+        b.setContentTitle(join(label, main));
         b.setColor(BG);
         if (Build.VERSION.SDK_INT >= 26) b.setColorized(true);
         if (Build.VERSION.SDK_INT >= 24) {
@@ -333,41 +335,26 @@ public class LiveSessionService extends Service {
         return b.build();
     }
 
-    // The card, the same ids in both layouts. Left: the label (expanded only), the weight and reps of
-    // the set in big letters, the exercise with its machine, the set number (expanded only). Right,
-    // in big letters: the rest's countdown, or the held time while paused. `compact` is the collapsed
-    // card, two lines at most, so the label rides on the exercise's line there.
-    private static void fill(RemoteViews v, boolean compact, String label, int accent, boolean resting, boolean paused, long base,
-                             String exName, String machine, String setLine, String load) {
+    // The card, the same ids in both layouts: the weight and reps of the set in big letters on the
+    // left, the clock on the right, and "Let's go" above the set once the rest is over.
+    private static void fill(RemoteViews v, String label, int accent, boolean resting, boolean paused,
+                             boolean timed, long base, String main) {
         v.setTextViewText(R.id.live_label, label.toUpperCase());
         v.setTextColor(R.id.live_label, accent);
-        v.setViewVisibility(R.id.live_label, compact ? View.GONE : View.VISIBLE);
-        if (resting) {
-            v.setViewVisibility(R.id.live_chrono, View.VISIBLE);
-            v.setViewVisibility(R.id.live_clock, View.GONE);
-            v.setChronometer(R.id.live_chrono, base, null, true);
-            if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(R.id.live_chrono, true);
-        } else if (paused) {
+        v.setViewVisibility(R.id.live_label, label.isEmpty() ? View.GONE : View.VISIBLE);
+        v.setTextViewText(R.id.live_load, main);
+        if (paused) {
             v.setViewVisibility(R.id.live_chrono, View.GONE);
             v.setChronometer(R.id.live_chrono, 0, null, false);
             v.setViewVisibility(R.id.live_clock, View.VISIBLE);
             v.setTextViewText(R.id.live_clock, clock(base));
-        } else {
-            v.setViewVisibility(R.id.live_chrono, View.GONE);
-            v.setChronometer(R.id.live_chrono, 0, null, false);
-            v.setViewVisibility(R.id.live_clock, View.GONE);
+            return;
         }
-        String sub = join(exName, machine);
-        String main = !load.isEmpty() ? load : !setLine.isEmpty() ? setLine : sub;
-        if (main.equals(sub)) sub = "";
-        v.setTextViewText(R.id.live_load, main);
-        v.setViewVisibility(R.id.live_load, main.isEmpty() ? View.GONE : View.VISIBLE);
-        String exLine = compact && (resting || paused) ? join(label, sub) : sub;
-        v.setTextViewText(R.id.live_ex, exLine);
-        v.setViewVisibility(R.id.live_ex, exLine.isEmpty() ? View.GONE : View.VISIBLE);
-        String setText = !compact && !load.isEmpty() ? setLine : "";
-        v.setTextViewText(R.id.live_set, setText);
-        v.setViewVisibility(R.id.live_set, setText.isEmpty() ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.live_clock, View.GONE);
+        boolean run = resting || timed;
+        v.setViewVisibility(R.id.live_chrono, run ? View.VISIBLE : View.GONE);
+        v.setChronometer(R.id.live_chrono, run ? base : 0, null, run);
+        if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(R.id.live_chrono, resting);
     }
 
     private Notification.Action action(String title, String act, int code) {

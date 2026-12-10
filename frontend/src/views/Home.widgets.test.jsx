@@ -69,6 +69,40 @@ describe('Home widgets', () => {
     act(() => host.querySelector('[data-widget-plus]').click())
     expect(host.querySelector('[data-widget-off="measurements"]')).toBeTruthy()
   })
+  it('puts a card on half a line, in the editor and on Home', () => {
+    hold(host.querySelector('[data-widget-held]'))
+    act(() => host.querySelector('[data-widget-size="weight"]').click())
+    act(() => host.querySelector('[data-widget-size="streak"]').click())
+    act(() => host.querySelector('[data-widgets-done]').click())
+    expect(host.querySelectorAll('.widget-grid > .half').length).toBe(2)
+  })
+  it('a held card follows the finger to another place; a swipe before that moves nothing', () => {
+    hold(host.querySelector('[data-widget-held]'))
+    const grab = id => host.querySelector(`[data-widget-row="${id}"] .widget-edit-grab`)
+    const point = (type, x, y) => Object.assign(new Event(type, { bubbles: true }), { pointerId: 1, button: 0, clientX: x, clientY: y })
+    // Cards stacked 100 px apart, as the grid would lay them out.
+    const rows = [...host.querySelectorAll('[data-widget-row]')]
+    rows.forEach((el, i) => Object.entries({ offsetTop: i * 100, offsetLeft: 0, offsetWidth: 300, offsetHeight: 90 })
+      .forEach(([k, v]) => Object.defineProperty(el, k, { configurable: true, get: () => v })))
+    act(() => { grab('checkin').dispatchEvent(point('pointerdown', 10, 10)) })
+    act(() => { window.dispatchEvent(point('pointermove', 10, 220)) })
+    act(() => { window.dispatchEvent(point('pointerup', 10, 220)) })
+    expect(S().homeWidgets).toBeNull()
+    act(() => { grab('checkin').dispatchEvent(point('pointerdown', 10, 10)) })
+    act(() => { vi.advanceTimersByTime(300) })
+    act(() => { window.dispatchEvent(point('pointermove', 10, 220)) })
+    act(() => { window.dispatchEvent(point('pointerup', 10, 220)) })
+    expect(S().homeWidgets.order.slice(0, 3)).toEqual(['weight', 'streak', 'checkin'])
+  })
+  it('offers the new cards, and each of them draws', () => {
+    hold(host.querySelector('[data-widget-held]'))
+    for (const id of ['next', 'quick', 'week', 'records', 'stopwatch', 'timer', 'onerm']) {
+      if (!host.querySelector(`[data-widget-add="${id}"]`)) act(() => host.querySelector('[data-widget-plus]').click())
+      act(() => host.querySelector(`[data-widget-add="${id}"]`).click())
+    }
+    act(() => host.querySelector('[data-widgets-done]').click())
+    for (const label of ['Next session', 'Quick start', 'My week', 'Latest records', 'Stopwatch', 'Timer', '1RM calculator']) expect(host.textContent).toContain(label)
+  })
   it('going back leaves the editor with the changes kept, and Done does not strand a history entry', () => {
     hold(host.querySelector('[data-widget-held]'))
     act(() => host.querySelector('[data-widget-hide="weight"]').click())

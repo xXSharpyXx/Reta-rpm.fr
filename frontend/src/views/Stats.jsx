@@ -161,9 +161,10 @@ function profileBodyweightKg(S) {
   return S.unit === 'lb' ? last.w * LB_TO_KG : last.w
 }
 
-export function MuscleBalance({ S }) {
+// `only` pins one view, with no switch above it: Home's Fatigue and Strength cards.
+export function MuscleBalance({ S, only }) {
   const nav = useNavigate()
-  const [view, setView] = useState('balance')
+  const [view, setView] = useState(only || 'balance')
   const [win, setWin] = useState(7)
   const [weekOffset, setWeekOffset] = useState(0)
   const [hard, setHard] = useState(false)
@@ -265,8 +266,8 @@ export function MuscleBalance({ S }) {
   </>
 
   return <div className="card">
-    <Segmented className="seg-range" value={view} onChange={setView}
-      options={[{ value: 'balance', label: t('Muscle balance') }, { value: 'fatigue', label: t('Fatigue') }, { value: 'strength', label: t('Strength') }]} />
+    {!only && <Segmented className="seg-range" value={view} onChange={setView}
+      options={[{ value: 'balance', label: t('Muscle balance') }, { value: 'fatigue', label: t('Fatigue') }, { value: 'strength', label: t('Strength') }]} />}
     {view === 'balance' ? <>
       <div className="row between" style={{ marginBottom: 8 }}>
         <h2 style={{ margin: 0 }}>{t('Muscle balance')} <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}>· {on ? t('by hard sets') : t('by sets worked')}</span></h2>

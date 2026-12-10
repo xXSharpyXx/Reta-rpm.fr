@@ -32,14 +32,15 @@ test('weight outside 0.8 to 1.1 of today rejected', () => {
   assert.equal(ok([bench({ weight: 45 })]).ok, false)
 })
 test('off-grid weight rejected', () => assert.equal(ok([bench({ weight: 61 })]).ok, false))
-test('pain note may not lower the weight', () => {
-  const r = ok([{ id: 'calf', weight: 35, reps: 12, sets: 3, reason: 'x', painNote: true }])
-  assert.equal(r.ok, false)
-  assert.match(r.errors.join(' '), /pain/i)
+test('a pain note may take the weight well down, to half of today at most', () => {
+  const calf = weight => ({ id: 'calf', weight, reps: 12, sets: 3, reason: 'back', painNote: true })
+  assert.equal(ok([calf(22.5)]).ok, true)
+  assert.equal(ok([calf(17.5)]).ok, false)
 })
-test('pain note may lower the weight when the user note asks for it', () => {
-  const p = { session: { entries: [{ ...payload.session.entries[1], note: 'mal de dos, il faut baisser la charge' }] } }
-  const r = validateNext({ coach_contract: 1, summary: 's', exercises: [{ id: 'calf', weight: 35, reps: 12, sets: 3, reason: 'x', painNote: true }] }, p)
+test('the session note counts too, and without any note the usual floor holds', () => {
+  const light = { id: 'bench', weight: 40, reps: 8, sets: 3, reason: 'back', painNote: true }
+  assert.equal(ok([light]).ok, false)
+  const r = validateNext({ coach_contract: 1, summary: 's', exercises: [light] }, { session: { ...payload.session, note: 'mal au dos' } })
   assert.equal(r.ok, true)
 })
 test('sets bounds: 1..10 and within 2 of plan', () => {

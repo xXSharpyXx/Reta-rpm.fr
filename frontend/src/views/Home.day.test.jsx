@@ -88,13 +88,16 @@ describe('Home — the picked day', () => {
     expect(host.querySelectorAll('.dayw-card')).toHaveLength(2)
   })
 
-  it('a tap on another day shows that day, and says so when nothing was done', () => {
+  it('a tap on another day offers that day’s session, never "nothing done"', () => {
     setS()
     mount()
     const d = otherDay()
     click(d)
     expect(d.classList.contains('sel')).toBe(true)
-    expect(panel().textContent).toContain('No workout this day')
+    expect(panel().textContent).not.toContain('No workout this day')
+    expect(panel().textContent).toContain('Push')
+    click(panel().querySelector('[data-day-start="planned"]'))
+    expect(startFlow).toHaveBeenCalledWith(['r1'])
     click([...host.querySelectorAll('button')].find(b => b.textContent === 'Plan this day'))
     expect(dayOverrideSheet).toHaveBeenCalledWith(panel().dataset.day)
   })
@@ -226,12 +229,12 @@ describe('Home — today\'s call to action', () => {
     expect(panel().textContent).not.toContain('No workout this day')
   })
 
-  it('offers nothing once today is logged, and other days keep the plain line', () => {
+  it('offers nothing once today is logged, and another empty day offers its own session', () => {
     setS({ workouts: [workout(todayISO(), 'Push Day')] })
     mount()
     expect(cta()).toBeNull()
     click(otherDay())
-    expect(cta()).toBeNull()
-    expect(panel().textContent).toContain('No workout this day')
+    expect(cta().dataset.dayStart).toBe('planned')
+    expect(panel().textContent).not.toContain('No workout this day')
   })
 })

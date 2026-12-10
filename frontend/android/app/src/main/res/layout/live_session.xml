@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Workout in progress", collapsed (LiveSessionService): at most 48dp from Android 12 on, so two
-     short lines. The weight and reps of the set on the left with the exercise under them, the
-     rest's countdown large on the right. Dark like the app's cards. live_label and live_set are
-     only here because the service fills the same ids in both layouts; they stay hidden. -->
+<!-- "Workout in progress", collapsed (LiveSessionService): the set on the left, the clock on the right. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -20,8 +17,11 @@
             android:id="@+id/live_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:letterSpacing="0.08"
             android:maxLines="1"
-            android:textSize="10sp"
+            android:textColor="#E0524E"
+            android:textSize="11sp"
+            android:textStyle="bold"
             android:visibility="gone" />
 
         <TextView
@@ -31,47 +31,29 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textSize="22sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/live_ex"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="#B3E2E8F5"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/live_set"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:textSize="10sp"
-            android:visibility="gone" />
     </LinearLayout>
 
+    <!-- Running: the system counts this itself, down for a rest, up for the session. -->
     <Chronometer
         android:id="@+id/live_chrono"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
-        android:countDown="true"
         android:fontFeatureSettings="tnum"
-        android:minWidth="56dp"
         android:textColor="#FFFFFF"
         android:textSize="26sp"
         android:textStyle="bold"
         android:visibility="gone" />
 
+    <!-- Paused: the still time. -->
     <TextView
         android:id="@+id/live_clock"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
         android:fontFeatureSettings="tnum"
-        android:minWidth="56dp"
         android:textColor="#FFFFFF"
         android:textSize="26sp"
         android:textStyle="bold"

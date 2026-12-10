@@ -2371,11 +2371,74 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 /* components/HomeWidgets.jsx: Home's edit mode. The cards shrink a little (as a phone's home screen
    does when you hold an icon), carry a minus on their top corner, and are dragged by a finger on
    the card itself; a plus tile at the bottom brings the hidden ones back. */
+/* The cards under the calendar: two columns, a card taking both unless it was set to half. */
+.widget-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;position:relative;margin-bottom:12px}
+.widget-grid>*{grid-column:1/-1;min-width:0}
+.widget-grid>.half{grid-column:span 1}
+.widget-grid>[data-widget-held]>.card,.widget-grid .widget-edit-card>.card{margin-bottom:0}
+.widget-grid>.half>.card,.widget-grid>.half>.widget-edit-card,.widget-grid>.half>.widget-edit-card>.card{height:100%;box-sizing:border-box}
+.widget-grid .card.stack{flex-direction:column;align-items:flex-start!important}
+.widget-edit-hint{text-align:center;margin:0 0 10px}
+.widget-edit-row.up{position:relative;z-index:5}
+.widget-edit-row.up .widget-edit-card{transform:scale(1.02);box-shadow:0 12px 28px rgba(0,0,0,.35);border-radius:var(--radius, 16px)}
+.widget-edit-size{position:absolute;top:-8px;inset-inline-end:-8px;z-index:2;width:30px;height:30px;border-radius:99px;border:0;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+
+/* components/FinishPlan.jsx with the Coach: the note first, then the wait, then what it says. */
+.feel-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.ai-wait{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:36px 12px}
+.ai-wait .coach-av{width:56px;height:56px;font-size:28px;margin-bottom:6px}
+.ai-says{white-space:pre-wrap;text-align:start}
+.ai-says .btn{margin-top:8px}
+
+/* components/HomeCards.jsx */
+.coach-card{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 16%,var(--surface)),var(--surface) 62%)}
+.coach-av{flex:none;width:38px;height:38px;border-radius:99px;display:flex;align-items:center;justify-content:center;background:var(--acc);color:#fff;font-size:20px}
+.coach-av.live{animation:coach-pulse 1.4s ease-in-out infinite}
+@keyframes coach-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 55%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
+.coach-lines{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.coach-line{max-width:88%;padding:8px 12px;border-radius:16px;font-size:.92rem;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.coach-line.them{align-self:flex-start;background:var(--surface-2);border-bottom-left-radius:5px}
+.coach-line.me{align-self:flex-end;background:color-mix(in srgb,var(--acc) 24%,var(--surface-2));border-bottom-right-radius:5px}
+@supports not (color: color-mix(in srgb, red 50%, blue)){
+  .coach-card{background:var(--surface)}
+  .coach-line.me{background:var(--surface-3)}
+  @keyframes coach-pulse{0%,100%{box-shadow:0 0 0 0 var(--label-3)}50%{box-shadow:0 0 0 8px transparent}}
+}
+.coach-chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+.coach-chip{flex:none;padding:7px 12px;border-radius:99px;border:1px solid var(--sep);background:none;color:var(--label);font:inherit;font-size:.82rem;cursor:pointer}
+.coach-ask{display:flex;align-items:center;gap:8px;margin-top:10px;padding:4px 4px 4px 14px;border-radius:99px;background:var(--surface-2)}
+.coach-ask input{flex:1;min-width:0;border:0;background:none;color:var(--label);font:inherit;outline:none;padding:7px 0}
+.coach-ask button{flex:none;width:34px;height:34px;border-radius:99px;border:0;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.coach-ask button:disabled{opacity:.4}
+.tool-card .ttl{margin-top:4px}
+.tool-clock{font-size:2.4rem;font-weight:600;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.tool-card.half .tool-clock{font-size:1.9rem}
+.tool-acts{display:flex;gap:8px;margin-top:8px}
+.tool-presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tool-preset{flex:1 0 56px;padding:10px 0;border-radius:12px;border:0;background:var(--surface-2);color:var(--label);font:inherit;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.quick-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.quick-list.half{grid-template-columns:1fr}
+.quick-chip{display:flex;align-items:center;gap:8px;min-width:0;padding:10px 12px;border-radius:12px;border:0;background:var(--surface-2);color:var(--label);font:inherit;text-align:start;cursor:pointer}
+.quick-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.week-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.week-stats.half{grid-template-columns:1fr}
+.week-stats .l{font-size:.75rem;color:var(--label-2)}
+.week-stats .v{font-size:1.25rem;font-weight:600}
+.rec-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;padding:8px 0;border-top:var(--hair) solid var(--sep);cursor:pointer}
+.rec-row:first-of-type{border-top:0}
+.rec-row .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-row .v{font-weight:600}
+.orm{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;margin-top:10px;align-items:end}
+.orm.half{grid-template-columns:1fr 1fr}
+.orm.half .orm-out{grid-column:1/-1}
+.orm-field,.orm-out{display:flex;flex-direction:column;gap:4px;font-size:.75rem;color:var(--label-2);min-width:0}
+.orm-field input{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:12px;border:0;background:var(--surface-2);color:var(--label);font:inherit;font-size:1.05rem}
+.orm-out b{font-size:1.25rem;color:var(--label)}
 .widget-edit-row{transition:transform var(--fast) var(--ease)}
 .widget-edit-card{position:relative;transform:scale(.94);transform-origin:center top;animation:widget-dezoom .18s var(--ease)}
 .widget-edit-card>.card{margin-bottom:0}
-.widget-edit-row{margin-bottom:10px}
-.widget-edit-grab{position:absolute;inset:0;z-index:1;touch-action:none;cursor:grab;border-radius:var(--radius, 16px);outline-offset:2px}
+.widget-edit-row.up{transition:none}
+.widget-edit-grab{position:absolute;inset:0;z-index:1;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;border-radius:var(--radius, 16px);outline-offset:2px}
 .widget-edit-minus{position:absolute;top:-8px;inset-inline-start:-8px;z-index:2;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .widget-edit-plus{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:14px;margin:4px 0 10px;border:1.5px dashed var(--label-3);border-radius:16px;background:none;color:var(--acc);font:inherit;font-weight:500;cursor:pointer}
 @keyframes widget-dezoom{from{transform:scale(1)}to{transform:scale(.94)}}

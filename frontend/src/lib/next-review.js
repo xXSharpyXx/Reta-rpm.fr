@@ -24,6 +24,13 @@ export function startNextReview(workoutId, opts = {}) {
   run(workoutId, opts.poll ?? POLL_MS, opts.ceiling ?? CEILING_MS).catch(() => put(workoutId, { state: 'rules' }))
 }
 
+/** Asks again for a workout whose run ended on the rules (offline, a busy or unavailable Coach). */
+export function retryNextReview(workoutId, opts = {}) {
+  if (useNextReview.getState().byId[workoutId]?.state !== 'rules') return
+  useNextReview.setState(s => { const byId = { ...s.byId }; delete byId[workoutId]; return { byId } })
+  startNextReview(workoutId, opts)
+}
+
 async function run(id, poll, ceiling) {
   let jobId = null
   try { jobId = (await requestNext(id))?.job?.id || null } catch { return put(id, { state: 'rules' }) }

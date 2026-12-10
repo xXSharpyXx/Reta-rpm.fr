@@ -350,6 +350,12 @@ export function appendChat(s, entry) {
   trim(s)
 }
 
+/** An answered question goes into the thread once:  names the job it answers. */
+export function appendAskAnswer(s, pending) {
+  if ((s.coach?.chat || []).some(m => m.pid === pending.id)) return
+  appendChat(s, { role: 'coach', kind: 'text', text: String(pending.answer || ''), pid: pending.id })
+}
+
 /** A job just finished: remember how long it took, for the next typing bubble. */
 export function recordTiming(s, ms) {
   if (!(ms > 0)) return
