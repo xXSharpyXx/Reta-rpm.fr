@@ -123,6 +123,8 @@ const P = {
   // the drag handle: two columns of three dots, the grip a pointer-device user looks for
   grip: <>{[6.2, 12, 17.8].map(y => [9.2, 14.8].map(x => <circle key={x + '-' + y} cx={x} cy={y} r="1.5" fill="currentColor" stroke="none" />))}</>,
   // reorder by dragging: up and down chevrons stacked, where the grip above is for a mouse
+  // three bars: the handle of a row you hold to move
+  hamburger: <path d="M5 7.6h14M5 12h14M5 16.4h14" />,
   chevronsUpDown: <path d="m7.6 9.4 4.4-4.4 4.4 4.4M7.6 14.6l4.4 4.4 4.4-4.4" />,
   // a rotation: the routines go round in a loop (shuffle stays for freestyle)
   repeat: <><path d="m17.6 4.4 2.4 2.4-2.4 2.4" /><path d="M4.4 11.6V10a3.2 3.2 0 0 1 3.2-3.2H20" /><path d="m6.4 19.6-2.4-2.4 2.4-2.4" /><path d="M19.6 12.4V14a3.2 3.2 0 0 1-3.2 3.2H4" /></>,

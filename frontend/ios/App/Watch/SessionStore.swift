@@ -345,6 +345,10 @@ final class SessionStore: NSObject, ObservableObject, WCSessionDelegate, UNUserN
                                                            startedAt: self.workoutSeenAt.map { $0.timeIntervalSince1970 * 1000 }, endedOnPhone: true)
                     }
                     self.ran(ended.id)
+                    // The rest after the last set ends here too: without this its heart rate was never
+                    // sent, and the curve had a hole from the last set to the Finish tap (watch Finish
+                    // closes it in finish(at:); a Finish on the phone came through here and did not).
+                    self.closeRest(at: Date())
                     self.health.end(save: true) { totals in self.addTotals(totals) }
                 }
                 self.dropClips()

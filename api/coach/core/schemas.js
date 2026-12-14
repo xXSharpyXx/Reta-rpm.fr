@@ -118,4 +118,25 @@ export const ASK_SCHEMA = {
   required: ['coach_contract', 'answer']
 };
 
-export const SCHEMAS = { review: REVIEW_SCHEMA, create: CREATE_SCHEMA, refine: CREATE_SCHEMA, debrief: DEBRIEF_SCHEMA, ask: ASK_SCHEMA };
+// The next session, per exercise of the one just finished: numbers only, never a swap.
+export const NEXT_SCHEMA = {
+  type: 'object',
+  properties: {
+    coach_contract: { type: 'integer' },
+    summary: STR,
+    exercises: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: STR, weight: { type: 'number' }, reps: { type: 'integer' }, sets: { type: 'integer' },
+          sec: { type: 'integer' }, minutes: { type: 'integer' }, reason: STR, painNote: { type: 'boolean' }
+        },
+        required: ['id']
+      }
+    }
+  },
+  required: ['coach_contract', 'summary', 'exercises']
+};
+
+export const SCHEMAS = { next: NEXT_SCHEMA, review: REVIEW_SCHEMA, create: CREATE_SCHEMA, refine: CREATE_SCHEMA, debrief: DEBRIEF_SCHEMA, ask: ASK_SCHEMA };

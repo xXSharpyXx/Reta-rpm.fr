@@ -8,6 +8,6 @@
    Never an older answer, and never one that has run out meanwhile. */
 export function waitingProposal(p, now = Date.now()) {
   if (!p) return null;
-  if (p.kind === 'ask') return waitingProposal(p.prev, now);
+  if (p.kind === 'ask' || p.kind === 'next') return waitingProposal(p.prev, now);
   return p.expiresAt && p.expiresAt < now ? null : p;
 }

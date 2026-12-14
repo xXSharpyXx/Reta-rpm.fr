@@ -2931,6 +2931,39 @@ paths:
         '429': { $ref: '#/components/responses/CoachRefused' }
         '503': { $ref: '#/components/responses/CoachOff' }
 
+  /api/coach/next:
+    post:
+      tags: [coach]
+      operationId: postCoachNext
+      summary: Ask for the next session of a finished workout
+      description: |
+        Queues a `next` job: the Coach reads the finished workout against the earlier
+        sessions of each exercise and proposes weight, reps and sets (seconds, or minutes
+        for cardio) for the next time. It never swaps or drops an exercise. The answer
+        waits in `pending` like an answer to a question and is read by the app, which
+        applies it to its own plan.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [workoutId]
+              properties:
+                workoutId: { type: string, maxLength: 40 }
+                lang:
+                  type: string
+                  pattern: '^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})?$'
+                  description: The language the app is showing, which the Coach writes in.
+      responses:
+        '202': { $ref: '#/components/responses/CoachJobQueued' }
+        '400': { description: workoutId is required, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/CoachRefused' }
+        '409': { $ref: '#/components/responses/CoachRefused' }
+        '429': { $ref: '#/components/responses/CoachRefused' }
+        '503': { $ref: '#/components/responses/CoachOff' }
+
   /api/coach/pending/resolve:
     post:
       tags: [coach]
