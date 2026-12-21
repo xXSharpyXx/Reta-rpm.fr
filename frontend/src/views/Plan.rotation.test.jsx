@@ -338,6 +338,11 @@ describe('Plan — Schedule extras', () => {
     expect(host.querySelector('.plan-link')).toBe(null)
   })
 
+  it('lists Routines before Schedule in the plan tabs', () => {
+    mount()
+    expect([...host.querySelectorAll('.plan-views button')].map(b => b.textContent)).toEqual(['Routines', 'Schedule'])
+  })
+
   it('switches to Routines and remembers it for next time', () => {
     mount()
     const seg = label => [...host.querySelectorAll('.plan-views button')].find(b => b.textContent === label)

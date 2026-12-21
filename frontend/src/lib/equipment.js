@@ -53,6 +53,12 @@ export function activeProfile(S) {
   return profiles.find(p => p.id === S.activeEquipId) || (ownsNoDumbbells(S) ? noDumbbellsProfile() : null)
 }
 
+// The gym a session is logged under: the active equipment profile's id, '' with no profile (the
+// filter off, nothing picked, or only "I own no dumbbells", which is no place). A finished workout
+// carries it as `equipId`, so a record can be held against what was lifted on the same kit
+// (lib/history.js onlyGym): the same exercise on another brand's machine is not the same weight.
+export const gymIdOf = S => activeProfile(S)?.id || ''
+
 // Whether an exercise is usable under the active profile. With filtering off, or no profile
 // selected, everything is available — this is purely additive, never a trap that hides your
 // whole library because you haven't set anything up yet. Owning no dumbbells holds under any

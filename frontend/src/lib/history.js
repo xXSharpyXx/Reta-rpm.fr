@@ -5,7 +5,7 @@ import { fmtSpeed } from './speed.js'
 import { hasIncline, inclineFrom } from './incline.js'
 import { isCardio, isHold, isOneLimb, isBodyweightEq, isAssisted, betterWeight } from './exercises.js'
 import { barWeightFor } from './bar.js'
-import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isFailureSet, isDropSet, isRestPauseSet, normalizeMode, completedVolumeOf, hasCompletedWork, nextDropWeight, splitBurstReps, makeSideSet, isSideSet, syncSideAggregate, WEIGHT_ORIGIN_MANUAL, dropsOf, clustersOf } from './workout-model.js'
+import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isFailureSet, isDropSet, isRestPauseSet, normalizeMode, completedVolumeOf, hasCompletedWork, nextDropWeight, splitBurstReps, makeSideSet, isSideSet, syncSideAggregate, WEIGHT_ORIGIN_MANUAL, dropsOf, clustersOf, plainSet } from './workout-model.js'
 import { backoffAt, backoffStepOf, backoffWeights } from './backoff.js'
 import { dbLoadOf, bellsIn, volumeFactor, historyAs, ownedFloor } from './dumbbells.js'
 const objectOf = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {}
@@ -476,6 +476,17 @@ export function bestWeightFor(S, exId, as) {
   }))
   return best
 }
+/**
+ * The history as one gym saw it: only the workouts logged under that equipment profile (their
+ * `equipId`, lib/equipment.js gymIdOf). A session from before the gym was written down, or from
+ * another one, is not in it, and neither is the confirmed-weight shortcut (`exWeights`), which is
+ * kept per exercise and not per gym. With no gym the history is returned as it is.
+ */
+export function onlyGym(S, gymId) {
+  if (!gymId) return S
+  return { ...S, workouts: (S.workouts || []).filter(w => w?.equipId === gymId), exWeights: {} }
+}
+
 /**
  * The routines planned for a date, in merge order. Plural is the primary form now that a
  * weekday can hold several routines (`S.week[wd]` is `string[]`); the singular helpers below
@@ -1107,15 +1118,17 @@ export function insertWarmupRow(rows, mode, target, step = 2.5, floor = 0) {
 // warm-up (its weight, reps and tick kept; drops, bursts, sides and effort dropped, since a
 // warm-up has none) and moves to the end of the warm-ups, so it is numbered, rested and left out
 // of progression and records like any other warm-up. A row that is one already is left alone.
-// Only a straight set: a warm-up is one weight times one rep count, so a drop set would lose its
-// drops and a rest-pause row would add its bursts into one inflated rep count. A per-side row
+// A drop set or a rest-pause row becomes one too, on a tap, with its drops or bursts gone (a
+// warm-up is one weight times one rep count): a set that was started as the wrong kind has to be
+// changeable from the same menu, not only by deleting its drops one by one first. The rest-pause
+// total goes back to the activation reps (plainSet). A per-side row
 // (#575) stays per side, the way insertWarmupRow adds a warm-up to a unilateral exercise: each
 // side keeps its own weight, reps and tick, so it can be made a work set again with nothing lost.
-export const canBeWarmup = row => !!row && !isWarmupRow(row) && !isDropSet(row) && !isRestPauseSet(row)
+export const canBeWarmup = row => !!row && !isWarmupRow(row)
 
 export function makeWarmupAt(rows, i) {
-  const src = rows[i]
-  if (!canBeWarmup(src)) return rows
+  if (!canBeWarmup(rows[i])) return rows
+  const src = plainSet(rows[i])
   if (isSideSet(src)) {
     const side = v => ({ w: v.w || 0, r: v.r, done: !!v.done })
     const warm = syncSideAggregate({ phase: 'warmup', warmup: true, sides: { L: side(src.sides.L), R: side(src.sides.R) } })

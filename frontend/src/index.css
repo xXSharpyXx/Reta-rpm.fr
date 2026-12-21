@@ -2066,6 +2066,18 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;
 }
 
+/* The free-session door under today's row: the same row, the colours turned round. Today's is a
+   grey card with a filled accent chip and a soft accent tag; this one is outlined in the accent,
+   its chip is soft and its tag is the filled one. */
+.today-row.free{
+  background:transparent;border:0;font:inherit;color:inherit;
+  box-shadow:inset 0 0 0 1.5px var(--acc);margin-top:8px;
+}
+.today-row.free:active{background:var(--acc-soft)}
+.today-row.free .lrow-i{background:var(--acc-soft);color:var(--acc)}
+.today-row.free .ttl{text-transform:none}
+.today-row.free .tag{background:var(--acc);color:var(--on-acc)}
+
 /* Below 360px the mini body map and the Start tag leave the name about 120px, so "Push Day"
    already wrapped in ru. The map is a nice-to-have there; the name is what the row is for. */
 @media (max-width:359px){
@@ -2075,8 +2087,8 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 /* Only where a pointer really hovers — on a phone :hover sticks to the row after the tap.
    Lighter than :active, which goes all the way to --surface-3, so the two stay distinct. */
 @media (hover:hover){
-  .today-row:hover{background:var(--surface-3);background:color-mix(in srgb,var(--surface-2),var(--surface-3) 60%)}
-  :root[data-theme="light"] .today-row:hover{background:var(--surface-3);background:color-mix(in srgb,var(--surface-2),var(--surface-3) 85%)}
+  .today-row:not(.free):hover{background:var(--surface-3);background:color-mix(in srgb,var(--surface-2),var(--surface-3) 60%)}
+  :root[data-theme="light"] .today-row:not(.free):hover{background:var(--surface-3);background:color-mix(in srgb,var(--surface-2),var(--surface-3) 85%)}
 }
 
 /* --------------------------------------------------- desktop (≥1000px) --- */

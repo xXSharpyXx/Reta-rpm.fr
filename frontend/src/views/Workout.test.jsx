@@ -27,7 +27,8 @@ const mocks = vi.hoisted(() => {
     stopWork: null,
     confirmSheet: vi.fn(),
     workoutCompleteSheet: vi.fn(),
-    exercisePicker: vi.fn(),
+    pickerClose: vi.fn(),
+    exercisePicker: vi.fn(() => ({ close: mocks.pickerClose })),
     exConfigSheet: vi.fn(),
     toast: vi.fn(),
     scrollCalls: [],
@@ -552,14 +553,31 @@ describe('Workout set completion flow', () => {
 
   it('shows workout completion only when no unfinished unit remains', async () => {
     await mount([
-      exercise('already-done', [true], { asked: true }),
+      exercise('already-done-1', [true], { asked: true }),
+      exercise('already-done-2', [true], { asked: true }),
+      exercise('already-done-3', [true], { asked: true }),
       exercise('final-hold', [false], { asked: true, target: { mode: 'time', sec: 30, weight: 0 } }),
-    ], 1)
+    ], 3)
 
     await toggleSet(0)
 
     expect(mocks.workoutCompleteSheet).toHaveBeenCalledOnce()
-    expect(mocks.S.active.cur).toBe(1)
+    expect(mocks.S.active.cur).toBe(3)
+    expect(mocks.startRest).not.toHaveBeenCalled()
+  })
+
+  // A short session is not asked whether it is over: the popup waits for four exercises.
+  it('does not ask whether the workout is over after fewer than four exercises', async () => {
+    await mount([
+      exercise('already-done-1', [true], { asked: true }),
+      exercise('already-done-2', [true], { asked: true }),
+      exercise('final-hold', [false], { asked: true, target: { mode: 'time', sec: 30, weight: 0 } }),
+    ], 2)
+
+    await toggleSet(0)
+
+    expect(mocks.workoutCompleteSheet).not.toHaveBeenCalled()
+    expect(mocks.S.active.cur).toBe(2)
     expect(mocks.startRest).not.toHaveBeenCalled()
   })
 })
@@ -2550,13 +2568,13 @@ describe('collapsing completed workout exercises', () => {
   })
 
   it('stays on the last exercise when nothing is left, and offers the finish', async () => {
-    await mount([exercise('bench', [true]), exercise('row', [false])], 1,
+    await mount([exercise('bench', [true]), exercise('squat', [true]), exercise('curl', [true]), exercise('row', [false])], 3,
       { active: { workoutView: 'list', collapseCompleted: true } })
-    await toggleSet(0)   // the bench is folded already, so the row's set is the only tick on screen
+    await toggleSet(0)   // the others are folded already, so the row's set is the only tick on screen
     await rerender()
-    expect(mocks.S.active.cur).toBe(1)
+    expect(mocks.S.active.cur).toBe(3)
     expect(mocks.workoutCompleteSheet).toHaveBeenCalledOnce()
-    expect(units()[1].querySelector('.wl-summary')).toBeNull()
+    expect(units()[3].querySelector('.wl-summary')).toBeNull()
   })
 
   it('leaves completed exercises expanded unless the option is enabled', async () => {
@@ -3093,6 +3111,61 @@ describe('workout controls: the more menu and the set menu', () => {
     expect(sets()[0]).toEqual({ w: 60, r: 5, done: false })
   })
 
+  // The set menu changes a row's kind in one tap, whatever kind it is now: a warm-up goes straight
+  // to failure, a drop set or a burst (it first becomes the first work set), and a drop set or a
+  // rest-pause row goes straight to a warm-up, its extras gone.
+  it('changes a warm-up straight into a failure, drop or burst set from its menu', async () => {
+    const warmFirst = () => exercise('plain-bench', [false, false, false], {
+      sets: [{ w: 40, r: 8, done: false, phase: 'warmup', warmup: true }, { w: 60, r: 5, done: false }, { w: 60, r: 5, done: false }],
+    })
+    const sets = () => mocks.S.active.entries[0].sets
+    const openSet = async k => { await act(async () => { container.querySelectorAll('button.n')[k].dispatchEvent(new dom.Event('click', { bubbles: true })) }) }
+
+    await mount([warmFirst()])
+    await openSet(0)
+    expect(menuItemsOf(lastMenu()).map(it => it.label)).toEqual(['Count it as a working set', 'Taken to failure', 'Rest after this set', 'Drop set', 'Rest-pause burst', 'Copy this set', 'Remove this set'])
+    await act(async () => { item('Taken to failure').onClick() })
+    // it is the first work set now, taken to failure
+    expect(sets()[0]).toMatchObject({ w: 40, done: false, failure: true })
+    expect(sets().filter(x => isWarmupRow(x))).toHaveLength(0)
+    await unmount()
+
+    await mount([warmFirst()])
+    await openSet(0)
+    await act(async () => { item('Drop set').onClick() })
+    expect(sets().filter(x => isWarmupRow(x))).toHaveLength(0)
+    expect(sets().find(x => x.w === 40)).toMatchObject({ type: 'dropset', drops: [expect.any(Object)] })
+    await unmount()
+
+    await mount([warmFirst()])
+    await openSet(0)
+    await act(async () => { item('Rest-pause burst').onClick() })
+    expect(sets().find(x => x.w === 40)).toMatchObject({ type: 'restpause', clusters: [expect.any(Object)] })
+  })
+
+  it('turns a drop set or a rest-pause row into a warm-up from its menu', async () => {
+    const sets = () => mocks.S.active.entries[0].sets
+    const openSet = async k => { await act(async () => { container.querySelectorAll('button.n')[k].dispatchEvent(new dom.Event('click', { bubbles: true })) }) }
+    await mount([exercise('plain-bench', [false, false, false], {
+      sets: [
+        { w: 60, r: 5, done: false },
+        { w: 100, r: 5, done: false, type: 'dropset', drops: [{ w: 80, r: 4 }] },
+        { w: 100, r: 12, done: false, type: 'restpause', clusters: [{ r: 4, restSec: 15 }, { r: 3, restSec: 15 }] },
+      ],
+    })])
+    await openSet(1)
+    expect(item('Make it a warm-up set')).toBeTruthy()
+    await act(async () => { item('Make it a warm-up set').onClick() })
+    expect(sets()[0]).toEqual({ w: 100, r: 5, done: false, phase: 'warmup', warmup: true })
+    await rerender()
+    await openSet(2)   // the rest-pause row, now third in the list
+    await act(async () => { item('Make it a warm-up set').onClick() })
+    expect(sets().filter(x => isWarmupRow(x))).toEqual([
+      { w: 100, r: 5, done: false, phase: 'warmup', warmup: true },
+      { w: 100, r: 5, done: false, phase: 'warmup', warmup: true },
+    ])
+  })
+
   // #575: a per-side exercise's set menu had no "Make it a warm-up set".
   it('makes a per-side set a warm-up and back, both sides kept', async () => {
     const side = (l, r) => ({ w: 20, r: l + r, done: false, sides: { L: { w: 20, r: l, done: false }, R: { w: 20, r: r, done: false } } })
@@ -3586,6 +3659,22 @@ describe('the workout screen chrome (v1.3.11)', () => {
     await click(container.querySelector('button[aria-label="Workout options"]'))
     item('Add exercise').onClick()
     expect(mocks.exercisePicker).toHaveBeenCalledOnce()
+  })
+
+  // One add, then back to the workout: the picker closes with the add, quick or through the config sheet.
+  it('closes the exercise picker once an exercise is added, quick or through the config sheet', async () => {
+    await mount([exercise('plain-bench', [false])])
+    await click(container.querySelector('button[aria-label="Workout options"]'))
+    item('Add exercise').onClick()
+    expect(mocks.pickerClose).not.toHaveBeenCalled()
+    await act(async () => { mocks.exercisePicker.mock.calls.at(-1)[0]({ id: 'quick-added' }, true) })
+    expect(mocks.pickerClose).toHaveBeenCalledOnce()
+    expect(mocks.S.active.entries.map(e => e.id)).toContain('quick-added')
+
+    mocks.pickerClose.mockClear()
+    await addExerciseThroughSheets({ id: 'configured' })
+    expect(mocks.pickerClose).toHaveBeenCalledOnce()
+    expect(mocks.S.active.entries.map(e => e.id)).toContain('configured')
   })
 
   it('groups the exercise menu: today, look it up, settings, order, and Remove on its own', async () => {

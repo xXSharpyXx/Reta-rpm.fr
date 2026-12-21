@@ -98,6 +98,29 @@ export function addCluster(set, cluster) {
   return { ...objectOf(set), type: 'restpause', clusters: [...prev, { r: Number(cluster?.r) || 0, restSec: Number(cluster?.restSec) || 0 }] }
 }
 
+/**
+ * The row as a plain set again: its drops or bursts gone, the type back to straight. Everything
+ * else (weight, reps, tick, effort, to-failure mark, rest) stays. A rest-pause row's own reps are
+ * the total across its bursts, so the bursts' reps come off the total; a drop set's own reps were
+ * never more than its main set. A per-side row does the same on each side and on the row.
+ */
+export function plainSet(set) {
+  const source = objectOf(set)
+  if (isSideSet(source)) {
+    const { type, drops, clusters, sides, ...rest } = source
+    return syncSideAggregate({ ...rest, sides: { L: plainSet(sides.L), R: plainSet(sides.R) } })
+  }
+  if (!isDropSet(source) && !isRestPauseSet(source)) {
+    // Leftover fields of a row that stopped being one (the type flips back to 'straight' when its
+    // last drop goes, the list stays empty) are cleared with it.
+    const { type, drops, clusters, ...rest } = source
+    return type === undefined && drops === undefined && clusters === undefined ? { ...source } : rest
+  }
+  const burstReps = clustersOf(source).reduce((n, c) => n + (Number(c?.r) || 0), 0)
+  const { type, drops, clusters, ...rest } = source
+  return isRestPauseSet(source) ? { ...rest, r: Math.max(0, (Number(source.r) || 0) - burstReps) } : rest
+}
+
 /** Remove one drop by index. Clearing the last one reverts the row to a straight set. */
 export function removeDropAt(set, i) {
   const drops = (objectOf(set).drops || []).filter((_, idx) => idx !== i)

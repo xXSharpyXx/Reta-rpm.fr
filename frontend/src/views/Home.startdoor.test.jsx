@@ -48,6 +48,14 @@ describe('Home — the way to the Start screen when a plan already owns today', 
     expect(door()).toBeTruthy()
   })
 
+  it('is a row of its own like today\'s, not small print under it', () => {
+    setS(); mount()
+    const row = door()
+    expect(row.className).toContain('today-row')
+    expect(row.className).toContain('free')
+    expect(row.querySelector('.tag').textContent).toBe('Start')
+  })
+
   it('opens the Start screen without starting anything', () => {
     setS(); mount()
     act(() => { door().dispatchEvent(new MouseEvent('click', { bubbles: true })) })

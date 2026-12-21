@@ -5,7 +5,7 @@ import {
   addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt,
   nextDropWeight, nextBurstReps, splitBurstReps,
   isSideSet, makeSideSet, syncSideAggregate, setSideField, toggleSide, WEIGHT_ORIGIN_MANUAL,
-  addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt,
+  addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, plainSet,
 } from './workout-model.js'
 
 describe('phaseForSet / isWarmupRow', () => {
@@ -367,5 +367,37 @@ describe('addSideCluster / removeSideClusterAt / setSideClusterAt', () => {
     expect(s.sides.L.clusters).toEqual([])
     expect(s.sides.L.r).toBe(8)                        // back to the base
     expect(s.type).toBeUndefined()
+  })
+})
+
+describe('plainSet', () => {
+  it('takes the drops off a drop set and keeps the rest of the row', () => {
+    const row = { w: 100, r: 5, done: true, failure: true, rir: 1, type: 'dropset', drops: [{ w: 80, r: 4 }] }
+    expect(plainSet(row)).toEqual({ w: 100, r: 5, done: true, failure: true, rir: 1 })
+  })
+
+  it('takes the bursts off a rest-pause set, and their reps off its total', () => {
+    const row = { w: 100, r: 12, done: true, type: 'restpause', clusters: [{ r: 4, restSec: 15 }, { r: 3, restSec: 15 }] }
+    expect(plainSet(row)).toEqual({ w: 100, r: 5, done: true })
+  })
+
+  it('does the same on each side of a per-side row', () => {
+    const row = syncSideAggregate({ type: 'dropset', sides: {
+      L: { w: 30, r: 5, done: true, type: 'dropset', drops: [{ w: 20, r: 4 }] },
+      R: { w: 30, r: 5, done: false, type: 'restpause', r2: 1, clusters: [{ r: 2, restSec: 15 }] },
+    } })
+    const out = plainSet(row)
+    expect(out.type).toBeUndefined()
+    expect(out.sides.L).toEqual({ w: 30, r: 5, done: true })
+    expect(out.sides.R.drops).toBeUndefined()
+    expect(out.sides.R.clusters).toBeUndefined()
+    expect(out.sides.R.r).toBe(3)
+  })
+
+  it('leaves a straight set as it is, and clears the empty leftovers of one that stopped being a drop set', () => {
+    const row = { w: 60, r: 8, done: true }
+    expect(plainSet(row)).toEqual(row)
+    expect(plainSet(row)).not.toBe(row)
+    expect(plainSet({ w: 60, r: 8, type: 'straight', drops: [] })).toEqual({ w: 60, r: 8 })
   })
 })
