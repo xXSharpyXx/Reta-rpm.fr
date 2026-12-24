@@ -2446,3 +2446,23 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 @media (prefers-reduced-motion:reduce){.widget-edit-card{animation:none}}
 
 .btn.plan-new{margin:10px 0 4px}
+
+/* The workout's exercise heading and the row of things you tap under it */
+.exhd-name{flex:1;min-width:0}
+.exhd-main{font-weight:600;letter-spacing:-.02em;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.exhd-en{font-size:12px;line-height:1.35;color:var(--label-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.exacts{gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.exact{display:inline-flex;align-items:center;gap:5px;min-height:40px;max-width:100%;padding:0 10px;border-radius:12px;background:var(--surface);color:var(--label-2);font-size:13px;font-weight:600}
+.exact span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exact .icn{flex:none;width:14px;height:14px}
+.exact.gym{color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.exact:active{background:var(--surface-2)}
+.exact:disabled{opacity:.5}
+.setacts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:8px;margin-top:8px}
+.setacts>.row{flex-basis:100%}
+.setacts>.btn{padding-inline:4px;font-size:14px}
+/* Exercise chips and Finish are tapped with sweaty hands: 34px drawn, 40px to the finger */
+.wchip{min-width:34px;height:34px;font-size:14px}
+.wchip::after{content:'';position:absolute;inset:-3px}
+.wchip.add{min-width:34px}
+.btn.whdr-finish{min-height:42px}

@@ -2294,7 +2294,7 @@ it('slides a superset in exactly as it lands, Unpair and all', async () => {
 it('slides a lone exercise in with its Make superset buttons, as it lands', async () => {
   await mount([exercise('plain-bench', [false]), exercise('plain-row', [false]), exercise('plain-press', [false])], 0, { wc: { pairButtons: true } })
   const { preview, slidIn, landed } = await swipeToNext()
-  expect([...preview.querySelectorAll('button')].map(b => b.textContent).filter(x => x.startsWith('Make superset')))
+  expect([...preview.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || '').filter(x => x.startsWith('Make superset')))
     .toEqual(['Make superset with previous', 'Make superset with next'])
   expect(mocks.S.active.cur).toBe(1)
   expect(landed).toBe(slidIn)
@@ -3083,7 +3083,7 @@ describe('workout controls: the more menu and the set menu', () => {
     await mount([exercise('plain-bench', [false]), exercise('plain-row', [false])], 0, {
       wc: { setShortcuts: true, pairButtons: true, exerciseButtons: true },
     })
-    const labels = [...container.querySelectorAll('button')].map(b => b.textContent.trim())
+    const labels = [...container.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent.trim())
     expect(labels).toEqual(expect.arrayContaining(['+ Drop', 'Add warm-up set', 'Remove set', 'Make superset with next', 'Move up', 'Swap exercise', 'Remove exercise']))
   })
 

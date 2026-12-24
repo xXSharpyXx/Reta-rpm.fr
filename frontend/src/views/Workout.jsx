@@ -14,7 +14,7 @@ import { speedUnitOf, toSpeed, fromSpeed } from '../lib/speed.js'
 import { clampIncline, hasIncline, inclineFits, inclineFrom, INCLINE_STEP } from '../lib/incline.js'
 import { beep, vibrate, unlock } from '../lib/sound.js'
 import { pinState } from '../lib/queue.js'
-import { t, tn, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
+import { t, tn, exerciseNameFor, exerciseNameParts, exerciseNameClass } from '../lib/i18n.js'
 import { api, beacon } from '../lib/api.js'
 import { pyramidRestFor, maxRecordAt, isPyramid, pyramidLabel } from '../lib/pyramid.js'
 import { insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor, sideRestFor, ownSetRest, ownExerciseRest, stepUnitIndex, advanceAfterTimedRest } from '../lib/supersetFlow.js'
@@ -688,23 +688,36 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
       {row}
     </SwipeRow>
   }
+  const gymRow = !cardio && !!onMachine && usesMachine(ex)
+  const pairRow = wc.pairButtons && !compact && !dense && !!(onPairPrev || onPairNext)
   return <>
     {/* Animations set to Small: a thumbnail beside the name instead of a strip above it, so the
         first set is on screen without scrolling; a tap brings the full animation back. */}
     {!dense && !thumb && <Media ex={ex} key={entry.id} compact={compact} minimizable />}
     <div className="row between exhd" style={{ marginBottom: 6 }}>
       {thumb && <WorkoutThumb ex={ex} onExpand={() => update(s => { s.gifSize = 'full' })} />}
-      <div style={{ flex: 1, minWidth: 0, fontSize: (compact || dense) ? 17 : 20, fontWeight: 600, letterSpacing: '-.02em', lineHeight: 1.2 }} className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</div>
+      <div className="exhd-name">
+        <div className={'exhd-main ' + exerciseNameClass(ex)} style={{ fontSize: (compact || dense) ? 17 : 20 }}>{exerciseNameParts(ex)[0]}</div>
+        {exerciseNameParts(ex)[1] && <div className="exhd-en capitalize">{exerciseNameParts(ex)[1]}</div>}
+      </div>
       <div className="row" style={{ gap: 2, flex: 'none' }}>
         <button className="iconbtn" aria-label={t('More')} title={t('More')} onClick={openMore}><Icon name="more" /></button>
       </div>
     </div>
-    {/* The machine this exercise is done on (lib/gyms.js): a full-width button under the title, in
-        every layout, so it cannot be missed. Weights open from the last time on it. */}
-    {!cardio && onMachine && usesMachine(ex) && <Button size="sm" variant="tinted" icon="mapPin" trailingIcon="chevronDown" disabled={busy}
-      style={{ width: '100%', justifyContent: 'space-between', marginBottom: 8 }} onClick={onMachine}>
-      {gymNameOf(S, entry.gym) || t('Which machine?')}
-    </Button>}
+    {/* One row for what you tap here: the machine this exercise is done on (lib/gyms.js), first
+        and in the accent so it cannot be missed (weights open from the last time on it), in every
+        layout, then superset with the exercise above or below. */}
+    {(gymRow || pairRow) && <div className="row exacts">
+      {gymRow && <button type="button" className="exact gym" disabled={busy} onClick={onMachine}>
+        <Icon name="mapPin" /><span>{gymNameOf(S, entry.gym) || t('Which machine?')}</span><Icon name="chevronDown" />
+      </button>}
+      {pairRow && onPairPrev && <button type="button" className="exact" aria-label={t('Make superset with previous')} title={t('Make superset with previous')} onClick={onPairPrev}>
+        <span>{t('Superset')}</span><Icon name="arrowUp" />
+      </button>}
+      {pairRow && onPairNext && <button type="button" className="exact" aria-label={t('Make superset with next')} title={t('Make superset with next')} onClick={onPairNext}>
+        <span>{t('Superset')}</span><Icon name="arrowDown" />
+      </button>}
+    </div>}
     {/* Kept out of progression: by hand for this session (the ⋯ menu, with its undo right here),
         or by a deload or rehab routine, which owns that choice and offers no undo. On in every
         view, compact included: it changes what the next session is built from. */}
@@ -714,10 +727,6 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
     </div>}
     {/* compact view keeps the plan line: it is what the rows are measured against */}
     {dense && planLine}
-    {wc.pairButtons && !compact && !dense && (onPairPrev || onPairNext) && <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-      {onPairPrev && <Button size="xs" variant="tinted" icon="link" title={t('Make superset with previous')} onClick={onPairPrev}>{t('Make superset with previous')}</Button>}
-      {onPairNext && <Button size="xs" variant="tinted" icon="link" title={t('Make superset with next')} onClick={onPairNext}>{t('Make superset with next')}</Button>}
-    </div>}
     {/* compact view drops everything from here to the sets card — it is all still on the ⋯ menu
         (note, details, history, bar weight, progression) or is display-only (tags, "last time"). */}
     {!dense && <>
@@ -822,7 +831,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
           </>}
         </div>
       })}
-      <div style={{ height: 8 }} />
+      <div className="setacts">
       {wc.setShortcuts ? <div className="row" style={{ flexWrap: 'wrap' }}>
         <Button size="sm" icon="sunrise" onClick={onAddWarmup}>{t('Add warm-up set')}</Button>
         <Button size="sm" icon="minus" disabled={entry.sets.length <= setSpanAt(entry.sets, entry.sets.length - 1)[1]} onClick={onRemoveSet}>{t('Remove set')}</Button>
@@ -830,7 +839,8 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
       </div> : <Button size="sm" icon="plus" onClick={onAddSet}>{t('Add set')}</Button>}
       {/* A drop set is the way most people reach failure: a lighter run straight after the last
           working set. One visible button, not a setting to find; it adds the drop to that set. */}
-      {dropTarget >= 0 && <Button size="sm" icon="arrowDown" style={{ marginInlineStart: 8 }} onClick={() => addDropRow(dropTarget)}>{t('Drop set')}</Button>}
+      {dropTarget >= 0 && <Button size="sm" icon="arrowDown" onClick={() => addDropRow(dropTarget)}>{t('Drop set')}</Button>}
+      </div>
     </div>
   </>
 }

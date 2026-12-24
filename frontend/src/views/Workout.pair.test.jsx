@@ -26,7 +26,7 @@ function renderWorkout(cur) {
   root = createRoot(container)
   act(() => root.render(<MemoryRouter><Workout /></MemoryRouter>))
 }
-const button = text => [...container.querySelectorAll('button')].find(b => b.textContent.trim() === text)
+const button = text => [...container.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') || b.textContent.trim()) === text)
 
 beforeEach(() => { localStorage.clear(); useUI.setState({ sheets: [], toastMsg: '', timer: null, work: null }) })
 afterEach(() => { if (root) act(() => root.unmount()); if (container) container.remove(); root = null; container = null })
