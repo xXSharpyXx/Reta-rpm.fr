@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { DAYN, DAYS, weekOrder, weekStartOf, uid, exCount, routineCount, todayISO, fmtDaysAgo } from '../lib/format.js'
+import { DAYN, DAYS, weekOrder, weekStartOf, uid, exCount, routineCount, todayISO, fmtDaysAgo, weekdayShort } from '../lib/format.js'
 import { effectiveRoutineIds } from '../lib/history.js'
 import { todaySession } from '../lib/today-session.js'
 import { lastDoneOf } from '../lib/session-picker.js'
@@ -167,7 +167,7 @@ function Sessions({ S, nav, update }) {
   // How many exercises, the days it is planned on, and when it was last done (lib/session-picker.js).
   const sub = r => {
     const last = lastDoneOf(S.workouts, r.id)
-    const days = weekOrder(weekStartOf(S)).filter(d => [].concat(S.week[d] || []).includes(r.id)).map(d => t(DAYS[d])).join(' ')
+    const days = weekOrder(weekStartOf(S)).filter(d => [].concat(S.week[d] || []).includes(r.id)).map(weekdayShort).join(' ')
     return [exCount(r.ex.length), days, last ? t('last time {0}', fmtDaysAgo(last)) : t('never done yet')].filter(Boolean).join(' · ')
   }
   return <>

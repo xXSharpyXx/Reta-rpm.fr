@@ -3,6 +3,7 @@ import React, { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Slider, Stepper, NumberField, numWidthCh, SLIDER_GRAB_PX } from './ui.jsx'
+import { _setLangState } from '../lib/i18n-core.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -249,6 +250,28 @@ describe('NumberField fit', () => {
 
     act(() => root.render(<Harness fit={false} />))
     expect(host.querySelector('input').style.width).toBe('')
+  })
+})
+
+describe('NumberField decimal separator', () => {
+  // The rest of the app writes 62,5 in French; the field wrote 62.5 beside it.
+  it('shows the language\'s own separator and reads it back as a number', () => {
+    _setLangState('fr', {})
+    const changes = []
+    function Harness() {
+      const [v, setV] = useState(62.5)
+      return <NumberField value={v} onChange={n => { changes.push(n); setV(n) }} />
+    }
+    act(() => root.render(<Harness />))
+    const input = host.querySelector('input')
+    expect(input.value).toBe('62,5')
+    act(() => {
+      Object.getOwnPropertyDescriptor(input.constructor.prototype, 'value').set.call(input, '67,5')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    expect(changes.at(-1)).toBe(67.5)
+    expect(input.value).toBe('67,5')
+    _setLangState('en', {})
   })
 })
 
