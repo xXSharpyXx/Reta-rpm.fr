@@ -5,13 +5,13 @@ import { useUI } from '../store/useUI.js'
 import { fatSeries, latestBody, weightSeries } from '../lib/body.js'
 import { MOBILE } from '../lib/mobile.js'
 import { healthStatus, loadHealth, onHealthChange, openHealthConnect, syncBodyNow } from '../lib/health-sync.js'
-import { fmtDate, fmtNum, isoOf } from '../lib/format.js'
+import { fmtDate, fmtNum, isoOf, spanLabel } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, Segmented } from '../components/ui.jsx'
 
-const RANGES = () => [{ value: 30, label: '1M' }, { value: 90, label: '3M' }, { value: 365, label: '1Y' }, { value: 0, label: t('All') }]
+const RANGES = () => [{ value: 30, label: '1M' }, { value: 90, label: '3M' }, { value: 365, label: spanLabel(1, 'year') }, { value: 0, label: t('All') }]
 
 /**
  * The Sync button and the time of the last read, on the Android app (Health Connect). Shared with

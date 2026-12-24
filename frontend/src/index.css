@@ -2519,3 +2519,6 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 /* Finish summary: the duration's pencil stays beside its label, so the three numbers line up */
 .fin2-stats .l{display:flex;align-items:center;gap:4px;white-space:nowrap}
 .fin2-stats button .l .icn{display:inline-block}
+/* Small phones: a title never breaks inside a word, and the two big buttons of a day stay on one line */
+.lib-hdr h1{font-size:29px;white-space:nowrap}
+.btn[data-day-start],.btn[data-day-free],.btn.today-other{font-size:16px;padding-inline:10px}

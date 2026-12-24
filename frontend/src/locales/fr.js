@@ -2680,7 +2680,7 @@ export default {
   'See more': 'Voir plus',
   'See less': 'Voir moins',
   'Plan this day': 'Planifier ce jour',
-  'Start the planned session': 'Commencer la séance prévue',
+  'Start the planned session': 'Démarrer la séance',
   'Free workout': 'Séance libre',
   'Workout in progress': 'Séance en cours',
   'Latest workouts': 'Mes dernières séances',

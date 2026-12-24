@@ -462,7 +462,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   // warm-up rest"). Absent is like the work sets, 0 no timer (lib/supersetFlow.js warmupRestSecFor).
   const warmAll = typeof S.warmupRestSec === 'number' ? S.warmupRestSec : null
   const setWarm = v => update(s => { if (v === null) delete s.warmupRestSec; else s.warmupRestSec = v })
-  const warmupRestRow = <Row icon="timer" iconTint="var(--yellow)" title={t('Rest between warm-ups')} accessory="chevron"
+  const warmupRestRow = <Row icon="timer" iconTint="var(--yellow)" title={t('Rest between warm-ups')} accessory="chevron" className="lrow-stack-value"
     subtitle={t('The last warm-up still gets the full rest before your first work set.')}
     value={warmAll === null ? t('Like the work sets') : warmAll > 0 ? fmtRest(warmAll) : t('No timer')}
     onClick={() => menuSheet({
@@ -498,7 +498,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         </Row>
         {/* The line under each exercise that the rows are held against (#173). Tapping the line in
             a workout switches it too; this is where the choice can be found without knowing that. */}
-        <SelectRow icon="history" iconTint="var(--blue)" title={t('Shown under each exercise')}
+        <SelectRow icon="history" iconTint="var(--blue)" title={t('Shown under each exercise')} stackedValue
           value={S.logRef === 'best' ? 'best' : 'last'} onChange={v => update(s => { s.logRef = v })}
           options={[
             { value: 'last', label: t('Last time'), subtitle: t('What you did the last time, in that routine.') },

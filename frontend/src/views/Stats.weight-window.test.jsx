@@ -92,7 +92,7 @@ describe('Stats: body weight reads the weigh-in\'s own date', () => {
     mount(imported)
     press('1M')
     expect(bwChart().points).toEqual([])
-    press('1Y')
+    press('1 yr')
     expect(bwChart().points).toEqual([])
     press('All')
     expect(bwChart().points).toHaveLength(5)
