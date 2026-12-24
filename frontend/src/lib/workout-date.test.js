@@ -80,6 +80,17 @@ describe('retimeWorkout', () => {
 })
 
 describe('rebuildPrHistory', () => {
+  it('holds a badge against the same machine only', () => {
+    const on = (id, date, kg, gym, prs) => w(id, date, '18:00', 60, [{ ...entry('bench', kg), gym }], prs)
+    const out = rebuildPrHistory([
+      on('a', '2026-01-01', 100, 'mx', ['bench']),
+      on('b', '2026-01-02', 60, 'gf', ['bench']),
+      on('c', '2026-01-03', 70, 'gf', ['bench']),
+    ], ['bench'])
+    // b is the first time on the Gigafit press: a mark, not a record. c beats it.
+    expect(out.map(x => x.prs)).toEqual([['bench'], [], ['bench']])
+  })
+
   it('gives the moved session the badge when it is now the first to hit a weight', () => {
     // Logged heavy-first, so the 90 kg session never claimed a record.
     const heavy = w('heavy', '2026-01-05', '18:00', 60, [entry('bench', 100)], ['bench'])

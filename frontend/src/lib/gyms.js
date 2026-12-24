@@ -81,6 +81,18 @@ export function machineRecords(S, exId, gym) {
   return { ...view, workouts: view === S ? [] : view.workouts, exWeights: {} }
 }
 
+/**
+ * The log a new record is judged against, or null when there is nothing to judge it by: the first
+ * time on a machine, for an exercise already done elsewhere, sets that machine's mark and beats
+ * nothing. An exercise never done at all is judged as it always was.
+ */
+export function recordLog(S, exId, gym) {
+  if (!S || !gym) return S
+  const on = machineRecords(S, exId, gym)
+  if (on.workouts.length) return on
+  return (S.workouts || []).some(w => entriesOf(w, exId).some(didIt)) ? null : S
+}
+
 /** A machine name as it is kept: trimmed, one line, capped. Empty when there is nothing left. */
 export const cleanGymName = name => String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, GYM_NAME_MAX)
 

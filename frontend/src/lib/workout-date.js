@@ -1,3 +1,4 @@
+import { entryGym } from './gyms.js'
 // Moving a workout that is already in history to another date or start time.
 //
 // Nothing about what was lifted changes here: the sets, the volume and the notes are the
@@ -61,6 +62,8 @@ export function rebuildPrHistory(workouts, exerciseIds, moved = null) {
   const ids = new Set(exerciseIds || [])
   if (!ids.size) return workouts
   const best = new Map()
+  // And per machine (lib/gyms.js): a set done on one is held against that machine alone.
+  const onMachine = new Map()
   return workouts.map(w => {
     const had = w.prs || []
     const kept = []
@@ -73,8 +76,14 @@ export function rebuildPrHistory(workouts, exerciseIds, moved = null) {
       // written, so a session that cannot gain one still raises the bar for the next. "Leads"
       // is the finish sheet's own test (beatsWeight): on an assistance machine the record is the
       // least help, so there a lighter load leads (issue #232).
-      const leads = beatsWeight(e.id, top, best.get(e.id) || 0)
-      if (leads) best.set(e.id, top)
+      const gym = entryGym(w, e)
+      const key = e.id + '|' + gym
+      // The first time on a machine of an exercise done elsewhere is that machine's mark, no record.
+      const leads = !gym ? beatsWeight(e.id, top, best.get(e.id) || 0)
+        : onMachine.has(key) ? beatsWeight(e.id, top, onMachine.get(key))
+          : !best.has(e.id) && beatsWeight(e.id, top, 0)
+      if (gym && top > 0 && (!onMachine.has(key) || beatsWeight(e.id, top, onMachine.get(key)))) onMachine.set(key, top)
+      if (beatsWeight(e.id, top, best.get(e.id) || 0)) best.set(e.id, top)
       if (leads && (w === moved || had.includes(e.id))) kept.push(e.id)
     }
     if (!trains) return w

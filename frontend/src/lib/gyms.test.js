@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { gymsOf, gymNameOf, entryGym, defaultGymFor, gymHistory, machineRecords, cleanGymName, withGym, renamedGym, suggestedGyms, GYM_SUGGESTIONS, MAX_GYMS, GYM_NAME_MAX, usesMachine } from './gyms.js'
+import { gymsOf, gymNameOf, entryGym, defaultGymFor, gymHistory, machineRecords, recordLog, cleanGymName, withGym, renamedGym, suggestedGyms, GYM_SUGGESTIONS, MAX_GYMS, GYM_NAME_MAX, usesMachine } from './gyms.js'
 import { lastEntryFor, bestWeightFor } from './history.js'
 
 const done = (w, r = 8) => ({ w, r, done: true })
@@ -66,6 +66,23 @@ describe('machineRecords', () => {
 
   it('is the whole log with no machine', () => {
     expect(machineRecords(S, 'bench', null)).toBe(S)
+  })
+})
+
+describe('recordLog', () => {
+  const S = { gyms: LIST, workouts: [workout('2026-10-01', [entry('bench', [done(20)], 'bf')])] }
+
+  it('judges a machine against itself', () => {
+    expect(recordLog(S, 'bench', 'bf').workouts).toHaveLength(1)
+  })
+
+  it('judges nothing the first time on a machine of an exercise done elsewhere', () => {
+    expect(recordLog(S, 'bench', 'tg')).toBe(null)
+  })
+
+  it('is the whole log with no machine, or for an exercise never done', () => {
+    expect(recordLog(S, 'bench', null)).toBe(S)
+    expect(recordLog(S, 'squat', 'tg')).toBe(S)
   })
 })
 
