@@ -562,15 +562,28 @@ describe('Workout set completion flow', () => {
 
   it('shows workout completion only when no unfinished unit remains', async () => {
     await mount([
+      exercise('done-a', [true], { asked: true }),
+      exercise('done-b', [true], { asked: true }),
       exercise('already-done', [true], { asked: true }),
       exercise('final-hold', [false], { asked: true, target: { mode: 'time', sec: 30, weight: 0 } }),
-    ], 1)
+    ], 3)
 
     await toggleSet(0)
 
     expect(mocks.workoutCompleteSheet).toHaveBeenCalledOnce()
-    expect(mocks.S.active.cur).toBe(1)
+    expect(mocks.S.active.cur).toBe(3)
     expect(mocks.startRest).not.toHaveBeenCalled()
+  })
+
+  it('opens no completion popup for a session of fewer than four exercises', async () => {
+    await mount([
+      exercise('done-a', [true], { asked: true }),
+      exercise('done-b', [true], { asked: true }),
+      exercise('last', [false], { asked: true }),
+    ], 2)
+    await toggleSet(0)
+    expect(mocks.S.active.entries[2].sets[0].done).toBe(true)
+    expect(mocks.workoutCompleteSheet).not.toHaveBeenCalled()
   })
 })
 
@@ -2544,13 +2557,13 @@ describe('collapsing completed workout exercises', () => {
   })
 
   it('stays on the last exercise when nothing is left, and offers the finish', async () => {
-    await mount([exercise('bench', [true]), exercise('row', [false])], 1,
+    await mount([exercise('curl', [true]), exercise('dip', [true]), exercise('bench', [true]), exercise('row', [false])], 3,
       { active: { workoutView: 'list', collapseCompleted: true } })
-    await toggleSet(0)   // the bench is folded already, so the row's set is the only tick on screen
+    await toggleSet(0)   // the others are folded already, so the row's set is the only tick on screen
     await rerender()
-    expect(mocks.S.active.cur).toBe(1)
+    expect(mocks.S.active.cur).toBe(3)
     expect(mocks.workoutCompleteSheet).toHaveBeenCalledOnce()
-    expect(units()[1].querySelector('.wl-summary')).toBeNull()
+    expect(units()[3].querySelector('.wl-summary')).toBeNull()
   })
 
   it('leaves completed exercises expanded unless the option is enabled', async () => {

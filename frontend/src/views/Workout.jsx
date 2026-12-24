@@ -102,6 +102,9 @@ function SessionNoteField({ entryIdx, value }) {
     aria-label={t('Note for this session')} placeholder={t('Note for this session')} onChange={onChange} />
 }
 
+/** Fewer exercises than this and the last tick opens no "workout complete" popup (owner, 2026-12-24). */
+const COMPLETE_POPUP_MIN_EXERCISES = 4
+
 function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef, onProgressionSettings, onRest, onNoProg, routineUpdate, onSwap, onSwapBackup, onMachine, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
@@ -1856,7 +1859,8 @@ function ActiveWorkout() {
       }
     }, true)
     if (editing) return
-    if (workoutDone) workoutCompleteSheet()
+    // A short session is no surprise to have finished: the popup waits for four exercises.
+    if (workoutDone && A.entries.length >= COMPLETE_POPUP_MIN_EXERCISES) workoutCompleteSheet()
     else if (exJustDone && cardioEntry) useUI.getState().toast(t('Cardio logged'))
     else if (exJustDone && m === 'time') useUI.getState().toast(t('Hold logged'))
 
