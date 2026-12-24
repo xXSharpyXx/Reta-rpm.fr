@@ -54,16 +54,22 @@ describe('RoutineEdit — Add exercise at the top', () => {
 
   it('adds at the defaults from "+", and through the settings from a tap', () => {
     mount([])
+    const picker = { close: vi.fn() }
+    exercisePicker.mockReturnValue(picker)
     act(() => addButton().click())
     const onPick = exercisePicker.mock.calls[0][0]
     const ex = EXIDX['0025']
     act(() => onPick(ex, true))
     expect(stored().map(e => e.id)).toEqual(['0025'])
+    expect(picker.close).toHaveBeenCalledOnce()
     act(() => onPick(ex, false))
     expect(exConfigSheet).toHaveBeenCalledOnce()
+    // Opening the settings leaves the picker under them: backing out returns to it.
+    expect(picker.close).toHaveBeenCalledOnce()
     const save = exConfigSheet.mock.calls[0][2]
     act(() => save({ sets: 4, reps: 6, mode: 'reps', weight: 50 }))
     expect(stored()).toHaveLength(2)
+    expect(picker.close).toHaveBeenCalledTimes(2)
     expect(stored()[1]).toMatchObject({ id: '0025', sets: 4, reps: 6 })
   })
 })

@@ -31,6 +31,7 @@ const mocks = vi.hoisted(() => {
     confirmSheet: vi.fn(),
     workoutCompleteSheet: vi.fn(),
     exercisePicker: vi.fn(),
+    pickerClose: vi.fn(),
     exConfigSheet: vi.fn(),
     toast: vi.fn(),
     scrollCalls: [],
@@ -267,6 +268,7 @@ async function rerenderAt(cur) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.exercisePicker.mockReturnValue({ close: mocks.pickerClose })
   mocks.user = null
   mocks.timer = null
   mocks.work = null
@@ -3528,6 +3530,15 @@ describe('the workout screen chrome (v1.3.11)', () => {
     await click(container.querySelector('button[aria-label="Workout options"]'))
     item('Add exercise').onClick()
     expect(mocks.exercisePicker).toHaveBeenCalledOnce()
+  })
+
+  it('closes the exercise picker once an exercise is in, by the settings or by "+"', async () => {
+    await mount([exercise('plain-bench', [false])])
+    await addExerciseThroughSheets()
+    expect(mocks.pickerClose).toHaveBeenCalledOnce()
+
+    await act(async () => { mocks.exercisePicker.mock.calls.at(-1)[0]({ id: 'quick-exercise' }, true) })
+    expect(mocks.pickerClose).toHaveBeenCalledTimes(2)
   })
 
   it('groups the exercise menu: today, look it up, progression, and Remove on its own', async () => {

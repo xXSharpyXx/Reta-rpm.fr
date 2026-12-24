@@ -437,14 +437,18 @@ export default function RoutineEdit() {
     cleanupSg(ex)
   })
 
-  const addExercise = () => exercisePicker((ex, quick) => {
-    if (quick) {
-      edit(x => x.push({ id: ex.id, ...pickedExerciseConfig(ex.id) }))
-      toast(t('“{0}” added to {1}', exerciseNameText(ex), r.name))
-    } else {
-      exConfigSheet(ex, null, cfg => edit(x => { x.push({ id: ex.id, ...cfg }) }), null, r, null, null, undefined, { backups: true })
-    }
-  })
+  // One exercise, then back to the routine: the picker closes once it is in.
+  const addExercise = () => {
+    const picker = exercisePicker((ex, quick) => {
+      const add = cfg => { picker.close(); edit(x => { x.push({ id: ex.id, ...cfg }) }) }
+      if (quick) {
+        add(pickedExerciseConfig(ex.id))
+        toast(t('“{0}” added to {1}', exerciseNameText(ex), r.name))
+      } else {
+        exConfigSheet(ex, null, add, null, r, null, null, undefined, { backups: true })
+      }
+    })
+  }
 
   const units = supersetUnits(r.ex)
   const unitFirst = new Set(units.filter(u => u.length > 1).map(u => u[0]))
