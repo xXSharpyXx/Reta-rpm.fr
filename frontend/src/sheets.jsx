@@ -1474,7 +1474,7 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
   const quickLabel = e => isSwap
     ? (title ? `${title}: ${exerciseNameText(e)}` : `${t('Swap exercise')}: ${exerciseNameText(e)}`)
     : t('Add “{0}”', exerciseNameText(e))
-  const usage = usageMap(st)
+  const usage = useMemo(() => usageMap(st), [st])
   const [q, setQ] = useState('')
   const backupList = (Array.isArray(backups) ? backups : []).map(id => EXIDX[id]).filter(Boolean)
   // What a swap is away from: the picker opens on what trains the same muscle, if anything you
@@ -1501,23 +1501,27 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
   const profile = activeProfile(st)
   const avail = e => !profile || showAll || exAvailable(st, e)
   const pool = same ? sameMuscleFirst(all, likeEx) : all
-  const searched = searchExercises(pool, q)
+  // Everything the typed words decide is worked out a beat behind the typing (useDeferredValue) and
+  // kept until something it reads changes, so a key never waits for 5,600 exercises and the rows.
+  const qLate = useDeferredValue(q)
+  const { searched, f, similar } = useMemo(() => {
+    const searched = searchExercises(pool, qLate)
+    const narrowedList = searched.filter(e => avail(e) && matchesMuscles(e, mus) && matchesEquip(e, eqs))
+    // Favourites float to the top of whatever the filters left (issue #6), the rest keeps its order.
+    // On the same-muscle list the equipment order wins: what is on the same kit comes first.
+    // While searching, what you have logged or planned follows right after them.
+    const ranked = qLate.trim() ? sortYoursFirst(narrowedList, st, usage) : sortFavouritesFirst(narrowedList, st)
+    const f = same ? sameMuscleFirst(ranked, likeEx) : ranked
+    // Close but not exact (a typo too many, most of the words, a similar name), listed under the
+    // results once you have scrolled to their end, so a search almost never ends on nothing.
+    const similar = qLate.trim() && f.length <= shown
+      ? similarExercises(pool.filter(e => avail(e) && matchesMuscles(e, mus) && matchesEquip(e, eqs)), qLate, f, f.length ? 12 : 30)
+      : []
+    return { searched, f, similar }
+  }, [st, qLate, same, like, mus, eqs, shown, showAll])
   const leaving = (muscles, equipment) => searched.filter(e => avail(e) && matchesMuscles(e, muscles) && matchesEquip(e, equipment))
-  const narrowedList = leaving(mus, eqs)
-  // Favourites float to the top of whatever the filters left (issue #6), the rest keeps its order.
-  // On the same-muscle list the equipment order wins: what is on the same kit comes first.
-  // While searching, what you have logged or planned follows right after them.
-  const ranked = q.trim() ? sortYoursFirst(narrowedList, st, usage) : sortFavouritesFirst(narrowedList, st)
-  const f = same ? sameMuscleFirst(ranked, likeEx) : ranked
   // The Library's live result count (GitLab !31), for the same reason: how many are left.
   const narrowed = !!(q.trim() || same || mus.length || eqs.length)
-  // Close but not exact (a typo too many, most of the words, a similar name), listed under the
-  // results once you have scrolled to their end, so a search almost never ends on nothing.
-  // Worked out a beat behind the typing (useDeferredValue): the list itself never waits for it.
-  const qLate = useDeferredValue(q)
-  const similar = q.trim() && qLate === q && f.length <= shown
-    ? similarExercises(pool.filter(e => avail(e) && matchesMuscles(e, mus) && matchesEquip(e, eqs)), q, f, f.length ? 12 : 30)
-    : []
   const apply = (setter, v) => { setter(v); setShown(50) }
   const openMuscles = () => openMuscleFilter({
     selected: mus, body: st.body,
@@ -1552,6 +1556,23 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
         <button className="iconbtn chev" aria-label={quickLabel(e)} style={{ padding: 8, margin: -8 }}
           onClick={ev => { ev.stopPropagation(); onPick(e, true) }}><Icon name={quickIcon} /></button>
       </div>
+  const list = useMemo(() => (
+    <div className={'list' + (st.exerciseView === 'cards' ? ' ex-grid' : '')}>
+      {<div className="item ex-new" {...tappable(() => customExSheet(null, ex => onPick(ex), qLate.trim()))}>
+        <div className="thumb thumb-x"><Icon name="plusCircle" /></div>
+        <div className="grow"><div className="tt">{t('Create your own exercise')}</div><div className="ss">{t('name + body part, and a photo or video if you like')}</div></div><Icon name="plus" className="chev" />
+      </div>}
+      {/* The slot's planned substitutes, first, while nothing is typed: the plan already knows. */}
+      {backupList.length > 0 && !qLate.trim() && <>
+        <h4 className="sec">{t('Your backups')}</h4>
+        {backupList.map(pickRow)}
+        <h4 className="sec">{t('Everything else')}</h4>
+      </>}
+      {f.slice(0, shown).map(pickRow)}
+      {similar.length > 0 && <h4 className="sec similar-label">{f.length ? t('Similar exercises') : t('No exact match. These come close:')}</h4>}
+      {similar.map(pickRow)}
+    </div>
+  ), [st, f, similar, qLate, onPick])
   if (byMuscle) return <>
     <div className="row between" style={{ marginBottom: 10 }}><h3>{title || t('Add exercise')}</h3>
       <Button size="sm" variant="ghost" onClick={() => setByMuscle(false)}>{t('All')}</Button>
@@ -1589,21 +1610,7 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
       </button>}
       {(mus.length > 0 || eqs.length > 0) && <button type="button" className="plan-textbtn" onClick={() => { setMus([]); setEqs([]); setShown(50) }}>{t('Clear filters')}</button>}
     </div>
-    <div className={'list' + (st.exerciseView === 'cards' ? ' ex-grid' : '')}>
-      {<div className="item ex-new" {...tappable(() => customExSheet(null, ex => onPick(ex), q.trim()))}>
-        <div className="thumb thumb-x"><Icon name="plusCircle" /></div>
-        <div className="grow"><div className="tt">{t('Create your own exercise')}</div><div className="ss">{t('name + body part, and a photo or video if you like')}</div></div><Icon name="plus" className="chev" />
-      </div>}
-      {/* The slot's planned substitutes, first, while nothing is typed: the plan already knows. */}
-      {backupList.length > 0 && !q.trim() && <>
-        <h4 className="sec">{t('Your backups')}</h4>
-        {backupList.map(pickRow)}
-        <h4 className="sec">{t('Everything else')}</h4>
-      </>}
-      {f.slice(0, shown).map(pickRow)}
-      {similar.length > 0 && <h4 className="sec similar-label">{f.length ? t('Similar exercises') : t('No exact match. These come close:')}</h4>}
-      {similar.map(pickRow)}
-    </div>
+    {list}
     {f.length > shown && <><div style={{ height: 8 }} /><Button ref={moreRef} onClick={() => setShown(s => s + 50)}>{t('Show more')}</Button></>}
   </>
 }
