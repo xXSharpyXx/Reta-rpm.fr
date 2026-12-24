@@ -2689,7 +2689,6 @@ export default {
   'Latest workouts': 'Legutóbbi edzések',
   'My plans': 'Terveim',
   'Exercise library': 'Gyakorlattár',
-  'Let’s go': 'Mehet',
   'Set done': 'Sorozat kész',
   '+30 s': '+30 mp',
   'Workout on the lock screen': 'Edzés a zárolási képernyőn',

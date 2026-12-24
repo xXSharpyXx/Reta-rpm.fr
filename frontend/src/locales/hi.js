@@ -2686,7 +2686,6 @@ export default {
   'Latest workouts': 'हाल के वर्कआउट',
   'My plans': 'मेरी योजनाएं',
   'Exercise library': 'एक्सरसाइज़ लाइब्रेरी',
-  'Let’s go': 'चलो फिर शुरू',
   'Set done': 'सेट पूरा',
   '+30 s': '+30 से',
   'Workout on the lock screen': 'लॉक स्क्रीन पर वर्कआउट',

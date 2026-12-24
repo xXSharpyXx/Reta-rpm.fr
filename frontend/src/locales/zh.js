@@ -2686,7 +2686,6 @@ export default {
   'Latest workouts': '最近的训练',
   'My plans': '我的计划',
   'Exercise library': '动作库',
-  'Let’s go': '继续练',
   'Set done': '完成这组',
   '+30 s': '+30 秒',
   'Workout on the lock screen': '锁屏显示训练',

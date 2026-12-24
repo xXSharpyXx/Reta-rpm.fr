@@ -2686,7 +2686,6 @@ export default {
   'Latest workouts': 'Mes dernières séances',
   'My plans': 'Mes plans',
   'Exercise library': 'Bibliothèque d’exercices',
-  'Let’s go': 'C’est reparti',
   'Set done': 'Série faite',
   '+30 s': '+30 s',
   'Workout on the lock screen': 'Séance sur l’écran de verrouillage',

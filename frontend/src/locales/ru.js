@@ -2690,7 +2690,6 @@ export default {
   'Latest workouts': 'Последние тренировки',
   'My plans': 'Мои планы',
   'Exercise library': 'Библиотека упражнений',
-  'Let’s go': 'Поехали',
   'Set done': 'Подход сделан',
   '+30 s': '+30 с',
   'Workout on the lock screen': 'Тренировка на экране блокировки',

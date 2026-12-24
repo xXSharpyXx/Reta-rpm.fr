@@ -2686,7 +2686,6 @@ export default {
   'Latest workouts': '최근 운동',
   'My plans': '내 계획',
   'Exercise library': '운동 라이브러리',
-  'Let’s go': '다시 시작',
   'Set done': '세트 완료',
   '+30 s': '+30초',
   'Workout on the lock screen': '잠금 화면에 운동 표시',

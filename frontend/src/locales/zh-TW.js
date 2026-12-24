@@ -2679,7 +2679,6 @@ export default {
   'Latest workouts': '最近的訓練',
   'My plans': '我的計畫',
   'Exercise library': '動作庫',
-  'Let’s go': '繼續練',
   'Set done': '完成這組',
   '+30 s': '+30 秒',
   'Workout on the lock screen': '鎖定畫面顯示訓練',

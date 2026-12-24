@@ -2686,7 +2686,6 @@ export default {
   'Latest workouts': 'Son antrenmanlar',
   'My plans': 'Planlarım',
   'Exercise library': 'Egzersiz kütüphanesi',
-  'Let’s go': 'Devam',
   'Set done': 'Set tamam',
   '+30 s': '+30 sn',
   'Workout on the lock screen': 'Kilit ekranında antrenman',

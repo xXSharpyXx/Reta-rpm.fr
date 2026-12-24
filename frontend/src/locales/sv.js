@@ -2733,7 +2733,6 @@ export default {
   'Latest workouts': 'Senaste passen',
   'My plans': 'Mina planer',
   'Exercise library': 'Övningsbibliotek',
-  'Let’s go': 'Kör igen',
   'Set done': 'Set klart',
   '+30 s': '+30 s',
   'Workout on the lock screen': 'Passet på låsskärmen',

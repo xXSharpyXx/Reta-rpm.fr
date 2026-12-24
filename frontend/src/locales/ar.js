@@ -2741,7 +2741,6 @@ export default {
   'Latest workouts': 'آخر التمارين',
   'My plans': 'خططي',
   'Exercise library': 'مكتبة التمارين',
-  'Let’s go': 'هيا بنا',
   'Set done': 'تمت الجولة',
   '+30 s': '+30 ث',
   'Workout on the lock screen': 'التمرين على شاشة القفل',

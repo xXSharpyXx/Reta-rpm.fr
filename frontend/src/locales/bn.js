@@ -2765,7 +2765,6 @@ export default {
   'Latest workouts': 'সাম্প্রতিক ওয়ার্কআউট',
   'My plans': 'আমার পরিকল্পনা',
   'Exercise library': 'ব্যায়ামের লাইব্রেরি',
-  'Let’s go': 'চলুন শুরু করি',
   'Set done': 'সেট শেষ',
   '+30 s': '+৩০ সে',
   'Workout on the lock screen': 'লক স্ক্রিনে ওয়ার্কআউট',

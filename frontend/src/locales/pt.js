@@ -2686,7 +2686,6 @@ export default {
   'Latest workouts': 'Últimos treinos',
   'My plans': 'Os meus planos',
   'Exercise library': 'Biblioteca de exercícios',
-  'Let’s go': 'Vamos lá',
   'Set done': 'Série feita',
   '+30 s': '+30 s',
   'Workout on the lock screen': 'Treino no ecrã de bloqueio',

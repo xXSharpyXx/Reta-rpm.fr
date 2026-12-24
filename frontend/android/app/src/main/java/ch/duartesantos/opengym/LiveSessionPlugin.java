@@ -66,7 +66,6 @@ public class LiveSessionPlugin extends Plugin {
         JSObject out = new JSObject();
         out.put("supported", ctx != null);
         out.put("notifications", ctx != null && notificationsEnabled(ctx));
-        out.put("promoted", ctx != null && LiveSessionService.canPromote(ctx));
         call.resolve(out);
     }
 

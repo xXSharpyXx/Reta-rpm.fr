@@ -2697,7 +2697,6 @@ export default {
   'Latest workouts': 'การออกกำลังกายล่าสุด',
   'My plans': 'แผนของฉัน',
   'Exercise library': 'คลังท่าออกกำลังกาย',
-  'Let’s go': 'ไปต่อกัน',
   'Set done': 'เสร็จเซ็ต',
   '+30 s': '+30 วิ',
   'Workout on the lock screen': 'การออกกำลังกายบนหน้าจอล็อก',
