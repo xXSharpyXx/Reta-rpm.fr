@@ -70,6 +70,7 @@ import { useAutoMore } from './lib/use-auto-more.js'
 import { isFav, toggleFav, sortFavouritesFirst, sortYoursFirst } from './lib/favourites.js'
 import { buildSessionEntries, buildPlannedEntry, buildSessionEntry, plannedConfigOf, setEntryGym } from './lib/session-start.js'
 import { machineHere } from './lib/gym-detect.js'
+import { CountUp, FinishMuscles } from './components/FinishCelebration.jsx'
 import { isSimple } from './lib/simple.js'
 import { workoutFit, fitFileName } from './lib/fit-export.js'
 import { joinSessionNoProg } from './lib/session-noprog.js'
@@ -3717,10 +3718,11 @@ function FinishSummary({ w, prs, close, review }) {
         <div className="l">{t('Duration')} <Icon name="pencil" style={{ fontSize: 11, verticalAlign: '-1px' }} /></div>
         <div className="v accent">{fmtDur(rec.end - rec.start)}</div>
       </button>
-      <div><div className="l">{t('Volume')}</div><div className="v">{fmtVol(sessionVolume(w, st), st.unit)}</div></div>
+      <div><div className="l">{t('Volume')}</div><div className="v"><CountUp value={sessionVolume(w, st)} format={v => fmtVol(v, st.unit)} /></div></div>
       <div><div className="l">{t('Sets')}</div><div className="v">{workSetsDone(w)}</div></div>
     </div>
     {prs.length > 0 && <div className="small accent row fin2-pr"><Icon name="trophy" /><span>{tn('{0} new record', '{0} new records', prs.length)}</span></div>}
+    <FinishMuscles w={w} body={st.body} />
     {/* The moment for a progress photo or the clip of a set: the workout is already saved, so
         what is added here goes straight onto its record. */}
     <WorkoutMediaSection w={w} hint />

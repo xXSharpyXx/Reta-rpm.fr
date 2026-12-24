@@ -2338,8 +2338,9 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
    and struck at the corner of the cell and the new one in green. */
 .plan-card{margin-bottom:12px}
 .plan-val{position:relative}
-.plan-val .was{position:absolute;inset-inline-start:3px;top:-4px;font-size:13px;line-height:1;color:var(--label-2);text-decoration:line-through;pointer-events:none}
+.plan-val .was{position:absolute;inset-inline-start:3px;top:1px;font-size:11px;line-height:1;color:var(--label-2);text-decoration:line-through;pointer-events:none}
 .plan-val input{color:var(--green)}
+.plan-val .was~input{padding-top:9px}
 .plan-val.down input{color:var(--red)}
 .plan-val.up input{color:var(--green)}
 .plan-fixed{display:block;text-align:center;font-weight:600}
@@ -2509,3 +2510,9 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 #timer.rest.soon .t{color:var(--orange)}
 #timer.rest.last .t{animation:restbeat 1s ease-in-out infinite}
 @keyframes restbeat{0%,100%{transform:none}30%{transform:scale(1.14)}}
+/* The finish summary's body: muscles light one by one (components/FinishCelebration.jsx) */
+.fin2-body{display:flex;justify-content:center;margin:4px 0 12px}
+.fin2-body .bodymap{width:100%;justify-content:center}
+.fin2-body .bm-v{flex:none;height:170px;width:auto}
+.fin2-body .bm-v path{transition:fill .35s ease}
+.fin2-pr .icn{animation:reccup .7s cubic-bezier(.2,1.6,.4,1) .3s both}
