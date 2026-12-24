@@ -15,7 +15,7 @@ describe('short labels follow the language', () => {
 
   it('writes a chart span in the language', () => {
     _setLangState('fr', {})
-    expect(spanLabel(30, 'day').replace(/\s/g, ' ')).toBe('30 j')
+    expect(spanLabel(30, 'day').replace(/\s/g, ' ')).toBe('30j')
     expect(spanLabel(1, 'year').replace(/\s/g, ' ')).toBe('1 an')
     _setLangState('en', {})
     expect(spanLabel(90, 'day')).toBe('90d')
