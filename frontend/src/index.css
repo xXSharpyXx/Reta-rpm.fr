@@ -397,6 +397,10 @@ h4.sec{
 .lrow.lrow-stack-value .lrow-m{grid-column:1;grid-row:1}
 .lrow.lrow-stack-value .lrow-v{grid-column:1;grid-row:2;width:100%;max-width:none;text-align:start}
 .lrow.lrow-stack-value .lrow-c{grid-column:2;grid-row:1 / span 2;align-self:center}
+.lrow.lrow-stack-value:has(>.lrow-i){grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px}
+.lrow.lrow-stack-value>.lrow-i{grid-column:1;grid-row:1 / span 2;align-self:center}
+.lrow.lrow-stack-value:has(>.lrow-i) .lrow-m,.lrow.lrow-stack-value:has(>.lrow-i) .lrow-v{grid-column:2}
+.lrow.lrow-stack-value:has(>.lrow-i) .lrow-c{grid-column:3}
 /* an (i) before a row's control: painted small and dim so the control stays the loud thing,
    but with a finger-sized target like everything else — the padding is the hit area and the
    vertical negative margin keeps it from making the row taller. The horizontal ones pull the
@@ -2466,3 +2470,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .wchip::after{content:'';position:absolute;inset:-3px}
 .wchip.add{min-width:34px}
 .btn.whdr-finish{min-height:42px}
+/* Routine editor: the name field sits level with the two buttons beside it */
+.hdr.redit-hdr{align-items:center}
+.redit-hdr .input{margin:0}
+.item-open .exhd-en{display:block}
