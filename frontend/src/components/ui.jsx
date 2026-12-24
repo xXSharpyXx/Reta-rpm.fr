@@ -23,7 +23,7 @@ import { t, dateLocale } from '../lib/i18n.js'
 
 // Width of a numeric string in `ch`, for a field sized to its own digits (NumberField's
 // `fit`): with tabular numerals every digit is exactly one ch, a decimal point roughly half.
-export const numWidthCh = s => Math.max(1, [...s].reduce((n, c) => n + (c === '.' ? 0.5 : 1), 0))
+export const numWidthCh = s => Math.max(1, [...s].reduce((n, c) => n + (c === '.' || c === ',' ? 0.5 : 1), 0))
 
 // Numeric input accepting "," as decimal separator — iOS decimal keypads in many
 // locales only offer a comma, and type="number" reports "" for it (value snaps to

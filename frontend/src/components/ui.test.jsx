@@ -221,6 +221,7 @@ describe('NumberField fit', () => {
   it('measures digits as one ch and a decimal point as half', () => {
     expect(numWidthCh('82')).toBe(2)
     expect(numWidthCh('82.5')).toBe(3.5)
+    expect(numWidthCh('82,5')).toBe(3.5)
     expect(numWidthCh('')).toBe(1)
   })
 
