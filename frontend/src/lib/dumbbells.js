@@ -260,6 +260,18 @@ export function stackOf(S, exId) {
 }
 const LB_KG = 0.45359237
 
+/** Where an exercise's stack on one machine is kept (lib/gyms.js); with none, the one for everywhere. */
+export const stackKey = (exId, gym) => (gym ? `${exId}@${gym}` : exId)
+
+/**
+ * The profile as read on a machine: that machine's own stack stands in for the exercise's, when
+ * it has one. A view for reading only, like gymHistory.
+ */
+export function atMachine(S, exId, gym) {
+  const own = gym ? S?.stackWeights?.[stackKey(exId, gym)] : null
+  return own?.weights?.length ? { ...S, stackWeights: { ...S.stackWeights, [exId]: own } } : S
+}
+
 /**
  * S.stackWeights with this exercise's list set to `weights` in the profile's unit, stamped. An
  * empty list is "no stack" again, kept as a stamped entry so the clear wins a sync too.

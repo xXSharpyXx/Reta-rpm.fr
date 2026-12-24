@@ -49,7 +49,7 @@ import { printWorkout } from './lib/report-print.js'
 import { estimate1RM, best1RM, is1RMRecord, REP_CAP, formulaOf, FORMULA_NAMES } from './lib/onerm.js'
 import { exerciseHistory } from './lib/exercise-history.js'
 import { relativeSeries } from './lib/relative-strength.js'
-import { isBellEx, dbLoadOf, dbLoadFor, withDbLoad, entryDbLoad, currentDbLoad, isOneArm, dumbbellsOf, ownsDumbbells, withDumbbells, ownsNoDumbbells, withNoDumbbells, presetWeights, cleanWeights, canHaveStack, stackOf, withStack, stackFromStep } from './lib/dumbbells.js'
+import { isBellEx, dbLoadOf, dbLoadFor, withDbLoad, entryDbLoad, currentDbLoad, isOneArm, dumbbellsOf, ownsDumbbells, withDumbbells, ownsNoDumbbells, withNoDumbbells, presetWeights, cleanWeights, canHaveStack, stackOf, withStack, stackFromStep, stackKey } from './lib/dumbbells.js'
 import { policyFor, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS, MAX_TRIPLE_SETS } from './lib/progression.js'
 import { normalizeRepRange } from './lib/rep-range.js'
 import { isBackoff, backoffWeights } from './lib/backoff.js'
@@ -74,7 +74,7 @@ import { workoutFit, fitFileName } from './lib/fit-export.js'
 import { joinSessionNoProg } from './lib/session-noprog.js'
 import { buildCombinedEntries, deriveSessionName } from './lib/session-merge.js'
 import { workoutsOn, backfillStart, backfillEnd, completeBackfill, historyAsOf, sessionHistory } from './lib/backfill.js'
-import { recordLog } from './lib/gyms.js'
+import { usesMachine, gymsOf, recordLog } from './lib/gyms.js'
 import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, rebuildPrHistory, MAX_DURATION_MIN, endsInFuture } from './lib/workout-date.js'
 import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing } from './lib/session-edit.js'
 import { stampWorkout } from './lib/sync-merge.js'
@@ -895,12 +895,16 @@ function DbLoadPicker({ ex, cfg, value, onChange }) {
 function StackEditor({ ex }) {
   const st = useStore(s => s.S)
   const unit = st.unit === 'lb' ? 'lb' : 'kg'
-  const list = stackOf(st, ex.id)
+  // One list for everywhere, and one per listed machine that differs from it.
+  const gyms = usesMachine(ex) ? gymsOf(st) : []
+  const [gym, setGym] = useState(null)
+  const key = stackKey(ex.id, gym)
+  const list = stackOf(st, key)
   const [draft, setDraft] = useState(null)
   const [first, setFirst] = useState(null)
   const [step, setStep] = useState(null)
   const [count, setCount] = useState(null)
-  const save = ws => update(s => { s.stackWeights = withStack(s, ex.id, ws) })
+  const save = ws => update(s => { s.stackWeights = withStack(s, key, ws) })
   const add = () => {
     const w = cleanWeights([draft])[0]
     if (!w) { toast(t('Enter a valid weight')); return }
@@ -916,6 +920,10 @@ function StackEditor({ ex }) {
     <div className="small dim" style={{ marginBottom: 10 }}>
       {t('The weights this machine really has, odd steps and all. Progression, deloads, warm-ups and the + and − buttons land only on these.')}
     </div>
+    {gyms.length > 0 && <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+      {[{ id: null, name: t('All') }, ...gyms].map(g => <button key={g.id || 'all'} type="button" data-stack-gym={g.id || 'all'}
+        className={'chip nocap' + (gym === g.id ? ' on' : '')} aria-pressed={gym === g.id} onClick={() => setGym(g.id)}>{g.name}</button>)}
+    </div>}
     {list.length > 0
       ? <div className="chips" style={{ flexWrap: 'wrap', overflow: 'visible', touchAction: 'auto', marginBottom: 12 }}>
         {list.map(w => <button key={w} className="chip on nocap" aria-label={t('Remove {0}', fmtPlate(w) + ' ' + unit)}

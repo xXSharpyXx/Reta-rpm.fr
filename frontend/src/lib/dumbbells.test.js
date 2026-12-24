@@ -3,6 +3,7 @@
 // when an exercise says so; stamped on the session it was logged in; compared like with like.
 import { describe, expect, it } from 'vitest'
 import {
+  atMachine, stackKey, stackOf, withStack,
   dbLoadOf, dbLoadFor, withDbLoad, isBellEx, isOneArm, bellsIn, entryDbLoad, volumeFactor,
   meaningFactor, entryAs, historyAs, currentDbLoad, withMeaning,
 } from './dumbbells.js'
@@ -248,5 +249,25 @@ describe('the no-dumbbells switch', () => {
     expect(ownsNoDumbbells(mergeStates(on, off))).toBe(false)
     expect(ownsNoDumbbells(mergeStates(off, on))).toBe(false)
     expect(mergeStates(on, off).dumbbells.kg.weights).toEqual([10])
+  })
+})
+
+describe('a stack per machine', () => {
+  const id = '0007'
+  const S = () => {
+    const all = { unit: 'kg', stackWeights: withStack({ unit: 'kg' }, id, [10, 20, 30]) }
+    return { ...all, stackWeights: withStack(all, stackKey(id, 'gf'), [5, 11.3, 18.1]) }
+  }
+
+  it('is read on its own machine, and the general one elsewhere', () => {
+    expect(stackOf(atMachine(S(), id, 'gf'), id)).toEqual([5, 11.3, 18.1])
+    expect(stackOf(atMachine(S(), id, 'mx'), id)).toEqual([10, 20, 30])
+    expect(stackOf(atMachine(S(), id, null), id)).toEqual([10, 20, 30])
+  })
+
+  it('leaves the profile itself untouched', () => {
+    const before = S()
+    atMachine(before, id, 'gf')
+    expect(stackOf(before, id)).toEqual([10, 20, 30])
   })
 })

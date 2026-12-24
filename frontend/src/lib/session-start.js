@@ -8,7 +8,7 @@ import { isWarmupRow } from './workout-model.js'
 import { nextPrescription, applyPrescription, defaultIncrement, weightIncrement, plannedOf } from './progression.js'
 import { dropGrid } from './plates.js'
 import { backoffStepOf, applyBackoff } from './backoff.js'
-import { dbLoadFor, historyAs, ownedWeightsFor, withMeaning } from './dumbbells.js'
+import { atMachine, dbLoadFor, historyAs, ownedWeightsFor, withMeaning } from './dumbbells.js'
 import { isAssisted } from './exercises.js'
 import { sessionHistory } from './backfill.js'
 import { gymHistory, defaultGymFor } from './gyms.js'
@@ -42,7 +42,7 @@ export function buildPlannedEntry(stored, cfg, routine, { noProg = false, gym } 
   // machine; one never done there still starts from the rest of the log. Not given, the machine
   // is the one it was last done on. `null` is "no machine": the whole log.
   const machine = gym !== undefined ? gym : defaultGymFor(stored, cfg.id)
-  stored = gymHistory(stored, cfg.id, machine)
+  stored = atMachine(gymHistory(stored, cfg.id, machine), cfg.id, machine)
   // What a dumbbell weight means for this exercise today (lib/dumbbells.js): the history it
   // progresses from is read in that meaning, so a switch from "40 total" to per bell opens at
   // 20, not at 40 a hand. Only a switch between the two explicit meanings converts anything.
@@ -155,7 +155,7 @@ export function buildSessionEntry(st, id, cfg, routine, slot) {
   if (routine) return buildPlannedEntry(whole, full, routine, { noProg: builtOutOfProgression(slot, routine), gym: machine })
   // Freestyle stamps the meaning of a dumbbell weight and reads last time in it, the way
   // buildPlannedEntry does for a planned exercise (lib/dumbbells.js).
-  const step = modeOf(full) === 'reps' ? (ownedWeightsFor(st, full) || weightIncrement(full, st.unit)) : defaultIncrement(id, st.unit)
+  const step = modeOf(full) === 'reps' ? (ownedWeightsFor(atMachine(st, id, machine), full) || weightIncrement(full, st.unit)) : defaultIncrement(id, st.unit)
   return { target: withMeaning(st, cfg, id), plan: null, sets: applyIntensifierPlan(buildSets(historyAs(past, id, dbLoadFor(st, full)), full, { step, preferLast: true }), full, dropGrid(st, full)), ...(machine ? { gym: machine } : {}) }
 }
 
@@ -200,7 +200,7 @@ export function setEntryGym(s, index, gym) {
   else {
     // Freestyle reproduces what you did last time on that machine, as a freestyle add does.
     const whole = gymHistory(past, en.id, gym || null)
-    const step = modeOf(full) === 'reps' ? (ownedWeightsFor(s, full) || weightIncrement(full, s.unit)) : defaultIncrement(en.id, s.unit)
+    const step = modeOf(full) === 'reps' ? (ownedWeightsFor(atMachine(s, en.id, gym), full) || weightIncrement(full, s.unit)) : defaultIncrement(en.id, s.unit)
     built = { target: withMeaning(s, full, en.id), plan: null, sets: applyIntensifierPlan(buildSets(historyAs(whole, en.id, dbLoadFor(s, full)), full, { step, preferLast: true }), full, dropGrid(s, full)) }
   }
   en.target = built.target
