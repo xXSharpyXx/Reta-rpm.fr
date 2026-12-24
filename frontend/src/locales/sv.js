@@ -2849,4 +2849,6 @@ export default {
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'En tyst avisering med vikten, repetitionerna och vilan som återstår, syns utan att låsa upp. När vilan är slut vibrerar den en gång.',
   'Several': 'Flera',
   'Add ({0})': 'Lägg till ({0})',
+  'Old sessions set to {0}': 'Gamla pass satta till {0}',
+  'Sessions with no machine: {0}. Where were they done?': 'Pass utan maskin: {0}. Var gjordes de?',
 }

@@ -102,6 +102,22 @@ export function machineFollowers(entries, from, gym, usesIt) {
   return (entries || []).flatMap((e, i) => (i !== from && e && e.gym !== gym && usesIt(e) && !(e.sets || []).some(logged) ? [i] : []))
 }
 
+/** [workout id, entry index] of every saved machine exercise (`usesIt`) that names no machine. */
+export function untaggedEntries(workouts, usesIt) {
+  return (workouts || []).flatMap(w => (w.gym ? [] : (w.entries || []).flatMap((e, i) => (e && !e.gym && usesIt(e) ? [[w.id, i]] : []))))
+}
+
+const eachRef = (workouts, refs, fn) => {
+  const byId = new Map(workouts.map(w => [w.id, w]))
+  for (const [id, i] of refs) { const e = byId.get(id)?.entries?.[i]; if (e) fn(e) }
+}
+
+/** Say those sessions were done on `gym`. In place. */
+export const tagEntries = (workouts, refs, gym) => eachRef(workouts, refs, e => { e.gym = gym })
+
+/** The undo of tagEntries, leaving alone any entry moved to another machine since. */
+export const untagEntries = (workouts, refs, gym) => eachRef(workouts, refs, e => { if (e.gym === gym) delete e.gym })
+
 /** A machine name as it is kept: trimmed, one line, capped. Empty when there is nothing left. */
 export const cleanGymName = name => String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, GYM_NAME_MAX)
 

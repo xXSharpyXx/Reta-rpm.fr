@@ -2813,4 +2813,6 @@ export default {
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'การแจ้งเตือนแบบเงียบที่แสดงน้ำหนัก จำนวนครั้ง และเวลาพักที่เหลือ เห็นได้โดยไม่ต้องปลดล็อก เมื่อพักครบจะสั่นหนึ่งครั้ง',
   'Several': 'หลายรายการ',
   'Add ({0})': 'เพิ่ม ({0})',
+  'Old sessions set to {0}': 'ตั้งเซสชันเก่าเป็น {0} แล้ว',
+  'Sessions with no machine: {0}. Where were they done?': 'เซสชันที่ไม่มีเครื่อง: {0} ทำที่ไหน',
 }

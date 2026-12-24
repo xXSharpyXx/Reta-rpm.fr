@@ -2881,4 +2881,6 @@ export default {
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'ওজন, রেপ আর বাকি বিশ্রামসহ একটি নীরব নোটিফিকেশন, আনলক না করেই দেখা যায়। বিশ্রাম শেষে একবার কাঁপে।',
   'Several': 'একাধিক',
   'Add ({0})': 'যোগ করুন ({0})',
+  'Old sessions set to {0}': 'পুরনো সেশনগুলো {0}-এ সেট হয়েছে',
+  'Sessions with no machine: {0}. Where were they done?': 'মেশিন ছাড়া সেশন: {0}। এগুলো কোথায় হয়েছিল?',
 }

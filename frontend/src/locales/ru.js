@@ -2806,4 +2806,6 @@ export default {
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'Беззвучное уведомление с весом, повторениями и оставшимся отдыхом, видно без разблокировки. В конце отдыха один раз вибрирует.',
   'Several': 'Несколько',
   'Add ({0})': 'Добавить ({0})',
+  'Old sessions set to {0}': 'Старые тренировки привязаны к {0}',
+  'Sessions with no machine: {0}. Where were they done?': 'Тренировки без тренажёра: {0}. Где они были?',
 }

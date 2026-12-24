@@ -2857,4 +2857,6 @@ export default {
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'إشعار صامت يعرض الوزن والتكرارات والراحة المتبقية، يظهر دون فتح القفل. عند انتهاء الراحة يهتز مرة واحدة.',
   'Several': 'عدة',
   'Add ({0})': 'إضافة ({0})',
+  'Old sessions set to {0}': 'تم ضبط الجلسات القديمة على {0}',
+  'Sessions with no machine: {0}. Where were they done?': 'جلسات بلا جهاز: {0}. أين أُجريت؟',
 }

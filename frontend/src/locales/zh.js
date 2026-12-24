@@ -2802,4 +2802,6 @@ export default {
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': '静音通知，显示重量、次数和剩余休息时间，无需解锁即可查看。休息结束时震动一次。',
   'Several': '多选',
   'Add ({0})': '添加（{0}）',
+  'Old sessions set to {0}': '旧训练已归到 {0}',
+  'Sessions with no machine: {0}. Where were they done?': '没有器械的训练：{0}。是在哪里做的？',
 }

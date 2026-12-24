@@ -2805,4 +2805,6 @@ export default {
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'Néma értesítés a súllyal, az ismétlésszámmal és a hátralévő pihenővel, feloldás nélkül is látszik. A pihenő végén egyet rezeg.',
   'Several': 'Több',
   'Add ({0})': 'Hozzáadás ({0})',
+  'Old sessions set to {0}': 'A régi edzések ide kerültek: {0}',
+  'Sessions with no machine: {0}. Where were they done?': 'Gép nélküli edzések: {0}. Hol voltak?',
 }

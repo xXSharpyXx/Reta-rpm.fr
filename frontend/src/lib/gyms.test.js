@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { gymsOf, gymNameOf, entryGym, defaultGymFor, gymHistory, machineRecords, recordLog, machineFollowers, cleanGymName, withGym, renamedGym, suggestedGyms, GYM_SUGGESTIONS, MAX_GYMS, GYM_NAME_MAX, usesMachine } from './gyms.js'
+import { gymsOf, gymNameOf, entryGym, defaultGymFor, gymHistory, machineRecords, recordLog, machineFollowers, untaggedEntries, tagEntries, untagEntries, cleanGymName, withGym, renamedGym, suggestedGyms, GYM_SUGGESTIONS, MAX_GYMS, GYM_NAME_MAX, usesMachine } from './gyms.js'
 import { lastEntryFor, bestWeightFor } from './history.js'
 
 const done = (w, r = 8) => ({ w, r, done: true })
@@ -93,6 +93,29 @@ describe('machineFollowers', () => {
   it('lists the other machine exercises still untouched and elsewhere', () => {
     const entries = [rows('press', 'tg'), rows('row'), rows('curl'), rows('fly', 'bf'), rows('leg', 'tg'), rows('pull', 'bf', true)]
     expect(machineFollowers(entries, 0, 'tg', usesIt)).toEqual([1, 3])
+  })
+})
+
+describe('old sessions with no machine', () => {
+  const usesIt = e => e.id !== 'curl'
+  const log = () => [
+    { id: 'a', entries: [{ id: 'press', sets: [] }, { id: 'curl', sets: [] }] },
+    { id: 'b', entries: [{ id: 'press', gym: 'gf', sets: [] }] },
+    { id: 'c', gym: 'tg', entries: [{ id: 'press', sets: [] }] },
+    { id: 'd', entries: [{ id: 'row', sets: [] }] },
+  ]
+
+  it('finds the machine exercises that name none', () => {
+    expect(untaggedEntries(log(), usesIt)).toEqual([['a', 0], ['d', 0]])
+  })
+
+  it('puts them on one machine, and takes exactly those back off', () => {
+    const workouts = log()
+    const found = untaggedEntries(workouts, usesIt)
+    tagEntries(workouts, found, 'mx')
+    expect(workouts.flatMap(w => w.entries.map(e => e.gym))).toEqual(['mx', undefined, 'gf', undefined, 'mx'])
+    untagEntries(workouts, found, 'mx')
+    expect(workouts).toEqual(log())
   })
 })
 

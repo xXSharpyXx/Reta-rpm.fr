@@ -2802,4 +2802,6 @@ export default {
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'Una notifica silenziosa con peso, ripetizioni e recupero rimanente, visibile senza sbloccare. A fine recupero vibra una volta.',
   'Several': 'Più',
   'Add ({0})': 'Aggiungi ({0})',
+  'Old sessions set to {0}': 'Vecchi allenamenti assegnati a {0}',
+  'Sessions with no machine: {0}. Where were they done?': 'Allenamenti senza macchina: {0}. Dove li hai fatti?',
 }

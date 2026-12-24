@@ -2802,4 +2802,6 @@ export default {
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'Ağırlık, tekrar ve kalan dinlenmeyi gösteren sessiz bir bildirim, kilit açmadan görünür. Dinlenme bitince bir kez titrer.',
   'Several': 'Birkaç',
   'Add ({0})': 'Ekle ({0})',
+  'Old sessions set to {0}': 'Eski antrenmanlar {0} olarak ayarlandı',
+  'Sessions with no machine: {0}. Where were they done?': 'Makinesiz antrenmanlar: {0}. Nerede yapıldı?',
 }
