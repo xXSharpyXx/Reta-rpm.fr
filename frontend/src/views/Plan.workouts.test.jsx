@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 // The Workouts page (views/Plan.jsx), Hevy style (owner, 2026-11-24). Top to bottom: the performance
 // review, a big Start for today's routine (no name, no Edit) with "Start another routine" under it,
-// then two glued buttons: "My week" (Monday to Sunday, to plan the sessions on) and "My sessions"
-// (the free session first, then every routine, each plannable on days).
+// then two glued buttons: "My sessions" (the free session first, then every routine, each plannable
+// on days) and "My week" (Monday to Sunday, to plan the sessions on).
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -57,10 +57,10 @@ const button = text => [...host.querySelectorAll('button')].find(b => b.textCont
 const headings = () => [...host.querySelectorAll('h4.sec')].map(h => h.textContent)
 
 describe('the Workouts page', () => {
-  it('keeps the review at the top, then the Start buttons, then the week', () => {
+  it('keeps the review at the top, then the Start buttons, then the sessions and the week', () => {
     mount()
     const text = host.textContent
-    const order = ['Analyze my latest performance', 'Start another routine', 'My week', 'My sessions']
+    const order = ['Analyze my latest performance', 'Start another routine', 'My sessions', 'My week']
     const at = order.map(s => text.indexOf(s))
     expect(at.every(i => i >= 0)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
@@ -94,16 +94,16 @@ describe('the Workouts page', () => {
     expect(host.querySelector('.plan-empty')).toBeTruthy()
   })
 
-  it('opens on the week, and the other button shows the sessions', () => {
+  it('opens on the sessions, and the other button shows the week', () => {
     mount()
+    const rows = [...host.querySelectorAll('.plan-others .item')]
+    expect(rows.map(r => r.querySelector('.tt').textContent)).toEqual(['Freestyle workout', 'Push', 'Pull'])
+    expect(host.querySelector('.plan-week')).toBeNull()
+    click(button('My week'))
     expect(host.querySelectorAll('.plan-week .plan-day')).toHaveLength(7)
     expect(host.querySelector('.plan-others')).toBeNull()
     click(button('My sessions'))
     expect(host.querySelector('.plan-week')).toBeNull()
-    const rows = [...host.querySelectorAll('.plan-others .item')]
-    expect(rows.map(r => r.querySelector('.tt').textContent)).toEqual(['Freestyle workout', 'Push', 'Pull'])
-    click(button('My week'))
-    expect(host.querySelectorAll('.plan-week .plan-day')).toHaveLength(7)
   })
 
   it('a tap on a session offers to start it, edit it or plan it on days', () => {

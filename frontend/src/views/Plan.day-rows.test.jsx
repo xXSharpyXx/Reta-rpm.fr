@@ -57,7 +57,11 @@ afterEach(() => {
   host.remove()
 })
 
-const mount = () => act(() => root.render(<Plan />))
+const mount = () => {
+  act(() => root.render(<Plan />))
+  // The page opens on the sessions: these read the week beside them.
+  act(() => { [...host.querySelectorAll('.plan-views button')].find(b => b.textContent === 'My week')?.click() })
+}
 const day = name => host.querySelector(`.plan-day[aria-label="${name}"]`)
 
 describe('Plan — the weekday rows', () => {

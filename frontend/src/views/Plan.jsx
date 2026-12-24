@@ -52,8 +52,8 @@ export function undoDeleteRoutine(snap) {
 
 /* The Workouts page (one tab, in place of Plan and Start), Hevy style (owner, 2026-11-24). Top to
    bottom: the performance review, a big Start for today's routine (no name, no Edit) with "Start
-   another routine" under it, then two glued buttons: "My week" (Monday to Sunday, to plan the
-   sessions on) and "My sessions" (the free session first, then every routine). */
+   another routine" under it, then two glued buttons: "My sessions" (the free session first, then
+   every routine) and "My week" (Monday to Sunday, to plan the sessions on). */
 export default function Plan() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
@@ -62,8 +62,8 @@ export default function Plan() {
   const coachMode = useStore(s => s.coachLocal?.mode)
   const user = useStore(s => s.user)
   const fileRef = useRef(null)
-  // The week to plan on first; with no routine to plan yet, the sessions, where the first one is made.
-  const [view, setView] = useState(() => (S.routines.length ? 'week' : 'sessions'))
+  // The sessions first (owner, 2026-12-24), the week to plan them on beside them.
+  const [view, setView] = useState('sessions')
 
   /* The Coach's way in: its own button in the header, gated by the same predicate every other
      Coach surface uses, so an instance without the feature sees the header it would have without. */
@@ -101,7 +101,7 @@ export default function Plan() {
     </Section>
     <StartCard S={S} nav={nav} />
     <Segmented className="plan-views" value={view} onChange={setView}
-      options={[{ value: 'week', label: t('My week') }, { value: 'sessions', label: t('My sessions') }]} />
+      options={[{ value: 'sessions', label: t('My sessions') }, { value: 'week', label: t('My week') }]} />
     {view === 'week' ? <Schedule S={S} nav={nav} /> : <Sessions S={S} nav={nav} update={update} />}
     <Section className="plan-link">
       <Row icon="dumbbell" iconTint="var(--indigo)" title={t('Exercise library')} accessory="chevron" onClick={() => nav('/library')} />
