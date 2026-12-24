@@ -584,6 +584,8 @@ describe('Workout set completion flow', () => {
     await toggleSet(0)
     expect(mocks.S.active.entries[2].sets[0].done).toBe(true)
     expect(mocks.workoutCompleteSheet).not.toHaveBeenCalled()
+    // The Finish button under the session can be off screen: a toast says it where you are looking.
+    expect(mocks.toast).toHaveBeenLastCalledWith('All sets done', expect.objectContaining({ action: 'Finish' }))
   })
 })
 

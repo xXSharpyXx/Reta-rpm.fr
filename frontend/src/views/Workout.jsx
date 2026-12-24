@@ -1872,6 +1872,7 @@ function ActiveWorkout() {
     if (editing) return
     // A short session is no surprise to have finished: the popup waits for four exercises.
     if (workoutDone && A.entries.length >= COMPLETE_POPUP_MIN_EXERCISES) workoutCompleteSheet()
+    else if (workoutDone) useUI.getState().toast(t('All sets done'), { action: t('Finish'), onAction: finishWorkout })
     else if (exJustDone && cardioEntry) useUI.getState().toast(t('Cardio logged'))
     else if (exJustDone && m === 'time') useUI.getState().toast(t('Hold logged'))
 
@@ -2397,7 +2398,7 @@ function ActiveWorkout() {
       const exDone = A.entries.filter(e => e.sets.length && e.sets.every(s => s.done)).length
       const allDone = A.entries.length > 0 && exDone === A.entries.length
       if (!editing && !allDone) return null
-      return <button className="btn primary" onClick={finishWorkout}>
+      return <button className={'btn primary' + (editing ? '' : ' finish-ready')} onClick={finishWorkout}>
         {editing ? t('Save changes') : t('Finish workout')}
       </button>
     })()}
