@@ -70,6 +70,17 @@ export function gymHistory(S, exId, gym) {
   }
 }
 
+/**
+ * The history a record is read from: what was done on this machine and nowhere else. Unlike
+ * gymHistory there is no fallback, so a first time on a machine has no record to show. The kept
+ * working weights (S.exWeights) name no machine, so they are left out too.
+ */
+export function machineRecords(S, exId, gym) {
+  if (!S || !gym) return S
+  const view = gymHistory(S, exId, gym)
+  return { ...view, workouts: view === S ? [] : view.workouts, exWeights: {} }
+}
+
 /** A machine name as it is kept: trimmed, one line, capped. Empty when there is nothing left. */
 export const cleanGymName = name => String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, GYM_NAME_MAX)
 

@@ -3541,6 +3541,20 @@ describe('the workout screen chrome (v1.3.11)', () => {
     expect(mocks.pickerClose).toHaveBeenCalledTimes(2)
   })
 
+  it('reads the Best chip on the machine picked, and shows none on a first time there', async () => {
+    const past = { id: 'w1', d: '2026-10-01', start: 1, entries: [{ id: 'plain-bench', gym: 'matrix', sets: [{ w: 90, r: 5, done: true }] }] }
+    const giga = { id: 'w2', d: '2026-10-02', start: 2, entries: [{ id: 'plain-bench', gym: 'giga', sets: [{ w: 70, r: 5, done: true }] }] }
+    const gyms = [{ id: 'matrix', name: 'Matrix' }, { id: 'giga', name: 'Gigafit' }]
+    const on = gym => [exercise('plain-bench', [false], { gym })]
+    const state = workouts => ({ gyms, workouts, exWeights: { 'plain-bench': { w: 95 } } })
+
+    await mount(on('giga'), 0, state([past]))
+    expect(container.textContent).not.toContain('Best:')
+    await unmount()
+    await mount(on('giga'), 0, state([past, giga]))
+    expect(container.textContent).toContain('Best: 70 kg')
+  })
+
   it('groups the exercise menu: today, look it up, progression, and Remove on its own', async () => {
     await mount([exercise('plain-bench', [false]), exercise('plain-row', [false])])
     await openMore()

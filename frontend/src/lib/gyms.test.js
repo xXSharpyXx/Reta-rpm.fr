@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { gymsOf, gymNameOf, entryGym, defaultGymFor, gymHistory, cleanGymName, withGym, renamedGym, suggestedGyms, GYM_SUGGESTIONS, MAX_GYMS, GYM_NAME_MAX, usesMachine } from './gyms.js'
-import { lastEntryFor } from './history.js'
+import { gymsOf, gymNameOf, entryGym, defaultGymFor, gymHistory, machineRecords, cleanGymName, withGym, renamedGym, suggestedGyms, GYM_SUGGESTIONS, MAX_GYMS, GYM_NAME_MAX, usesMachine } from './gyms.js'
+import { lastEntryFor, bestWeightFor } from './history.js'
 
 const done = (w, r = 8) => ({ w, r, done: true })
 const entry = (exId, sets, gym) => ({ id: exId, sets, ...(gym ? { gym } : {}) })
@@ -41,6 +41,31 @@ describe('entryGym', () => {
     expect(entryGym({ gym: 'tg' }, { gym: 'bf' })).toBe('bf')
     expect(entryGym({ gym: 'tg' }, {})).toBe('tg')
     expect(entryGym({}, {})).toBe(null)
+  })
+})
+
+describe('machineRecords', () => {
+  const S = {
+    gyms: LIST,
+    exWeights: { bench: { w: 100 } },
+    workouts: [
+      workout('2026-10-01', [entry('bench', [done(20)], 'bf')]),
+      workout('2026-10-08', [entry('bench', [done(50)], 'tg')]),
+    ],
+  }
+
+  it('reads only the machine, and no kept weight from elsewhere', () => {
+    expect(bestWeightFor(machineRecords(S, 'bench', 'bf'), 'bench')).toBe(20)
+    expect(machineRecords(S, 'bench', 'bf').exWeights).toEqual({})
+  })
+
+  it('has nothing on a machine the exercise was never done on', () => {
+    expect(machineRecords(S, 'bench', 'gf').workouts).toEqual([])
+    expect(machineRecords(S, 'bench', 'gf').exWeights).toEqual({})
+  })
+
+  it('is the whole log with no machine', () => {
+    expect(machineRecords(S, 'bench', null)).toBe(S)
   })
 })
 

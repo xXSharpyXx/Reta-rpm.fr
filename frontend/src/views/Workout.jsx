@@ -45,7 +45,7 @@ import { glyphOf } from '../lib/glyphs.js'
 import { markAllSetsDone, sessionHistory } from '../lib/backfill.js'
 import { bindWatchActions, markDiscarded } from '../lib/watch-sync.js'
 import { bestSetFor } from '../lib/exercise-history.js'
-import { gymHistory, gymNameOf, usesMachine } from '../lib/gyms.js'
+import { gymHistory, gymNameOf, machineRecords, usesMachine } from '../lib/gyms.js'
 import { editedRecord } from '../lib/session-edit.js'
 import WorkoutMediaSection from '../components/WorkoutMedia.jsx'
 import { isSimple } from '../lib/simple.js'
@@ -213,8 +213,10 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
   // Read in the meaning this session logs a dumbbell weight in (lib/dumbbells.js), so a past
   // "40 total" is not a record a "22 each" set has to beat.
   const meaning = entryDbLoad(entry)
-  const bestHist = bestWeightFor(H, entry.id, meaning)
-  const bestKept = (H.exWeights[entry.id] || {}).w || 0
+  // Records are this machine's own (lib/gyms.js): none on a first time there.
+  const R = machineRecords(H, entry.id, entry.gym || null)
+  const bestHist = bestWeightFor(R, entry.id, meaning)
+  const bestKept = (R.exWeights[entry.id] || {}).w || 0
   const best = cardio ? 0
     : bestHist > 0 && bestKept > 0 ? betterWeight(entry.id, bestHist, bestKept) : Math.max(bestHist, bestKept)
   // What the progression policy decided for this session, and why (issue #17). Computed when
@@ -249,7 +251,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
   // the number to beat. Tapping the line switches between the two, and the choice is the
   // profile's (S.logRef), so every exercise and the next session follow it.
   const refBest = S.logRef === 'best'
-  const ref = refBest ? bestSetFor(H, entry.id, mode, meaning) : last
+  const ref = refBest ? bestSetFor(R, entry.id, mode, meaning) : last
   // An exercise logged before only in another mode (reps then, a hold today) has a last time but
   // no best set to hold today's rows against. The line stays and says so: gone, it took the
   // switch back to "Last time" with it, reachable then only from Settings or another card.
@@ -766,7 +768,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
           {/* A pyramid's Max set: the reps are what you managed, not a number to hit. */}
           {/* With the record to beat at this set's weight or heavier, from before this session. */}
           {!warm && s.max && <div className="setph">{t('Max: as many reps as you can')}{(() => {
-            const rec = maxRecordAt(H.workouts, entry.id, s.w)
+            const rec = maxRecordAt(R.workouts, entry.id, s.w)
             if (!rec) return null
             return ' · ' + (rec.w > 0 ? tn('Record: {0} rep at {1}', 'Record: {0} reps at {1}', rec.r, fmtNum(rec.w) + ' ' + S.unit) : tn('Record: {0} rep', 'Record: {0} reps', rec.r))
           })()}</div>}
