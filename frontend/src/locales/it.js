@@ -2805,4 +2805,6 @@ export default {
   'Old sessions set to {0}': 'Vecchi allenamenti assegnati a {0}',
   'Sessions with no machine: {0}. Where were they done?': 'Allenamenti senza macchina: {0}. Dove li hai fatti?',
   'You are at {0}: its weights and records.': 'Sei da {0}: i suoi pesi e record.',
+  'New record': 'Nuovo record',
+  'Record at {0}': 'Record da {0}',
 }

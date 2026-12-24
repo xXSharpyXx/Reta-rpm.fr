@@ -2860,4 +2860,6 @@ export default {
   'Old sessions set to {0}': 'تم ضبط الجلسات القديمة على {0}',
   'Sessions with no machine: {0}. Where were they done?': 'جلسات بلا جهاز: {0}. أين أُجريت؟',
   'You are at {0}: its weights and records.': 'أنت في {0}: أوزانه وأرقامه القياسية.',
+  'New record': 'رقم قياسي جديد',
+  'Record at {0}': 'رقم قياسي في {0}',
 }

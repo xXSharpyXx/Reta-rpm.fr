@@ -2805,4 +2805,6 @@ export default {
   'Old sessions set to {0}': '旧训练已归到 {0}',
   'Sessions with no machine: {0}. Where were they done?': '没有器械的训练：{0}。是在哪里做的？',
   'You are at {0}: its weights and records.': '你在 {0}：使用这里的重量和纪录。',
+  'New record': '新纪录',
+  'Record at {0}': '{0} 纪录',
 }

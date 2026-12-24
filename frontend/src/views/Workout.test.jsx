@@ -3570,6 +3570,15 @@ describe('the workout screen chrome (v1.3.11)', () => {
     expect(container.textContent).toContain('Best: 70 kg')
   })
 
+  it('stops to say so when the set just ticked is a record on this machine', async () => {
+    const past = { id: 'w1', d: '2026-10-01', start: 1, entries: [{ id: 'plain-bench', gym: 'giga', sets: [{ w: 30, r: 5, done: true }] }] }
+    const gyms = [{ id: 'giga', name: 'Gigafit' }]
+    await mount([exercise('plain-bench', [false, false], { gym: 'giga' })], 0, { gyms, workouts: [past], exWeights: {} })
+    expect(container.querySelector('.recburst')).toBeNull()
+    await toggleSet(0)
+    expect(container.querySelector('.recburst').textContent).toContain('Gigafit')
+  })
+
   it('groups the exercise menu: today, look it up, progression, and Remove on its own', async () => {
     await mount([exercise('plain-bench', [false]), exercise('plain-row', [false])])
     await openMore()

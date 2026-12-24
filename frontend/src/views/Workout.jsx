@@ -45,6 +45,8 @@ import { glyphOf } from '../lib/glyphs.js'
 import { markAllSetsDone, sessionHistory } from '../lib/backfill.js'
 import { bindWatchActions, markDiscarded } from '../lib/watch-sync.js'
 import { bestSetFor } from '../lib/exercise-history.js'
+import { liveRecord } from '../lib/live-record.js'
+import RecordBurst from '../components/RecordBurst.jsx'
 import { gymHistory, gymNameOf, machineFollowers, machineRecords, usesMachine } from '../lib/gyms.js'
 import { editedRecord } from '../lib/session-edit.js'
 import WorkoutMediaSection from '../components/WorkoutMedia.jsx'
@@ -1385,6 +1387,8 @@ function ActiveWorkout() {
   // The Reorder screen's drag: block `from` goes to where block `to` is (indexes of blocks, a
   // superset counting as one).
   const [reordering, setReordering] = useState(false)
+  // The record a tick just made (lib/live-record.js), on screen for a moment.
+  const [record, setRecord] = useState(null)
   const reorderEntries = (fromIdx, toIdx) => {
     if (useUI.getState().work) return
     runMove(a => moveActiveWorkoutUnitTo(a, fromIdx, toIdx))
@@ -1881,6 +1885,12 @@ function ActiveWorkout() {
       }
     }, true)
     if (editing) return
+    const live = useStore.getState().S
+    const rec = checked && !live.active?.backfill ? liveRecord(live, live.active?.entries?.[idx], i) : null
+    if (rec) {
+      setRecord({ id: Date.now(), w: rec.w, unit: live.unit, gym: rec.gym ? gymNameOf(live, rec.gym) : null })
+      if (!quiet) vibrate([60, 60, 160])
+    }
     // A short session is no surprise to have finished: the popup waits for four exercises.
     if (workoutDone && A.entries.length >= COMPLETE_POPUP_MIN_EXERCISES) workoutCompleteSheet()
     else if (workoutDone) useUI.getState().toast(t('All sets done'), { action: t('Finish'), onAction: finishWorkout })
@@ -2414,6 +2424,7 @@ function ActiveWorkout() {
       </button>
     })()}
     <div className="workout-end-spacer" />
+    <RecordBurst record={record} onDone={() => setRecord(null)} />
   </WorkoutScrollAnchor>
 }
 

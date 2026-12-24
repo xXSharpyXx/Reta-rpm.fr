@@ -2808,4 +2808,6 @@ export default {
   'Old sessions set to {0}': 'A régi edzések ide kerültek: {0}',
   'Sessions with no machine: {0}. Where were they done?': 'Gép nélküli edzések: {0}. Hol voltak?',
   'You are at {0}: its weights and records.': '{0}: az ottani súlyok és rekordok.',
+  'New record': 'Új rekord',
+  'Record at {0}': 'Rekord: {0}',
 }

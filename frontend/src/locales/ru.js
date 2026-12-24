@@ -2809,4 +2809,6 @@ export default {
   'Old sessions set to {0}': 'Старые тренировки привязаны к {0}',
   'Sessions with no machine: {0}. Where were they done?': 'Тренировки без тренажёра: {0}. Где они были?',
   'You are at {0}: its weights and records.': 'Вы в {0}: здешние веса и рекорды.',
+  'New record': 'Новый рекорд',
+  'Record at {0}': 'Рекорд в {0}',
 }

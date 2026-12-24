@@ -2805,4 +2805,6 @@ export default {
   'Old sessions set to {0}': 'पुराने सत्र {0} पर सेट किए गए',
   'Sessions with no machine: {0}. Where were they done?': 'बिना मशीन वाले सत्र: {0}। ये कहाँ हुए थे?',
   'You are at {0}: its weights and records.': 'आप {0} पर हैं: यहाँ के वज़न और रिकॉर्ड।',
+  'New record': 'नया रिकॉर्ड',
+  'Record at {0}': '{0} पर रिकॉर्ड',
 }
