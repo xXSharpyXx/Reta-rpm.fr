@@ -45,6 +45,9 @@ export function applyRestLeft(v, opened) {
 // On the workout screen (which has no tab bar, see App.jsx) the bar is docked at the bottom edge
 // and holds the time left alone, centred; the progress runs along its top edge. Elsewhere it sits
 // on top of the tab bar.
+// The bar warms to orange ten seconds out and the time beats over the last three.
+const urgency = tm => (tm.ready || tm.paused || tm.kind === 'switch' || tm.left > 10 ? '' : tm.left > 3 ? ' soon' : ' soon last')
+
 export default function RestTimer() {
   const timer = useUI(s => s.timer)
   const work = useUI(s => s.work)
@@ -79,7 +82,7 @@ export default function RestTimer() {
   // the bar away.
   const label = timer.kind === 'switch' ? t('Switch sides') : timer.paused ? t('Paused') : t('Rest')
   return (
-    <div id="timer" className={'rest solo' + (timer.paused ? ' paused' : '') + (timer.kind === 'switch' ? ' switch' : '') + (timer.ready ? ' ready' : '')}>
+    <div id="timer" className={'rest solo' + (timer.paused ? ' paused' : '') + (timer.kind === 'switch' ? ' switch' : '') + (timer.ready ? ' ready' : '') + urgency(timer)}>
       <div className="bar" aria-hidden="true"><i style={{ transform: `scaleX(${pct / 100})` }} /></div>
       <SeasonDeco spot="rest-timer" workout />
       <button type="button" className="tclock" onClick={timer.ready ? stopRest : adjustRestSheet}

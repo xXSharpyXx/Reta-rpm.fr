@@ -2496,3 +2496,16 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 @keyframes recout{to{opacity:0;transform:translateY(-14px)}}
 @keyframes recshine{to{transform:translateX(100%)}}
 @keyframes reccup{from{transform:scale(0) rotate(-25deg)}to{transform:none}}
+/* A set just ticked: the check draws itself and the row flashes once */
+.setrow.fresh{border-radius:14px;animation:setdone .9s ease}
+.setrow.fresh .chk{animation:chkpop .35s cubic-bezier(.2,1.6,.4,1)}
+.setrow.fresh .chk .icn path{stroke-dasharray:24;animation:chkdraw .4s ease .08s both}
+@keyframes setdone{0%{background:var(--acc-soft);opacity:1}55%{background:var(--acc-soft);opacity:.9}100%{background:transparent;opacity:.45}}
+@keyframes chkpop{from{transform:scale(.6)}to{transform:none}}
+@keyframes chkdraw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+/* The end of a rest closing in (components/RestTimer.jsx) */
+#timer .bar i{transition:transform 1s linear,background-color .4s ease}
+#timer.rest.soon .bar i{background:var(--orange)}
+#timer.rest.soon .t{color:var(--orange)}
+#timer.rest.last .t{animation:restbeat 1s ease-in-out infinite}
+@keyframes restbeat{0%,100%{transform:none}30%{transform:scale(1.14)}}

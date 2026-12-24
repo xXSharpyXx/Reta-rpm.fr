@@ -107,6 +107,16 @@ function SessionNoteField({ entryIdx, value }) {
 /** Fewer exercises than this and the last tick opens no "workout complete" popup (owner, 2026-12-24). */
 const COMPLETE_POPUP_MIN_EXERCISES = 4
 
+// A set ticked a moment ago draws its check and flashes its row (index.css .setrow.fresh).
+const justTicked = s => !!(s.done && s.at && Date.now() - s.at < 1200)
+// The number rolls the way + or − sent it. Script animations are outside the stylesheet's
+// reduced-motion rule, so that is asked here.
+const rollDigits = (button, dir) => {
+  const field = button.parentElement?.querySelector('input')
+  if (!field?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  field.animate([{ transform: `translateY(${dir * 45}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 180, easing: 'cubic-bezier(.2,.8,.3,1)' })
+}
+
 function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef, onProgressionSettings, onRest, onNoProg, routineUpdate, onSwap, onSwapBackup, onMachine, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
@@ -346,10 +356,10 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
   const wc = workoutControls(S)
   const cell = (s, i, col, cls) => (
     <div className={'stp ' + cls + (wc.steppers ? '' : ' plain')}>
-      {wc.steppers && <button aria-label={t('Decrease')} onClick={() => bump(s, i, col, -1)}><Icon name="minus" /></button>}
+      {wc.steppers && <button aria-label={t('Decrease')} onClick={e => { rollDigits(e.currentTarget, -1); bump(s, i, col, -1) }}><Icon name="minus" /></button>}
       <span className="val"><NumberField decimal={col.dec} nullable={col.opt} value={viewOf(col, s[col.f]) ?? ''}
         onChange={v => onField(i, col.f, col.store ? col.store(v) : v)} /></span>
-      {wc.steppers && <button aria-label={t('Increase')} onClick={() => bump(s, i, col, 1)}><Icon name="plus" /></button>}
+      {wc.steppers && <button aria-label={t('Increase')} onClick={e => { rollDigits(e.currentTarget, 1); bump(s, i, col, 1) }}><Icon name="plus" /></button>}
     </div>
   )
   // Plate loading, per set row (lib/plates.js): which plates make THIS row's weight, from the
@@ -653,7 +663,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
   const numClass = s => 'n' + (isWarmupRow(s) ? ' warm' : isFailureSet(s) ? ' fail' : '')
   const failSay = (s, label) => isFailureSet(s) ? label + ', ' + t('Taken to failure') : isWarmupRow(s) ? label + ', ' + t('Warm-up') : label
   const plainRow = (s, i) => (
-    <div ref={el => onSetRowRef?.(i, el)} className={'setrow' + (s.done ? ' done' : '') + (col3 ? ' eff3' : '') + (timed ? ' timed' : '')}>
+    <div ref={el => onSetRowRef?.(i, el)} className={'setrow' + (s.done ? ' done' : '') + (col3 ? ' eff3' : '') + (timed ? ' timed' : '') + (justTicked(s) ? ' fresh' : '')}>
       <button type="button" className={numClass(s)} aria-label={failSay(s, sideTagOf(s) ? t('Set {0} ({1})', setNumOf(s, i), sideTagOf(s)) : t('Set {0}', setNumOf(s, i)))} aria-describedby={optsId} title={t('Set type')} onClick={() => openSetMenu(s, i)}>{numGlyph(s, setNumOf(s, i))}</button>
       {/* Both words sit in the pill's one grid cell (::before/::after, hidden), so Left and
           Right are as wide as the longer of the two in every language and the inputs
