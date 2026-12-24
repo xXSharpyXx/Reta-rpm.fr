@@ -2480,3 +2480,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .pick-tick .icn{width:14px;height:14px}
 .item.picked{box-shadow:inset 0 0 0 1.5px var(--acc)}
 .pick-cta{position:sticky;bottom:calc(var(--sab) + 4px);z-index:3;margin-top:10px}
+/* The picker on a 360px phone: both filters side by side, the search hint whole */
+.lib-filters.pk-filters{gap:6px}
+.pk-filters .pk-btn{padding-inline-end:10px;gap:5px}
+.picker-search input::placeholder{font-size:14px}

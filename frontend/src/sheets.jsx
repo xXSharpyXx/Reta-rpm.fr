@@ -12,7 +12,7 @@ import { usesBar, hasBarOverride, isNoBar, barTypeWeight, ownBarDefault, barPick
 import { PLATE_SIZES, pairsOf, ownsPlates, withPlatePairs, withStandardPlates, withLoadKind, loadKindFor, baseWeightFor, dropGrid } from './lib/plates.js'
 import { toScale, rirOf, EFFORT_PRESETS, effortColor } from './lib/effort.js'
 import { beep, vibrate } from './lib/sound.js'
-import { t, tn, dateLocale, instrFor, instrTranslated, descFor, exerciseNameFor, exerciseNameClass, getLang, useLang } from './lib/i18n.js'
+import { t, tn, dateLocale, instrFor, instrTranslated, descFor, exerciseNameFor, exerciseNameParts, exerciseNameClass, getLang, useLang } from './lib/i18n.js'
 import { nav, closeThenNav, navToWorkout } from './lib/nav.js'
 import { buildStarterPlan, starterPlanDays, starterPlanOptions } from './lib/starter.js'
 import Media, { Thumb } from './components/Media.jsx'
@@ -1552,7 +1552,7 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, multi
   const pickRow = e => {
     const on = several && chosen.some(x => x.id === e.id)
     return <div key={e.id} className={'item' + (on ? ' picked' : '')} data-ex={e.id} {...tappable(() => (several ? toggle(e) : onPick(e)))} aria-pressed={several ? on : undefined}>
-        <Thumb ex={e} /><div className="grow"><div className={`tt ${exerciseNameClass(e)}`}>{isFav(st, e.id) && <Icon name="starFill" className="fav-star" />}{exerciseNameFor(e)}</div><div className="ss capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</div></div>
+        <Thumb ex={e} /><div className="grow"><div className={`tt ${exerciseNameClass(e)}`}>{isFav(st, e.id) && <Icon name="starFill" className="fav-star" />}{exerciseNameParts(e)[0]}</div>{exerciseNameParts(e)[1] && <div className="exhd-en capitalize">{exerciseNameParts(e)[1]}</div>}<div className="ss capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</div></div>
         {/* Accent tag = already in a routine/log ("Chosen"); the yellow star by the name = favourite. */}
         {usage[e.id] && <span className="tag acc"><Icon name="starFill" /></span>}
         {/* A "+" or "swap" glyph reads as "commit this now" — it used to just open the same detail sheet as
@@ -1592,9 +1592,7 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, multi
   </>
 
   return <>
-    <div className="row between" style={{ marginBottom: 10, gap: 8 }}><h3 style={{ marginInlineEnd: 'auto' }}>{title || t('Add exercise')}</h3>
-      {multi && <button type="button" className={'chip nocap' + (several ? ' on' : '')} aria-pressed={several}
-        onClick={() => { setSeveral(v => !v); setChosen([]) }}>{t('Several')}</button>}
+    <div className="row between" style={{ marginBottom: 10, gap: 8 }}><h3>{title || t('Add exercise')}</h3>
       <Button size="sm" variant="tinted" icon="figureStrength" onClick={() => setByMuscle(true)}>{t('By muscle')}</Button>
     </div>
     {/* .picker-search is what index.css keys the keyboard-aware sheet layout on: the sheet
@@ -1618,6 +1616,8 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, multi
       <button type="button" className={'chip nocap fs-btn pk-btn' + (eqs.length ? ' on' : '')} aria-haspopup="dialog" onClick={openEquip}>
         {eqFig}<span>{filterLabel(eqs, t('Equipment'), equipLabel)}</span><Icon name="chevronDown" />
       </button>
+      {multi && <button type="button" className={'chip nocap fs-btn pk-several' + (several ? ' on' : '')} aria-pressed={several}
+        onClick={() => { setSeveral(v => !v); setChosen([]) }}><span>{t('Several')}</span></button>}
       {likeTg && <button type="button" className={'chip nocap fs-btn' + (same ? ' on' : '')} aria-pressed={same} onClick={() => apply(setSame, !same)}>
         <span>{t('Same muscle: {0}', t(MUSCLE_NAME[likeTg] || likeTg))}</span>
       </button>}
