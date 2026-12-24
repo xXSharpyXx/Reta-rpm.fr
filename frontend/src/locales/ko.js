@@ -2804,4 +2804,5 @@ export default {
   'Add ({0})': '추가 ({0})',
   'Old sessions set to {0}': '이전 세션을 {0}(으)로 설정했습니다',
   'Sessions with no machine: {0}. Where were they done?': '머신이 없는 세션: {0}. 어디에서 했나요?',
+  'You are at {0}: its weights and records.': '{0}에 있습니다: 이곳의 무게와 기록.',
 }

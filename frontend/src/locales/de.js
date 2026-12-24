@@ -2824,4 +2824,5 @@ export default {
   'Add ({0})': 'Hinzufügen ({0})',
   'Old sessions set to {0}': 'Alte Trainings auf {0} gesetzt',
   'Sessions with no machine: {0}. Where were they done?': 'Trainings ohne Gerät: {0}. Wo waren sie?',
+  'You are at {0}: its weights and records.': 'Du bist bei {0}: seine Gewichte und Rekorde.',
 }

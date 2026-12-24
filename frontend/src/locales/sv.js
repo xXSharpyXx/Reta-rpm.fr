@@ -2851,4 +2851,5 @@ export default {
   'Add ({0})': 'Lägg till ({0})',
   'Old sessions set to {0}': 'Gamla pass satta till {0}',
   'Sessions with no machine: {0}. Where were they done?': 'Pass utan maskin: {0}. Var gjordes de?',
+  'You are at {0}: its weights and records.': 'Du är på {0}: dess vikter och rekord.',
 }

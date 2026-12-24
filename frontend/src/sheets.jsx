@@ -68,13 +68,14 @@ import { swapActiveExercise } from './lib/active-exercise-swap.js'
 import { useSheetKeyboard, tappable } from './lib/use-sheet-keyboard.js'
 import { useAutoMore } from './lib/use-auto-more.js'
 import { isFav, toggleFav, sortFavouritesFirst, sortYoursFirst } from './lib/favourites.js'
-import { buildSessionEntries, buildPlannedEntry, buildSessionEntry, plannedConfigOf } from './lib/session-start.js'
+import { buildSessionEntries, buildPlannedEntry, buildSessionEntry, plannedConfigOf, setEntryGym } from './lib/session-start.js'
+import { machineHere } from './lib/gym-detect.js'
 import { isSimple } from './lib/simple.js'
 import { workoutFit, fitFileName } from './lib/fit-export.js'
 import { joinSessionNoProg } from './lib/session-noprog.js'
 import { buildCombinedEntries, deriveSessionName } from './lib/session-merge.js'
 import { workoutsOn, backfillStart, backfillEnd, completeBackfill, historyAsOf, sessionHistory } from './lib/backfill.js'
-import { usesMachine, gymsOf, recordLog } from './lib/gyms.js'
+import { usesMachine, gymsOf, recordLog, machineFollowers } from './lib/gyms.js'
 import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, rebuildPrHistory, MAX_DURATION_MIN, endsInFuture } from './lib/workout-date.js'
 import { editCompletedSession, editLeftEmpty, editedRecord, editChangesNothing } from './lib/session-edit.js'
 import { stampWorkout } from './lib/sync-merge.js'
@@ -3134,6 +3135,20 @@ export function beginWorkout(routineIds, bw, { id = null, start = null } = {}) {
   })
   useUI.getState().stopRest()
   navToWorkout()
+  autoMachine(S().active.id)
+}
+
+// Where the phone is says which machines these are (lib/gym-detect.js): set on the exercises
+// nothing is ticked on yet, with an Undo.
+async function autoMachine(sessionId) {
+  const gym = await machineHere(S()).catch(() => null)
+  const A = S().active
+  if (!gym || A?.id !== sessionId) return
+  const moved = machineFollowers(A.entries, -1, gym.id, e => usesMachine(exOr(e.id))).map(i => [i, A.entries[i].gym || null])
+  if (!moved.length) return
+  const move = to => update(s => { if (s.active?.id === sessionId) moved.forEach(([i, was]) => setEntryGym(s, i, to(was))) })
+  move(() => gym.id)
+  useUI.getState().toast(t('You are at {0}: its weights and records.', gym.name), { action: t('Undo'), onAction: () => move(was => was) })
 }
 
 // "Repeat today" (#58): a saved workout's exercises as a new freestyle session dated today, each

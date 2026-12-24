@@ -2815,4 +2815,5 @@ export default {
   'Add ({0})': 'เพิ่ม ({0})',
   'Old sessions set to {0}': 'ตั้งเซสชันเก่าเป็น {0} แล้ว',
   'Sessions with no machine: {0}. Where were they done?': 'เซสชันที่ไม่มีเครื่อง: {0} ทำที่ไหน',
+  'You are at {0}: its weights and records.': 'คุณอยู่ที่ {0}: ใช้น้ำหนักและสถิติของที่นี่',
 }

@@ -2801,4 +2801,5 @@ export default {
   'Add ({0})': 'Додати ({0})',
   'Old sessions set to {0}': 'Старі тренування прив’язано до {0}',
   'Sessions with no machine: {0}. Where were they done?': 'Тренування без тренажера: {0}. Де вони були?',
+  'You are at {0}: its weights and records.': 'Ви в {0}: тутешні ваги та рекорди.',
 }

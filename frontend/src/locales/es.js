@@ -2804,4 +2804,5 @@ export default {
   'Add ({0})': 'Añadir ({0})',
   'Old sessions set to {0}': 'Sesiones antiguas asignadas a {0}',
   'Sessions with no machine: {0}. Where were they done?': 'Sesiones sin máquina: {0}. ¿Dónde fueron?',
+  'You are at {0}: its weights and records.': 'Estás en {0}: sus pesos y récords.',
 }

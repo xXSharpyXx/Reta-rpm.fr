@@ -2804,4 +2804,5 @@ export default {
   'Add ({0})': 'Ekle ({0})',
   'Old sessions set to {0}': 'Eski antrenmanlar {0} olarak ayarlandı',
   'Sessions with no machine: {0}. Where were they done?': 'Makinesiz antrenmanlar: {0}. Nerede yapıldı?',
+  'You are at {0}: its weights and records.': '{0} konumundasın: buranın ağırlıkları ve rekorları.',
 }

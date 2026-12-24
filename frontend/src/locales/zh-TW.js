@@ -2797,4 +2797,5 @@ export default {
   'Add ({0})': '新增（{0}）',
   'Old sessions set to {0}': '舊訓練已歸到 {0}',
   'Sessions with no machine: {0}. Where were they done?': '沒有器材的訓練：{0}。是在哪裡做的？',
+  'You are at {0}: its weights and records.': '你在 {0}：使用這裡的重量和紀錄。',
 }

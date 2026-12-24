@@ -2883,4 +2883,5 @@ export default {
   'Add ({0})': 'যোগ করুন ({0})',
   'Old sessions set to {0}': 'পুরনো সেশনগুলো {0}-এ সেট হয়েছে',
   'Sessions with no machine: {0}. Where were they done?': 'মেশিন ছাড়া সেশন: {0}। এগুলো কোথায় হয়েছিল?',
+  'You are at {0}: its weights and records.': 'আপনি {0}-এ আছেন: এখানকার ওজন ও রেকর্ড।',
 }
