@@ -2689,7 +2689,6 @@ export default {
   'Set done': 'सेट पूरा',
   '+30 s': '+30 से',
   'Workout on the lock screen': 'लॉक स्क्रीन पर वर्कआउट',
-  'A silent notification with the rest countdown, the exercise and the next set, visible without unlocking. At the end of a rest it buzzes once.': 'एक साइलेंट नोटिफ़िकेशन: आराम की उलटी गिनती, एक्सरसाइज़ और अगला सेट, अनलॉक किए बिना दिखता है। आराम खत्म होने पर एक बार वाइब्रेट करता है।',
   'Notifications are off, so your workout can’t show on the lock screen. You can allow them in Android settings.': 'नोटिफ़िकेशन बंद हैं, इसलिए आपका वर्कआउट लॉक स्क्रीन पर नहीं दिख सकता। आप Android सेटिंग्स में इन्हें चालू कर सकते हैं।',
   'Use this workout as the template for “{0}”?': 'इस वर्कआउट को “{0}” का टेम्पलेट बनाएं?',
   'Added: {0}': 'जोड़ा गया: {0}',
@@ -2800,4 +2799,5 @@ export default {
   "Too hard": "बहुत कठिन",
   "What should I train today?": "आज मुझे क्या ट्रेन करना चाहिए?",
   '{0} for the other machines too?': 'बाकी मशीनों के लिए भी {0}?',
+  'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'वज़न, रेप और बचे हुए आराम के साथ एक मौन सूचना, बिना अनलॉक किए दिखती है। आराम खत्म होने पर एक बार कंपन करती है।',
 }

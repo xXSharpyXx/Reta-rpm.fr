@@ -171,10 +171,6 @@ function Sessions({ S, nav, update }) {
     return [exCount(r.ex.length), days, last ? t('last time {0}', fmtDaysAgo(last)) : t('never done yet')].filter(Boolean).join(' · ')
   }
   return <>
-    <div className="row between plan-h">
-      <h4 className="sec" style={{ margin: 0 }}>{t('My sessions')}</h4>
-      <Button size="sm" variant="tinted" icon="plus" onClick={addRoutine}>{t('New routine')}</Button>
-    </div>
     {!S.routines.length && <div className="empty plan-empty">
       <div className="ico"><Icon name="clipboard" /></div>{t('No routines yet.')}<br />{t('Make one, or grab the starter plan to get going.')}
       <div style={{ marginTop: 12 }}><Button icon="clipboard" onClick={starterPlanSheet}>{t('Load starter plan')}</Button></div>
@@ -191,6 +187,7 @@ function Sessions({ S, nav, update }) {
         <Icon name="chevronRight" className="chev" />
       </div>)}
     </div>
+    <Button variant="tinted" icon="plus" className="plan-new" onClick={addRoutine}>{t('New routine')}</Button>
   </>
 }
 

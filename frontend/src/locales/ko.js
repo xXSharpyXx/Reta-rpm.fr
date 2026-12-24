@@ -2689,7 +2689,6 @@ export default {
   'Set done': '세트 완료',
   '+30 s': '+30초',
   'Workout on the lock screen': '잠금 화면에 운동 표시',
-  'A silent notification with the rest countdown, the exercise and the next set, visible without unlocking. At the end of a rest it buzzes once.': '휴식 카운트다운, 운동, 다음 세트를 잠금 해제 없이 보여주는 무음 알림이에요. 휴식이 끝나면 한 번 진동해요.',
   'Notifications are off, so your workout can’t show on the lock screen. You can allow them in Android settings.': '알림이 꺼져 있어 잠금 화면에 운동을 표시할 수 없어요. Android 설정에서 허용할 수 있어요.',
   'Use this workout as the template for “{0}”?': '이 운동을 “{0}”의 템플릿으로 쓸까요?',
   'Added: {0}': '추가됨: {0}',
@@ -2800,4 +2799,5 @@ export default {
   "Too hard": "너무 힘듦",
   "What should I train today?": "오늘 무엇을 운동할까요?",
   '{0} for the other machines too?': '다른 머신에도 {0} 적용할까요?',
+  'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': '무게, 횟수, 남은 휴식 시간을 보여 주는 무음 알림으로, 잠금 해제 없이 볼 수 있습니다. 휴식이 끝나면 한 번 진동합니다.',
 }

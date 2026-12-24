@@ -2700,7 +2700,6 @@ export default {
   'Set done': 'เสร็จเซ็ต',
   '+30 s': '+30 วิ',
   'Workout on the lock screen': 'การออกกำลังกายบนหน้าจอล็อก',
-  'A silent notification with the rest countdown, the exercise and the next set, visible without unlocking. At the end of a rest it buzzes once.': 'การแจ้งเตือนแบบเงียบที่แสดงเวลาพักที่เหลือ ท่าออกกำลังกาย และเซ็ตถัดไป โดยไม่ต้องปลดล็อก เมื่อพักครบจะสั่นหนึ่งครั้ง',
   'Notifications are off, so your workout can’t show on the lock screen. You can allow them in Android settings.': 'การแจ้งเตือนปิดอยู่ จึงแสดงการออกกำลังกายบนหน้าจอล็อกไม่ได้ เปิดได้ในการตั้งค่า Android',
   'Use this workout as the template for “{0}”?': 'ใช้การออกกำลังกายนี้เป็นแม่แบบของ “{0}” ไหม',
   'Added: {0}': 'เพิ่ม: {0}',
@@ -2811,4 +2810,5 @@ export default {
   "Too hard": "หนักเกินไป",
   "What should I train today?": "วันนี้ควรฝึกอะไรดี?",
   '{0} for the other machines too?': 'ใช้ {0} กับเครื่องอื่นด้วยไหม',
+  'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'การแจ้งเตือนแบบเงียบที่แสดงน้ำหนัก จำนวนครั้ง และเวลาพักที่เหลือ เห็นได้โดยไม่ต้องปลดล็อก เมื่อพักครบจะสั่นหนึ่งครั้ง',
 }

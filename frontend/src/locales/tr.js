@@ -2689,7 +2689,6 @@ export default {
   'Set done': 'Set tamam',
   '+30 s': '+30 sn',
   'Workout on the lock screen': 'Kilit ekranında antrenman',
-  'A silent notification with the rest countdown, the exercise and the next set, visible without unlocking. At the end of a rest it buzzes once.': 'Dinlenme geri sayımı, egzersiz ve sonraki setle sessiz bir bildirim, kilidi açmadan görünür. Dinlenme bitince bir kez titrer.',
   'Notifications are off, so your workout can’t show on the lock screen. You can allow them in Android settings.': 'Bildirimler kapalı, bu yüzden antrenmanın kilit ekranında görünemez. Android ayarlarından izin verebilirsin.',
   'Use this workout as the template for “{0}”?': 'Bu antrenman “{0}” için şablon olsun mu?',
   'Added: {0}': 'Eklendi: {0}',
@@ -2800,4 +2799,5 @@ export default {
   "Too hard": "Çok zor",
   "What should I train today?": "Bugün ne çalışmalıyım?",
   '{0} for the other machines too?': 'Diğer makineler için de {0}?',
+  'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'Ağırlık, tekrar ve kalan dinlenmeyi gösteren sessiz bir bildirim, kilit açmadan görünür. Dinlenme bitince bir kez titrer.',
 }

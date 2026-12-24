@@ -2736,7 +2736,6 @@ export default {
   'Set done': 'Set klart',
   '+30 s': '+30 s',
   'Workout on the lock screen': 'Passet på låsskärmen',
-  'A silent notification with the rest countdown, the exercise and the next set, visible without unlocking. At the end of a rest it buzzes once.': 'En tyst avisering med vilans nedräkning, övningen och nästa set, synlig utan att låsa upp. När vilan är slut vibrerar den en gång.',
   'Notifications are off, so your workout can’t show on the lock screen. You can allow them in Android settings.': 'Aviseringar är avstängda, så passet kan inte visas på låsskärmen. Du kan tillåta dem i Androids inställningar.',
   'Use this workout as the template for “{0}”?': 'Använda det här passet som mall för ”{0}”?',
   'Added: {0}': 'Tillagt: {0}',
@@ -2847,4 +2846,5 @@ export default {
   "Too hard": "För tungt",
   "What should I train today?": "Vad ska jag träna idag?",
   '{0} for the other machines too?': '{0} även för de andra maskinerna?',
+  'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'En tyst avisering med vikten, repetitionerna och vilan som återstår, syns utan att låsa upp. När vilan är slut vibrerar den en gång.',
 }

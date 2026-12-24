@@ -2768,7 +2768,6 @@ export default {
   'Set done': 'সেট শেষ',
   '+30 s': '+৩০ সে',
   'Workout on the lock screen': 'লক স্ক্রিনে ওয়ার্কআউট',
-  'A silent notification with the rest countdown, the exercise and the next set, visible without unlocking. At the end of a rest it buzzes once.': 'একটি নীরব নোটিফিকেশন: বিশ্রামের কাউন্টডাউন, ব্যায়াম আর পরের সেট, আনলক না করেই দেখা যায়। বিশ্রাম শেষে একবার কাঁপে।',
   'Notifications are off, so your workout can’t show on the lock screen. You can allow them in Android settings.': 'নোটিফিকেশন বন্ধ, তাই লক স্ক্রিনে আপনার ওয়ার্কআউট দেখানো যাবে না। Android সেটিংসে অনুমতি দিতে পারেন।',
   'Use this workout as the template for “{0}”?': 'এই ওয়ার্কআউটকে “{0}”-এর টেমপ্লেট করবেন?',
   'Added: {0}': 'যোগ হয়েছে: {0}',
@@ -2879,4 +2878,5 @@ export default {
   "Too hard": "খুব কঠিন",
   "What should I train today?": "আজ আমার কী ট্রেন করা উচিত?",
   '{0} for the other machines too?': 'অন্য মেশিনগুলোর জন্যও {0}?',
+  'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'ওজন, রেপ আর বাকি বিশ্রামসহ একটি নীরব নোটিফিকেশন, আনলক না করেই দেখা যায়। বিশ্রাম শেষে একবার কাঁপে।',
 }

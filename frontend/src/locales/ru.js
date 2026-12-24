@@ -2693,7 +2693,6 @@ export default {
   'Set done': 'Подход сделан',
   '+30 s': '+30 с',
   'Workout on the lock screen': 'Тренировка на экране блокировки',
-  'A silent notification with the rest countdown, the exercise and the next set, visible without unlocking. At the end of a rest it buzzes once.': 'Тихое уведомление с отсчётом отдыха, упражнением и следующим подходом, видно без разблокировки. В конце отдыха один короткий виброотклик.',
   'Notifications are off, so your workout can’t show on the lock screen. You can allow them in Android settings.': 'Уведомления выключены, поэтому тренировка не может отображаться на экране блокировки. Их можно разрешить в настройках Android.',
   'Use this workout as the template for “{0}”?': 'Сделать эту тренировку шаблоном «{0}»?',
   'Added: {0}': 'Добавлено: {0}',
@@ -2804,4 +2803,5 @@ export default {
   "Too hard": "Слишком тяжело",
   "What should I train today?": "Что мне тренировать сегодня?",
   '{0} for the other machines too?': '{0} и для остальных тренажёров?',
+  'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'Беззвучное уведомление с весом, повторениями и оставшимся отдыхом, видно без разблокировки. В конце отдыха один раз вибрирует.',
 }

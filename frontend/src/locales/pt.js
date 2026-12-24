@@ -2689,7 +2689,6 @@ export default {
   'Set done': 'Série feita',
   '+30 s': '+30 s',
   'Workout on the lock screen': 'Treino no ecrã de bloqueio',
-  'A silent notification with the rest countdown, the exercise and the next set, visible without unlocking. At the end of a rest it buzzes once.': 'Uma notificação silenciosa com a contagem do descanso, o exercício e a próxima série, visível sem desbloquear. No fim do descanso vibra uma vez.',
   'Notifications are off, so your workout can’t show on the lock screen. You can allow them in Android settings.': 'As notificações estão desligadas, por isso o treino não pode aparecer no ecrã de bloqueio. Podes permiti-las nas definições do Android.',
   'Use this workout as the template for “{0}”?': 'Usar este treino como modelo de «{0}»?',
   'Added: {0}': 'Adicionado: {0}',
@@ -2800,4 +2799,5 @@ export default {
   "Too hard": "Demasiado difícil",
   "What should I train today?": "O que devo treinar hoje?",
   '{0} for the other machines too?': '{0} também para as outras máquinas?',
+  'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'Uma notificação silenciosa com o peso, as repetições e o descanso que falta, visível sem desbloquear. No fim do descanso vibra uma vez.',
 }

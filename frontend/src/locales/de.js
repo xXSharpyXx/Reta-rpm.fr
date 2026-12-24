@@ -2709,7 +2709,6 @@ export default {
   'Set done': 'Satz fertig',
   '+30 s': '+30 s',
   'Workout on the lock screen': 'Training auf dem Sperrbildschirm',
-  'A silent notification with the rest countdown, the exercise and the next set, visible without unlocking. At the end of a rest it buzzes once.': 'Eine stille Benachrichtigung mit dem Pausen-Countdown, der Übung und dem nächsten Satz, sichtbar ohne Entsperren. Am Ende einer Pause vibriert sie einmal.',
   'Notifications are off, so your workout can’t show on the lock screen. You can allow them in Android settings.': 'Benachrichtigungen sind aus, darum kann dein Training nicht auf dem Sperrbildschirm erscheinen. Du kannst sie in den Android-Einstellungen erlauben.',
   'Use this workout as the template for “{0}”?': 'Dieses Training als Vorlage für „{0}“ übernehmen?',
   'Added: {0}': 'Hinzugefügt: {0}',
@@ -2820,4 +2819,5 @@ export default {
   "Too hard": "Zu schwer",
   "What should I train today?": "Was soll ich heute trainieren?",
   '{0} for the other machines too?': '{0} auch für die anderen Geräte?',
+  'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'Eine stille Benachrichtigung mit Gewicht, Wiederholungen und restlicher Pause, ohne Entsperren sichtbar. Am Ende der Pause vibriert sie einmal.',
 }

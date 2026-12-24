@@ -2689,7 +2689,6 @@ export default {
   'Set done': '完成这组',
   '+30 s': '+30 秒',
   'Workout on the lock screen': '锁屏显示训练',
-  'A silent notification with the rest countdown, the exercise and the next set, visible without unlocking. At the end of a rest it buzzes once.': '一条静音通知，显示休息倒计时、当前动作和下一组，不用解锁就能看到。休息结束时震动一次。',
   'Notifications are off, so your workout can’t show on the lock screen. You can allow them in Android settings.': '通知已关闭，训练无法显示在锁屏上。可以在 Android 设置中允许通知。',
   'Use this workout as the template for “{0}”?': '把这次训练设为「{0}」的模板？',
   'Added: {0}': '新增：{0}',
@@ -2800,4 +2799,5 @@ export default {
   "Too hard": "太吃力",
   "What should I train today?": "今天我该练什么？",
   '{0} for the other machines too?': '其他器械也用 {0}？',
+  'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': '静音通知，显示重量、次数和剩余休息时间，无需解锁即可查看。休息结束时震动一次。',
 }

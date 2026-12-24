@@ -2444,3 +2444,5 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .widget-edit-plus{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:14px;margin:4px 0 10px;border:1.5px dashed var(--label-3);border-radius:16px;background:none;color:var(--acc);font:inherit;font-weight:500;cursor:pointer}
 @keyframes widget-dezoom{from{transform:scale(1)}to{transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){.widget-edit-card{animation:none}}
+
+.btn.plan-new{margin:10px 0 4px}
