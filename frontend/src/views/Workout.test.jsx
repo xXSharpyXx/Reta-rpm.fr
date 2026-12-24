@@ -31,6 +31,7 @@ const mocks = vi.hoisted(() => {
     confirmSheet: vi.fn(),
     workoutCompleteSheet: vi.fn(),
     exercisePicker: vi.fn(),
+    pickerClose: vi.fn(),
     exConfigSheet: vi.fn(),
     toast: vi.fn(),
     scrollCalls: [],
@@ -267,6 +268,7 @@ async function rerenderAt(cur) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.exercisePicker.mockReturnValue({ close: mocks.pickerClose })
   mocks.user = null
   mocks.timer = null
   mocks.work = null
@@ -560,15 +562,30 @@ describe('Workout set completion flow', () => {
 
   it('shows workout completion only when no unfinished unit remains', async () => {
     await mount([
+      exercise('done-a', [true], { asked: true }),
+      exercise('done-b', [true], { asked: true }),
       exercise('already-done', [true], { asked: true }),
       exercise('final-hold', [false], { asked: true, target: { mode: 'time', sec: 30, weight: 0 } }),
-    ], 1)
+    ], 3)
 
     await toggleSet(0)
 
     expect(mocks.workoutCompleteSheet).toHaveBeenCalledOnce()
-    expect(mocks.S.active.cur).toBe(1)
+    expect(mocks.S.active.cur).toBe(3)
     expect(mocks.startRest).not.toHaveBeenCalled()
+  })
+
+  it('opens no completion popup for a session of fewer than four exercises', async () => {
+    await mount([
+      exercise('done-a', [true], { asked: true }),
+      exercise('done-b', [true], { asked: true }),
+      exercise('last', [false], { asked: true }),
+    ], 2)
+    await toggleSet(0)
+    expect(mocks.S.active.entries[2].sets[0].done).toBe(true)
+    expect(mocks.workoutCompleteSheet).not.toHaveBeenCalled()
+    // The Finish button under the session can be off screen: a toast says it where you are looking.
+    expect(mocks.toast).toHaveBeenLastCalledWith('All sets done', expect.objectContaining({ action: 'Finish' }))
   })
 })
 
@@ -2277,7 +2294,7 @@ it('slides a superset in exactly as it lands, Unpair and all', async () => {
 it('slides a lone exercise in with its Make superset buttons, as it lands', async () => {
   await mount([exercise('plain-bench', [false]), exercise('plain-row', [false]), exercise('plain-press', [false])], 0, { wc: { pairButtons: true } })
   const { preview, slidIn, landed } = await swipeToNext()
-  expect([...preview.querySelectorAll('button')].map(b => b.textContent).filter(x => x.startsWith('Make superset')))
+  expect([...preview.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || '').filter(x => x.startsWith('Make superset')))
     .toEqual(['Make superset with previous', 'Make superset with next'])
   expect(mocks.S.active.cur).toBe(1)
   expect(landed).toBe(slidIn)
@@ -2542,13 +2559,13 @@ describe('collapsing completed workout exercises', () => {
   })
 
   it('stays on the last exercise when nothing is left, and offers the finish', async () => {
-    await mount([exercise('bench', [true]), exercise('row', [false])], 1,
+    await mount([exercise('curl', [true]), exercise('dip', [true]), exercise('bench', [true]), exercise('row', [false])], 3,
       { active: { workoutView: 'list', collapseCompleted: true } })
-    await toggleSet(0)   // the bench is folded already, so the row's set is the only tick on screen
+    await toggleSet(0)   // the others are folded already, so the row's set is the only tick on screen
     await rerender()
-    expect(mocks.S.active.cur).toBe(1)
+    expect(mocks.S.active.cur).toBe(3)
     expect(mocks.workoutCompleteSheet).toHaveBeenCalledOnce()
-    expect(units()[1].querySelector('.wl-summary')).toBeNull()
+    expect(units()[3].querySelector('.wl-summary')).toBeNull()
   })
 
   it('leaves completed exercises expanded unless the option is enabled', async () => {
@@ -3066,7 +3083,7 @@ describe('workout controls: the more menu and the set menu', () => {
     await mount([exercise('plain-bench', [false]), exercise('plain-row', [false])], 0, {
       wc: { setShortcuts: true, pairButtons: true, exerciseButtons: true },
     })
-    const labels = [...container.querySelectorAll('button')].map(b => b.textContent.trim())
+    const labels = [...container.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent.trim())
     expect(labels).toEqual(expect.arrayContaining(['+ Drop', 'Add warm-up set', 'Remove set', 'Make superset with next', 'Move up', 'Swap exercise', 'Remove exercise']))
   })
 
@@ -3528,6 +3545,52 @@ describe('the workout screen chrome (v1.3.11)', () => {
     await click(container.querySelector('button[aria-label="Workout options"]'))
     item('Add exercise').onClick()
     expect(mocks.exercisePicker).toHaveBeenCalledOnce()
+  })
+
+  it('closes the exercise picker once an exercise is in, by the settings or by "+"', async () => {
+    await mount([exercise('plain-bench', [false])])
+    await addExerciseThroughSheets()
+    expect(mocks.pickerClose).toHaveBeenCalledOnce()
+
+    await act(async () => { mocks.exercisePicker.mock.calls.at(-1)[0]({ id: 'quick-exercise' }, true) })
+    expect(mocks.pickerClose).toHaveBeenCalledTimes(2)
+  })
+
+  it('reads the Best chip on the machine picked, and shows none on a first time there', async () => {
+    const past = { id: 'w1', d: '2026-10-01', start: 1, entries: [{ id: 'plain-bench', gym: 'matrix', sets: [{ w: 90, r: 5, done: true }] }] }
+    const giga = { id: 'w2', d: '2026-10-02', start: 2, entries: [{ id: 'plain-bench', gym: 'giga', sets: [{ w: 70, r: 5, done: true }] }] }
+    const gyms = [{ id: 'matrix', name: 'Matrix' }, { id: 'giga', name: 'Gigafit' }]
+    const on = gym => [exercise('plain-bench', [false], { gym })]
+    const state = workouts => ({ gyms, workouts, exWeights: { 'plain-bench': { w: 95 } } })
+
+    await mount(on('giga'), 0, state([past]))
+    expect(container.textContent).not.toContain('Best:')
+    await unmount()
+    await mount(on('giga'), 0, state([past, giga]))
+    expect(container.textContent).toContain('Best: 70 kg')
+  })
+
+  it('offers a picked machine to the others, skipping what was ticked before "Apply"', async () => {
+    const { registerCustom } = await import('../lib/exercises.js')
+    registerCustom(['cable-a', 'cable-b', 'cable-c'].map(id => ({ id, n: id, bp: 'back', eq: 'cable', custom: true, tg: 'lats', sm: [] })))
+    const gyms = [{ id: 'giga', name: 'Gigafit' }]
+    await mount([exercise('cable-a', [false]), exercise('cable-b', [false]), exercise('cable-c', [false])], 0, { gyms, workouts: [], exWeights: {} })
+    await click(container.querySelector('.exact.gym'))
+    await act(async () => { typeSheet().onPick('giga') })
+    const offer = mocks.toast.mock.calls.at(-1)[1]
+    mocks.S.active.entries[1].sets[0].done = true
+    await act(async () => { offer.onAction() })
+    expect(mocks.S.active.entries.map(e => e.gym)).toEqual(['giga', undefined, 'giga'])
+    registerCustom([])
+  })
+
+  it('stops to say so when the set just ticked is a record on this machine', async () => {
+    const past = { id: 'w1', d: '2026-10-01', start: 1, entries: [{ id: 'plain-bench', gym: 'giga', sets: [{ w: 30, r: 5, done: true }] }] }
+    const gyms = [{ id: 'giga', name: 'Gigafit' }]
+    await mount([exercise('plain-bench', [false, false], { gym: 'giga' })], 0, { gyms, workouts: [past], exWeights: {} })
+    expect(container.querySelector('.recburst')).toBeNull()
+    await toggleSet(0)
+    expect(container.querySelector('.recburst').textContent).toContain('Gigafit')
   })
 
   it('groups the exercise menu: today, look it up, progression, and Remove on its own', async () => {

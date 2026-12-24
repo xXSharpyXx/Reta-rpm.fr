@@ -78,7 +78,7 @@ describe('Stats: exercise progress date range', () => {
     press(card, '1M')
     expect(card.textContent).toContain('Fewer than two workouts in this period. Pick a longer one.')
     mocks.charts = []
-    press(card, '1Y')
+    press(card, '1 yr')
     expect(card.textContent).not.toContain('Fewer than two workouts')
     expect(exChart().points.map(p => p.y)).toEqual([90, 80])
   })

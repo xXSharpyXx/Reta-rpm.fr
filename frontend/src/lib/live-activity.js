@@ -22,7 +22,7 @@
 // Text only: no exercise animations or pictures (Gym visual licence).
 //
 // The Android app takes the same calls (LiveSessionPlugin.java, LiveSessionService.java): a silent
-// "Workout in progress" notification on the lock screen, a Live Update on Android 16, with +30 s,
+// "Workout in progress" notification on the lock screen (the set and the rest left, large), with +30 s,
 // Skip rest and Set done. There it also runs the rest's countdown and its end (one short buzz), so
 // useUI books no separate rest alert while it is on (lockScreenOwnsRest). Settings can switch it off.
 import { MOBILE, nativePlatform } from './mobile.js'
@@ -83,7 +83,7 @@ export function upcomingSets (S) {
 
 /**
  * The set to do, as the Android lock screen spells it: "60 kg × 8 reps", "+10 kg × 12 reps" or
- * "12 reps" for a bodyweight set, "20 kg per dumbbell × 10 reps", a hold's duration. Empty when the set has
+ * "12 reps" for a bodyweight set, "2 × 20 kg × 10 reps" for dumbbells, a hold's duration. Empty when the set has
  * nothing to say (the setLabel line stands in then).
  */
 export function loadLine (S, e, s) {
@@ -95,8 +95,9 @@ export function loadLine (S, e, s) {
   const r = Number(s?.r) || 0
   const cfg = { ...(e.target || {}), id: e.target?.id ?? e.id }
   if (isBw(cfg)) return w > 0 ? `+${fmtNum(w)} ${unit} × ${t('{0} reps', r)}` : t('{0} reps', r)
-  const bell = perBellOf(e) === 'each' ? ' ' + t('per dumbbell') : ''
-  return `${fmtNum(w)} ${unit}${bell} × ${t('{0} reps', r)}`
+  // "2 × 20 kg" says one bell of a pair without the words that pushed the reps off the card.
+  const pair = perBellOf(e) === 'each' ? '2 × ' : ''
+  return `${pair}${fmtNum(w)} ${unit} × ${t('{0} reps', r)}`
 }
 
 function setView (S, A, { entryIdx, setIdx, restAfter, unit }) {
@@ -180,7 +181,6 @@ export function buildLiveActivity (S, timer = null) {
         openApp: t('Open openGym for the next set'),
         // The Android lock screen's own words (LiveSessionService.java).
         title: t('Workout in progress'),
-        letsGo: t('Let’s go'),
         setDone: t('Set done'),
         plus30: t('+30 s'),
       },

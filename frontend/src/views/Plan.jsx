@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { DAYN, DAYS, weekOrder, weekStartOf, uid, exCount, routineCount, todayISO, fmtDaysAgo } from '../lib/format.js'
+import { DAYN, DAYS, weekOrder, weekStartOf, uid, exCount, routineCount, todayISO, fmtDaysAgo, weekdayShort } from '../lib/format.js'
 import { effectiveRoutineIds } from '../lib/history.js'
 import { todaySession } from '../lib/today-session.js'
 import { lastDoneOf } from '../lib/session-picker.js'
@@ -52,8 +52,8 @@ export function undoDeleteRoutine(snap) {
 
 /* The Workouts page (one tab, in place of Plan and Start), Hevy style (owner, 2026-11-24). Top to
    bottom: the performance review, a big Start for today's routine (no name, no Edit) with "Start
-   another routine" under it, then two glued buttons: "My week" (Monday to Sunday, to plan the
-   sessions on) and "My sessions" (the free session first, then every routine). */
+   another routine" under it, then two glued buttons: "My sessions" (the free session first, then
+   every routine) and "My week" (Monday to Sunday, to plan the sessions on). */
 export default function Plan() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
@@ -62,8 +62,8 @@ export default function Plan() {
   const coachMode = useStore(s => s.coachLocal?.mode)
   const user = useStore(s => s.user)
   const fileRef = useRef(null)
-  // The week to plan on first; with no routine to plan yet, the sessions, where the first one is made.
-  const [view, setView] = useState(() => (S.routines.length ? 'week' : 'sessions'))
+  // The sessions first (owner, 2026-12-24), the week to plan them on beside them.
+  const [view, setView] = useState('sessions')
 
   /* The Coach's way in: its own button in the header, gated by the same predicate every other
      Coach surface uses, so an instance without the feature sees the header it would have without. */
@@ -101,7 +101,7 @@ export default function Plan() {
     </Section>
     <StartCard S={S} nav={nav} />
     <Segmented className="plan-views" value={view} onChange={setView}
-      options={[{ value: 'week', label: t('My week') }, { value: 'sessions', label: t('My sessions') }]} />
+      options={[{ value: 'sessions', label: t('My sessions') }, { value: 'week', label: t('My week') }]} />
     {view === 'week' ? <Schedule S={S} nav={nav} /> : <Sessions S={S} nav={nav} update={update} />}
     <Section className="plan-link">
       <Row icon="dumbbell" iconTint="var(--indigo)" title={t('Exercise library')} accessory="chevron" onClick={() => nav('/library')} />
@@ -167,14 +167,10 @@ function Sessions({ S, nav, update }) {
   // How many exercises, the days it is planned on, and when it was last done (lib/session-picker.js).
   const sub = r => {
     const last = lastDoneOf(S.workouts, r.id)
-    const days = weekOrder(weekStartOf(S)).filter(d => [].concat(S.week[d] || []).includes(r.id)).map(d => t(DAYS[d])).join(' ')
+    const days = weekOrder(weekStartOf(S)).filter(d => [].concat(S.week[d] || []).includes(r.id)).map(weekdayShort).join(' ')
     return [exCount(r.ex.length), days, last ? t('last time {0}', fmtDaysAgo(last)) : t('never done yet')].filter(Boolean).join(' · ')
   }
   return <>
-    <div className="row between plan-h">
-      <h4 className="sec" style={{ margin: 0 }}>{t('My sessions')}</h4>
-      <Button size="sm" variant="tinted" icon="plus" onClick={addRoutine}>{t('New routine')}</Button>
-    </div>
     {!S.routines.length && <div className="empty plan-empty">
       <div className="ico"><Icon name="clipboard" /></div>{t('No routines yet.')}<br />{t('Make one, or grab the starter plan to get going.')}
       <div style={{ marginTop: 12 }}><Button icon="clipboard" onClick={starterPlanSheet}>{t('Load starter plan')}</Button></div>
@@ -191,6 +187,7 @@ function Sessions({ S, nav, update }) {
         <Icon name="chevronRight" className="chev" />
       </div>)}
     </div>
+    <Button variant="tinted" icon="plus" className="plan-new" onClick={addRoutine}>{t('New routine')}</Button>
   </>
 }
 

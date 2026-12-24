@@ -165,6 +165,9 @@ const stopRestTicking = () => {
   if (timerInt) clearInterval(timerInt); timerInt = null
   if (timerTick) document.removeEventListener('visibilitychange', timerTick); timerTick = null
 }
+const WARN_AT_SEC = 10
+const WARN_MIN_REST_SEC = 25
+const WARN_BUZZ = [120]
 // The rest countdown's tick, from a start or from a resume: the same endsAt-based count either
 // way, so a paused rest carries on exactly as a started one runs.
 const runRest = (set, get) => {
@@ -206,6 +209,8 @@ const runRest = (set, get) => {
       return
     }
     if (left <= 3) beep(snd, 660, 0.1)
+    // One short tap ten seconds out (a rest long enough for that to mean something), on screen only.
+    if (seenLive && tm.kind !== 'switch' && tm.total >= WARN_MIN_REST_SEC && tm.left > WARN_AT_SEC && left <= WARN_AT_SEC) alertBuzz(WARN_BUZZ)
     set({ timer: { ...tm, left } })
   }
   timerInt = setInterval(timerTick, 1000)

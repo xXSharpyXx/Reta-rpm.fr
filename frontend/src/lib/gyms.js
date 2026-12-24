@@ -70,6 +70,57 @@ export function gymHistory(S, exId, gym) {
   }
 }
 
+/**
+ * The history a record is read from: what was done on this machine and nowhere else. Unlike
+ * gymHistory there is no fallback, so a first time on a machine has no record to show. The kept
+ * working weights (S.exWeights) name no machine, so they are left out too.
+ */
+export function machineRecords(S, exId, gym) {
+  if (!S || !gym) return S
+  const view = gymHistory(S, exId, gym)
+  return { ...view, workouts: view === S ? [] : view.workouts, exWeights: {} }
+}
+
+/**
+ * The log a new record is judged against, or null when there is nothing to judge it by: the first
+ * time on a machine, for an exercise already done elsewhere, sets that machine's mark and beats
+ * nothing. An exercise never done at all is judged as it always was.
+ */
+export function recordLog(S, exId, gym) {
+  if (!S || !gym) return S
+  const on = machineRecords(S, exId, gym)
+  if (on.workouts.length) return on
+  return (S.workouts || []).some(w => entriesOf(w, exId).some(didIt)) ? null : S
+}
+
+/**
+ * The other exercises of a session that could follow a machine just picked on `from`: done on a
+ * machine (`usesIt`), not on that one already, and with nothing ticked yet.
+ */
+export function machineFollowers(entries, from, gym, usesIt) {
+  const logged = x => x.done || x.sides?.L?.done || x.sides?.R?.done
+  return (entries || []).flatMap((e, i) => (i !== from && e && e.gym !== gym && usesIt(e) && !(e.sets || []).some(logged) ? [i] : []))
+}
+
+// Old records can have no id: their date and start stand in for it.
+const workoutKey = w => w.id ?? `${w.d}|${w.start}`
+
+/** [workout key, entry index] of every saved machine exercise (`usesIt`) that names no machine. */
+export function untaggedEntries(workouts, usesIt) {
+  return (workouts || []).flatMap(w => (w.gym ? [] : (w.entries || []).flatMap((e, i) => (e && !e.gym && usesIt(e) ? [[workoutKey(w), i]] : []))))
+}
+
+const eachRef = (workouts, refs, fn) => {
+  const byId = new Map(workouts.map(w => [workoutKey(w), w]))
+  for (const [id, i] of refs) { const e = byId.get(id)?.entries?.[i]; if (e) fn(e) }
+}
+
+/** Say those sessions were done on `gym`. In place. */
+export const tagEntries = (workouts, refs, gym) => eachRef(workouts, refs, e => { e.gym = gym })
+
+/** The undo of tagEntries, leaving alone any entry moved to another machine since. */
+export const untagEntries = (workouts, refs, gym) => eachRef(workouts, refs, e => { if (e.gym === gym) delete e.gym })
+
 /** A machine name as it is kept: trimmed, one line, capped. Empty when there is nothing left. */
 export const cleanGymName = name => String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, GYM_NAME_MAX)
 

@@ -217,6 +217,13 @@ export const exerciseNameFor = ex => {
     : `${translated} ${englishInParens(ex.n)}`
 }
 
+/** The name and, when exerciseNameFor would put it in brackets, the English title apart: [name, english]. */
+export const exerciseNameParts = ex => {
+  const full = exerciseNameFor(ex)
+  const translated = !enOnly && exerciseNames && ex && exerciseNames[ex.id]
+  return translated && full !== translated ? [translated, ex.n] : [full, '']
+}
+
 // In a right-to-left language the English title in brackets is a left-to-right run inside
 // right-to-left text. Left loose, its closing bracket took the paragraph's direction wherever the
 // name broke across two lines, and the second line began with it turned round: "(Lunge". A

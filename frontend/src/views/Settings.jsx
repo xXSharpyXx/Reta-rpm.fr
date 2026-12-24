@@ -462,7 +462,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   // warm-up rest"). Absent is like the work sets, 0 no timer (lib/supersetFlow.js warmupRestSecFor).
   const warmAll = typeof S.warmupRestSec === 'number' ? S.warmupRestSec : null
   const setWarm = v => update(s => { if (v === null) delete s.warmupRestSec; else s.warmupRestSec = v })
-  const warmupRestRow = <Row icon="timer" iconTint="var(--yellow)" title={t('Rest between warm-ups')} accessory="chevron"
+  const warmupRestRow = <Row icon="timer" iconTint="var(--yellow)" title={t('Rest between warm-ups')} accessory="chevron" className="lrow-stack-value"
     subtitle={t('The last warm-up still gets the full rest before your first work set.')}
     value={warmAll === null ? t('Like the work sets') : warmAll > 0 ? fmtRest(warmAll) : t('No timer')}
     onClick={() => menuSheet({
@@ -498,7 +498,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         </Row>
         {/* The line under each exercise that the rows are held against (#173). Tapping the line in
             a workout switches it too; this is where the choice can be found without knowing that. */}
-        <SelectRow icon="history" iconTint="var(--blue)" title={t('Shown under each exercise')}
+        <SelectRow icon="history" iconTint="var(--blue)" title={t('Shown under each exercise')} stackedValue
           value={S.logRef === 'best' ? 'best' : 'last'} onChange={v => update(s => { s.logRef = v })}
           options={[
             { value: 'last', label: t('Last time'), subtitle: t('What you did the last time, in that routine.') },
@@ -674,7 +674,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         {/* Android app: the running workout on the lock screen (lib/live-activity.js, LiveSessionService):
             the rest counting down, the exercise and the next set, with +30 s, Skip rest and Set done.
             On by default; off brings back the separate rest countdown and rest-over alert. */}
-        {MOBILE && android && <Section footer={t('A silent notification with the rest countdown, the exercise and the next set, visible without unlocking. At the end of a rest it buzzes once.')}>
+        {MOBILE && android && <Section footer={t('A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.')}>
           <Row icon="stopwatch" iconTint="var(--acc)" title={t('Workout on the lock screen')}>
             <Switch checked={S.lockScreenWorkout !== false} onChange={v => update(s => { s.lockScreenWorkout = v })} />
           </Row>

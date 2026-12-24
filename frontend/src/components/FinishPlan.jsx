@@ -7,8 +7,7 @@
 // line offers today's order and set counts. Apply writes the choices on the saved workout
 // (lib/next-choice.js) and the structure on the routine (lib/session-routines.js planEx).
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { t } from '../lib/i18n.js'
-import { exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
+import { t, exerciseNameParts, exerciseNameClass } from '../lib/i18n.js'
 import { EXIDX } from '../lib/exercises.js'
 import { fmtNum } from '../lib/format.js'
 import { useStore } from '../store/useStore.js'
@@ -21,7 +20,12 @@ import { planEx } from '../lib/session-routines.js'
 import { Button, NumberField, Switch } from './ui.jsx'
 import Icon from './Icon.jsx'
 
-const nameOf = id => (EXIDX[id] ? exerciseNameFor(EXIDX[id]) : String(id))
+const partsOf = id => (EXIDX[id] ? exerciseNameParts(EXIDX[id]) : [String(id), ''])
+// The name, with the English title small under it rather than in brackets on a third line.
+const Name = ({ id }) => {
+  const [name, english] = partsOf(id)
+  return <div className={'tt ' + nameClass(id)} style={{ fontWeight: 600, minWidth: 0 }}>{name}{english && <span className="exhd-en capitalize" style={{ display: 'block', fontWeight: 400 }}>{english}</span>}</div>
+}
 const nameClass = id => (EXIDX[id] ? exerciseNameClass(EXIDX[id]) : '')
 const round2 = v => Math.round(v * 100) / 100
 
@@ -71,7 +75,7 @@ function PlanCard({ row, unit, value, refused, validated, thinking, reason, onVa
   const shown = refused ? null : value
   return <div className="card plan-card" data-plan-card={row.id}>
     <div className="row between" style={{ gap: 8, marginBottom: 6 }}>
-      <div className={'tt ' + nameClass(row.id)} style={{ fontWeight: 600, minWidth: 0 }}>{nameOf(row.id)}</div>
+      <Name id={row.id} />
       {row.isNew && <span className="tag acc nocap">{t('New')}</span>}
       {validated && !refused && <span className="tag nocap" data-validated style={{ color: 'var(--green)' }}>{t('Validated')}</span>}
     </div>
@@ -212,12 +216,12 @@ export default function FinishPlan({ w, templates, plan: first, ai, onDone }) {
         onValidate={() => { setRefused(r => ({ ...r, [row.id]: false })); setValidated(v => ({ ...v, [row.id]: true })) }} />
     })}
     {plan.added.filter(a => !addedInRows.has(a.id)).map(a => <div key={key(a.routineId, a.id)} className="card plan-card" data-plan-card={a.id}>
-      <div className="row between"><div className={'tt ' + nameClass(a.id)} style={{ fontWeight: 600 }}>{nameOf(a.id)}</div><span className="tag acc nocap">{t('New')}</span></div>
+      <div className="row between"><Name id={a.id} /><span className="tag acc nocap">{t('New')}</span></div>
       <SwitchRow label={t('Add to routine')} checked={addOn[key(a.routineId, a.id)] === true}
         onChange={on => setAddOn(x => ({ ...x, [key(a.routineId, a.id)]: on }))} />
     </div>)}
     {plan.skipped.map(sk => <div key={key(sk.routineId, sk.id)} className="card plan-card" data-plan-card={sk.id}>
-      <div className="row between"><div className={'tt ' + nameClass(sk.id)} style={{ fontWeight: 600 }}>{nameOf(sk.id)}</div><span className="tag nocap">{t('Not done today')}</span></div>
+      <div className="row between"><Name id={sk.id} /><span className="tag nocap">{t('Not done today')}</span></div>
       <SwitchRow label={t('Keep in routine')} checked={keep[key(sk.routineId, sk.id)] !== false}
         onChange={on => setKeep(k => ({ ...k, [key(sk.routineId, sk.id)]: on }))} />
     </div>)}

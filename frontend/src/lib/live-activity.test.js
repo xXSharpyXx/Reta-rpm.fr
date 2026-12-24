@@ -323,7 +323,7 @@ describe('the Android lock screen', () => {
     const [, st, attrs] = calls[0]
     expect(st.cur).toMatchObject({ setLine: 'Set 1 of 2', load: '60 kg × 8 reps', machine: '' })
     expect(st.ahead[0].load).toBe('62.5 kg × 6 reps')
-    for (const k of ['title', 'letsGo', 'setDone', 'plus30', 'skipRest', 'rest']) expect(typeof attrs.labels[k], k).toBe('string')
+    for (const k of ['title', 'setDone', 'plus30', 'skipRest', 'rest']) expect(typeof attrs.labels[k], k).toBe('string')
     stop()
   })
 
@@ -373,5 +373,14 @@ describe('+30 s from the lock screen', () => {
     timer = { ...timer, ready: true }
     L.applyLiveEvents([{ id: 'e2', type: 'restAdd', sec: 30, wid: 'w1', at: 210000 }], () => ({ S: { active: A } }))
     expect(restAdd).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('loadLine', () => {
+  it('writes a pair of dumbbells as "2 × 20 kg", short enough for one notification line', () => {
+    const e = entry('0289', [], { target: { mode: 'reps', dbLoad: 'each' } })  // dumbbell bench press
+    const line = L.loadLine(S(null), e, set({ w: 20, r: 10 }))
+    expect(line).not.toContain('dumbbell')
+    expect(line).toBe('2 × 20 kg × 10 reps')
   })
 })

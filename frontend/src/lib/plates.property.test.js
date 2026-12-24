@@ -63,14 +63,23 @@ describe('plates for a weight', () => {
     }), RUNS)
   })
 
-  it('are the heaviest load you can make without going over, with the fewest plates', () => {
+  // Heaviest-first wins when it lands exactly, even with a plate more than the shortest answer:
+  // that is how a bar is loaded (plates.js). Only when it misses is the fewest-plates answer owed.
+  it('are the heaviest load you can make without going over, heaviest-first or else the fewest plates', () => {
     fc.assert(fc.property(weight, inventory('kg', 4, 3), (w, inv) => {
       const { plates } = plateStack(w, inv)
       const target = Math.floor(Math.max(0, w) * Q)
       const options = reachable(inv)
       const bestSum = Math.max(...[...options.keys()].filter(s => s <= target))
       expect(Math.round(sum(plates) * Q)).toBe(bestSum)
-      expect(plates.length).toBe(options.get(bestSum))
+      let left = target
+      let greedy = 0
+      for (const { w: size, n } of inv) {
+        const k = Math.min(n, Math.floor(left / Math.round(size * Q)))
+        greedy += k
+        left -= k * Math.round(size * Q)
+      }
+      expect(plates.length).toBe(left === 0 ? greedy : options.get(bestSum))
     }), RUNS)
   })
 

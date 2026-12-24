@@ -397,6 +397,10 @@ h4.sec{
 .lrow.lrow-stack-value .lrow-m{grid-column:1;grid-row:1}
 .lrow.lrow-stack-value .lrow-v{grid-column:1;grid-row:2;width:100%;max-width:none;text-align:start}
 .lrow.lrow-stack-value .lrow-c{grid-column:2;grid-row:1 / span 2;align-self:center}
+.lrow.lrow-stack-value:has(>.lrow-i){grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px}
+.lrow.lrow-stack-value>.lrow-i{grid-column:1;grid-row:1 / span 2;align-self:center}
+.lrow.lrow-stack-value:has(>.lrow-i) .lrow-m,.lrow.lrow-stack-value:has(>.lrow-i) .lrow-v{grid-column:2}
+.lrow.lrow-stack-value:has(>.lrow-i) .lrow-c{grid-column:3}
 /* an (i) before a row's control: painted small and dim so the control stays the loud thing,
    but with a finger-sized target like everything else — the padding is the hit area and the
    vertical negative margin keeps it from making the row taller. The horizontal ones pull the
@@ -419,6 +423,7 @@ h4.sec{
 .btn.primary{background:var(--acc);color:var(--on-acc)}
 .btn.primary:active{background:var(--acc-2)}
 .btn.tinted{background:var(--acc-soft);color:var(--acc)}
+.btn.outline{background:none;color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
 .btn.danger{background:rgba(255,69,58,0.15);background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
 .btn.ghost,.btn.plain{background:none;color:var(--acc);font-weight:400}
 .btn.ghost:active,.btn.plain:active{background:var(--surface-2)}
@@ -2333,14 +2338,15 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
    and struck at the corner of the cell and the new one in green. */
 .plan-card{margin-bottom:12px}
 .plan-val{position:relative}
-.plan-val .was{position:absolute;inset-inline-start:3px;top:-4px;font-size:13px;line-height:1;color:var(--label-2);text-decoration:line-through;pointer-events:none}
+.plan-val .was{position:absolute;inset-inline-start:3px;top:1px;font-size:11px;line-height:1;color:var(--label-2);text-decoration:line-through;pointer-events:none}
 .plan-val input{color:var(--green)}
+.plan-val .was~input{padding-top:9px}
 .plan-val.down input{color:var(--red)}
 .plan-val.up input{color:var(--green)}
 .plan-fixed{display:block;text-align:center;font-weight:600}
 .plan-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 .plan-switch{padding:8px 0 2px}
-.setrow .n.warm,.setrow .n.fail{pointer-events:none}
+.setrow span.n.warm,.setrow span.n.fail{pointer-events:none}
 /* The "+" at the end of the exercise chips: dashed, so it reads as a place to add, not an exercise. */
 .wchip.add{background:transparent;box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--acc);min-width:28px;padding:0}
 .wchip.add .icn{width:14px;height:14px}
@@ -2443,3 +2449,76 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .widget-edit-plus{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:14px;margin:4px 0 10px;border:1.5px dashed var(--label-3);border-radius:16px;background:none;color:var(--acc);font:inherit;font-weight:500;cursor:pointer}
 @keyframes widget-dezoom{from{transform:scale(1)}to{transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){.widget-edit-card{animation:none}}
+
+.btn.plan-new{margin:10px 0 4px}
+
+/* The workout's exercise heading and the row of things you tap under it */
+.exhd-name{flex:1;min-width:0}
+.exhd-main{font-weight:600;letter-spacing:-.02em;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.exhd-en{font-size:12px;line-height:1.35;color:var(--label-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.exacts{gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.exact{display:inline-flex;align-items:center;gap:5px;min-height:40px;max-width:100%;padding:0 10px;border-radius:12px;background:var(--surface);color:var(--label-2);font-size:13px;font-weight:600}
+.exact span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exact .icn{flex:none;width:14px;height:14px}
+.exact.gym{color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.exact:active{background:var(--surface-2)}
+.exact:disabled{opacity:.5}
+.setacts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:8px;margin-top:8px}
+.setacts>.row{flex-basis:100%}
+.setacts>.btn{padding-inline:4px;font-size:14px}
+/* Exercise chips and Finish are tapped with sweaty hands: 34px drawn, 40px to the finger */
+.wchip{min-width:34px;height:34px;font-size:14px}
+.wchip::after{content:'';position:absolute;inset:-3px}
+.wchip.add{min-width:34px}
+.btn.whdr-finish{min-height:42px}
+/* Routine editor: the name field sits level with the two buttons beside it */
+.hdr.redit-hdr{align-items:center}
+.redit-hdr .input{margin:0}
+.item-open .exhd-en{display:block}
+/* The picker with several ticked: a round tick on each row and one button stuck to the bottom */
+.pick-tick{flex:none;width:26px;height:26px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1.5px var(--sep)}
+.pick-tick.on{background:var(--acc);box-shadow:none;color:var(--on-acc)}
+.pick-tick .icn{width:14px;height:14px}
+.item.picked{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.pick-cta{position:sticky;bottom:calc(var(--sab) + 4px);z-index:3;margin-top:10px}
+/* The picker on a 360px phone: both filters side by side, the search hint whole */
+.lib-filters.pk-filters{gap:6px}
+.pk-filters .pk-btn{padding-inline-end:10px;gap:5px}
+.picker-search input::placeholder{font-size:14px}
+/* A record, the moment it is ticked (components/RecordBurst.jsx). Takes no taps. */
+.recburst{position:fixed;left:16px;right:16px;top:calc(var(--sat) + 72px);z-index:90;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:16px;border-radius:22px;color:var(--on-acc);background:linear-gradient(135deg,var(--acc),var(--orange));box-shadow:0 14px 40px rgba(0,0,0,.45);
+  animation:recin .45s cubic-bezier(.2,1.5,.4,1) both,recout .35s ease 2.2s forwards;overflow:hidden}
+.recburst::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-100%);animation:recshine .9s ease .25s forwards}
+.recburst-cup{font-size:30px;line-height:1;animation:reccup .7s cubic-bezier(.2,1.6,.4,1) .15s both}
+.recburst-t{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.92}
+.recburst-w{font-size:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+@keyframes recin{from{opacity:0;transform:translateY(-24px) scale(.86)}to{opacity:1;transform:none}}
+@keyframes recout{to{opacity:0;transform:translateY(-14px)}}
+@keyframes recshine{to{transform:translateX(100%)}}
+@keyframes reccup{from{transform:scale(0) rotate(-25deg)}to{transform:none}}
+/* A set just ticked: the check draws itself and the row flashes once */
+.setrow.fresh{border-radius:14px;animation:setdone .9s ease}
+.setrow.fresh .chk{animation:chkpop .35s cubic-bezier(.2,1.6,.4,1)}
+.setrow.fresh .chk .icn path{stroke-dasharray:24;animation:chkdraw .4s ease .08s both}
+@keyframes setdone{0%{background:var(--acc-soft);opacity:1}55%{background:var(--acc-soft);opacity:.9}100%{background:transparent;opacity:.45}}
+@keyframes chkpop{from{transform:scale(.6)}to{transform:none}}
+@keyframes chkdraw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+/* The end of a rest closing in (components/RestTimer.jsx) */
+#timer .bar i{transition:transform 1s linear,background-color .4s ease}
+#timer.rest.soon .bar i{background:var(--orange)}
+#timer.rest.soon .t{color:var(--orange)}
+#timer.rest.last .t{animation:restbeat 1s ease-in-out infinite}
+@keyframes restbeat{0%,100%{transform:none}30%{transform:scale(1.14)}}
+/* The finish summary's body: muscles light one by one (components/FinishCelebration.jsx) */
+.fin2-body{display:flex;justify-content:center;margin:4px 0 12px}
+.fin2-body .bodymap{width:100%;justify-content:center}
+.fin2-body .bm-v{flex:none;height:170px;width:auto}
+.fin2-body .bm-v path{transition:fill .35s ease}
+.fin2-pr .icn{animation:reccup .7s cubic-bezier(.2,1.6,.4,1) .3s both}
+/* Finish summary: the duration's pencil stays beside its label, so the three numbers line up */
+.fin2-stats .l{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.fin2-stats button .l .icn{display:inline-block}
+/* Small phones: a title never breaks inside a word, and the two big buttons of a day stay on one line */
+.lib-hdr h1{font-size:29px;white-space:nowrap}
+.btn[data-day-start],.btn[data-day-free],.btn.today-other{font-size:16px;padding-inline:10px}

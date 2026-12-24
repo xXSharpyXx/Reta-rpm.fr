@@ -47,7 +47,11 @@ afterEach(() => {
   host.remove()
 })
 
-const mount = () => act(() => root.render(<Plan />))
+const mount = () => {
+  act(() => root.render(<Plan />))
+  // The page opens on the sessions: these read the week beside them.
+  act(() => { [...host.querySelectorAll('.plan-views button')].find(b => b.textContent === 'My week')?.click() })
+}
 // a single routine says how many exercises it has; a combined day says how many routines
 const countOn = day => host.querySelector(`.plan-day[aria-label="${day}"] .ss`)?.textContent
 

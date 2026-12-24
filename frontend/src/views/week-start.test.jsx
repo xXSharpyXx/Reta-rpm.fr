@@ -94,7 +94,11 @@ describe('Settings — week starts on', () => {
 describe('Plan — the week schedule follows the setting', () => {
   // A routine to plan: with none, the page opens on the sessions, where the first one is made.
   beforeEach(() => { mocks.S.routines = [{ id: 'r0', name: 'Any', emoji: null, ex: [] }] })
-  const mount = () => act(() => root.render(<Plan />))
+  const mount = () => {
+    act(() => root.render(<Plan />))
+    // The page opens on the sessions: these read the week beside them.
+    act(() => { [...host.querySelectorAll('.plan-views button')].find(b => b.textContent === 'My week')?.click() })
+  }
   const planDays = () => [...host.querySelectorAll('.plan-day')].map(e => e.getAttribute('aria-label'))
 
   it('runs Monday to Sunday by default', () => {
@@ -121,7 +125,11 @@ describe('Plan — the week schedule follows the setting', () => {
 })
 
 describe('Plan — a combined day (combine routines)', () => {
-  const mount = () => act(() => root.render(<Plan />))
+  const mount = () => {
+    act(() => root.render(<Plan />))
+    // The page opens on the sessions: these read the week beside them.
+    act(() => { [...host.querySelectorAll('.plan-views button')].find(b => b.textContent === 'My week')?.click() })
+  }
   const day = name => [...host.querySelectorAll('.plan-day')].find(el => el.getAttribute('aria-label') === name)
 
   beforeEach(() => {

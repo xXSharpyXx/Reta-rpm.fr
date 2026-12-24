@@ -218,6 +218,8 @@ describe('Home — today\'s call to action', () => {
   it('also lets a planned day go free instead', () => {
     setS()
     mount()
+    // Beside a planned session the free one is a button of the same size, not a text link.
+    expect(host.querySelector('[data-day-free]').className).toContain('btn outline')
     click([...host.querySelectorAll('button')].find(b => b.textContent === 'Free workout'))
     expect(startFlow).toHaveBeenCalledWith([])
   })

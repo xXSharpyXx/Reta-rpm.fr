@@ -9,7 +9,8 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
 import { uid } from '../lib/format.js'
-import { gymsOf, withGym, renamedGym, cleanGymName, suggestedGyms, MAX_GYMS, GYM_NAME_MAX } from '../lib/gyms.js'
+import { gymsOf, withGym, renamedGym, cleanGymName, suggestedGyms, usesMachine, untaggedEntries, tagEntries, untagEntries, MAX_GYMS, GYM_NAME_MAX } from '../lib/gyms.js'
+import { exOr } from '../lib/exercises.js'
 import Icon from './Icon.jsx'
 import { Button, TextField } from './ui.jsx'
 
@@ -26,6 +27,18 @@ function GymSheet({ current, manage, allowNone = true, onPick, close }) {
   const [renaming, setRenaming] = useState({})
 
   const choose = id => { close(); onPick && onPick(id) }
+
+  // Sessions logged before the machines were listed say which one in one tap, so their records
+  // and "last time" count there.
+  const old = manage && gyms.length ? untaggedEntries(st.workouts, e => usesMachine(exOr(e.id))) : []
+  const oldSessions = new Set(old.map(([id]) => id)).size
+  const tagOld = g => {
+    const refs = untaggedEntries(useStore.getState().S.workouts, e => usesMachine(exOr(e.id)))
+    update(s => { tagEntries(s.workouts, refs, g.id) })
+    useUI.getState().toast(t('Old sessions set to {0}', g.name), {
+      action: t('Undo'), onAction: () => update(s => { untagEntries(s.workouts, refs, g.id) }),
+    })
+  }
 
   const add = (typed = name) => {
     const made = withGym(gymsOf(useStore.getState().S), typed, uid())
@@ -90,6 +103,13 @@ function GymSheet({ current, manage, allowNone = true, onPick, close }) {
 
     {gyms.length > 0 && <div className="row" style={{ justifyContent: 'flex-end', marginTop: 8 }}>
       <Button size="sm" variant="ghost" onClick={() => setEditing(e => !e)}>{editing ? t('Done') : t('Edit machines')}</Button>
+    </div>}
+
+    {oldSessions > 0 && <div style={{ marginTop: 14 }}>
+      <div className="muted small" style={{ marginBottom: 6 }}>{t('Sessions with no machine: {0}. Where were they done?', oldSessions)}</div>
+      <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+        {gyms.map(g => <button key={g.id} type="button" className="chip nocap" data-tag-old={g.id} onClick={() => tagOld(g)}>{g.name}</button>)}
+      </div>
     </div>}
 
     {!manage && allowNone && <>

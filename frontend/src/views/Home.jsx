@@ -336,7 +336,8 @@ function DayWorkouts({ S, iso, who, onStart }) {
           {planned.length > 0 && <div className="small muted">{deriveSessionName(planned.map(r => r.name || ''))}</div>}
           <Button variant="primary" icon="play" data-day-start={planned.length ? 'planned' : 'free'}
             onClick={() => onStart(planned.map(r => r.id))}>{planned.length ? t('Start the planned session') : t('Free workout')}</Button>
-          {planned.length > 0 && <button type="button" className="plan-textbtn dayw-plan" onClick={() => onStart([])}>{t('Free workout')}</button>}
+          {/* The same size as the planned one, its colours turned around. */}
+          {planned.length > 0 && <Button variant="outline" icon="plus" data-day-free onClick={() => onStart([])}>{t('Free workout')}</Button>}
         </>}
         {!isToday && <button type="button" className="plan-textbtn dayw-plan" onClick={() => dayOverrideSheet(iso)}>{t('Plan this day')}</button>}
       </div>}

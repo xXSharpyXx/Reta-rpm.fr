@@ -17,13 +17,13 @@ import { useRef, useState, useEffect, useCallback, forwardRef } from 'react'
 import Icon from './Icon.jsx'
 import { sheetKeyboardInsets } from '../lib/use-sheet-keyboard.js'
 import { NATIVE_KEYBOARD_EVENT } from '../lib/native-keyboard.js'
-import { t } from '../lib/i18n.js'
+import { t, dateLocale } from '../lib/i18n.js'
 
 /* ============================ text ============================ */
 
 // Width of a numeric string in `ch`, for a field sized to its own digits (NumberField's
 // `fit`): with tabular numerals every digit is exactly one ch, a decimal point roughly half.
-export const numWidthCh = s => Math.max(1, [...s].reduce((n, c) => n + (c === '.' ? 0.5 : 1), 0))
+export const numWidthCh = s => Math.max(1, [...s].reduce((n, c) => n + (c === '.' || c === ',' ? 0.5 : 1), 0))
 
 // Numeric input accepting "," as decimal separator — iOS decimal keypads in many
 // locales only offer a comma, and type="number" reports "" for it (value snaps to
@@ -54,7 +54,9 @@ export function NumberField({ value, onChange, decimal = true, nullable = false,
     setDraft(s)
     onChange(n)
   }
-  const shown = draft ?? (value ?? '')
+  // Written with the language's own decimal mark, as fmtNum writes the numbers around it.
+  const mark = (1.5).toLocaleString(dateLocale()).includes(',') ? ',' : '.'
+  const shown = String(draft ?? value ?? '').replace('.', mark)
   return (
     <input
       type="text"

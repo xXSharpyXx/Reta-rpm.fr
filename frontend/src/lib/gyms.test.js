@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { gymsOf, gymNameOf, entryGym, defaultGymFor, gymHistory, cleanGymName, withGym, renamedGym, suggestedGyms, GYM_SUGGESTIONS, MAX_GYMS, GYM_NAME_MAX, usesMachine } from './gyms.js'
-import { lastEntryFor } from './history.js'
+import { gymsOf, gymNameOf, entryGym, defaultGymFor, gymHistory, machineRecords, recordLog, machineFollowers, untaggedEntries, tagEntries, untagEntries, cleanGymName, withGym, renamedGym, suggestedGyms, GYM_SUGGESTIONS, MAX_GYMS, GYM_NAME_MAX, usesMachine } from './gyms.js'
+import { lastEntryFor, bestWeightFor } from './history.js'
 
 const done = (w, r = 8) => ({ w, r, done: true })
 const entry = (exId, sets, gym) => ({ id: exId, sets, ...(gym ? { gym } : {}) })
@@ -41,6 +41,90 @@ describe('entryGym', () => {
     expect(entryGym({ gym: 'tg' }, { gym: 'bf' })).toBe('bf')
     expect(entryGym({ gym: 'tg' }, {})).toBe('tg')
     expect(entryGym({}, {})).toBe(null)
+  })
+})
+
+describe('machineRecords', () => {
+  const S = {
+    gyms: LIST,
+    exWeights: { bench: { w: 100 } },
+    workouts: [
+      workout('2026-10-01', [entry('bench', [done(20)], 'bf')]),
+      workout('2026-10-08', [entry('bench', [done(50)], 'tg')]),
+    ],
+  }
+
+  it('reads only the machine, and no kept weight from elsewhere', () => {
+    expect(bestWeightFor(machineRecords(S, 'bench', 'bf'), 'bench')).toBe(20)
+    expect(machineRecords(S, 'bench', 'bf').exWeights).toEqual({})
+  })
+
+  it('has nothing on a machine the exercise was never done on', () => {
+    expect(machineRecords(S, 'bench', 'gf').workouts).toEqual([])
+    expect(machineRecords(S, 'bench', 'gf').exWeights).toEqual({})
+  })
+
+  it('is the whole log with no machine', () => {
+    expect(machineRecords(S, 'bench', null)).toBe(S)
+  })
+})
+
+describe('recordLog', () => {
+  const S = { gyms: LIST, workouts: [workout('2026-10-01', [entry('bench', [done(20)], 'bf')])] }
+
+  it('judges a machine against itself', () => {
+    expect(recordLog(S, 'bench', 'bf').workouts).toHaveLength(1)
+  })
+
+  it('judges nothing the first time on a machine of an exercise done elsewhere', () => {
+    expect(recordLog(S, 'bench', 'tg')).toBe(null)
+  })
+
+  it('is the whole log with no machine, or for an exercise never done', () => {
+    expect(recordLog(S, 'bench', null)).toBe(S)
+    expect(recordLog(S, 'squat', 'tg')).toBe(S)
+  })
+})
+
+describe('machineFollowers', () => {
+  const rows = (id, gym, ticked = false) => ({ id, ...(gym ? { gym } : {}), sets: [{ w: 20, r: 5, done: ticked }] })
+  const usesIt = e => e.id !== 'curl'
+
+  it('lists the other machine exercises still untouched and elsewhere', () => {
+    const entries = [rows('press', 'tg'), rows('row'), rows('curl'), rows('fly', 'bf'), rows('leg', 'tg'), rows('pull', 'bf', true)]
+    expect(machineFollowers(entries, 0, 'tg', usesIt)).toEqual([1, 3])
+  })
+})
+
+describe('old sessions with no machine', () => {
+  const usesIt = e => e.id !== 'curl'
+  const log = () => [
+    { id: 'a', entries: [{ id: 'press', sets: [] }, { id: 'curl', sets: [] }] },
+    { id: 'b', entries: [{ id: 'press', gym: 'gf', sets: [] }] },
+    { id: 'c', gym: 'tg', entries: [{ id: 'press', sets: [] }] },
+    { id: 'd', entries: [{ id: 'row', sets: [] }] },
+  ]
+
+  it('finds the machine exercises that name none', () => {
+    expect(untaggedEntries(log(), usesIt)).toEqual([['a', 0], ['d', 0]])
+  })
+
+  it('tells apart old records that have no id', () => {
+    const workouts = [
+      { d: '2025-01-01', start: 1, entries: [{ id: 'press', sets: [] }] },
+      { d: '2025-01-02', start: 2, entries: [{ id: 'press', gym: 'gf', sets: [] }] },
+    ]
+    tagEntries(workouts, untaggedEntries(workouts, usesIt), 'mx')
+    expect(workouts.map(w => w.entries[0].gym)).toEqual(['mx', 'gf'])
+  })
+
+  it('puts them on one machine, and takes exactly those back off', () => {
+    const workouts = log()
+    const found = untaggedEntries(workouts, usesIt)
+    tagEntries(workouts, found, 'mx')
+    expect(workouts.flatMap(w => w.entries.map(e => e.gym))).toEqual(['mx', undefined, 'gf', undefined, 'mx'])
+    untagEntries(workouts, found, 'mx')
+    expect(workouts).toEqual(log())
   })
 })
 

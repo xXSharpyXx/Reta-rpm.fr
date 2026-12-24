@@ -22,6 +22,10 @@ const formatter = (Kind, locale, options) => {
   if (!f) { f = new Kind(locale, options); formatters.set(key, f) }
   return f
 }
+/** Weekday `d` (0 Sunday) as a short word for running text: "jeu.", not the strip's "Je". */
+export const weekdayShort = d => formatter(Intl.DateTimeFormat, dateLocale(), { weekday: 'short' }).format(new Date(2024, 0, 7 + d))
+/** A chart's time span: "30 j", "1 an" (English "30d", "1 yr"). */
+export const spanLabel = (n, unit) => formatter(Intl.NumberFormat, dateLocale(), { style: 'unit', unit, unitDisplay: unit === 'day' ? 'narrow' : 'short' }).format(n)
 const DATE_SHORT = { day: 'numeric', month: 'short' }
 const DATE_LONG = { weekday: 'short', day: 'numeric', month: 'short' }
 const DATE_SHORT_Y = { ...DATE_SHORT, year: 'numeric' }
