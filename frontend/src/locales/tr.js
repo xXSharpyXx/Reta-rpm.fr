@@ -2800,4 +2800,6 @@ export default {
   "What should I train today?": "Bugün ne çalışmalıyım?",
   '{0} for the other machines too?': 'Diğer makineler için de {0}?',
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'Ağırlık, tekrar ve kalan dinlenmeyi gösteren sessiz bir bildirim, kilit açmadan görünür. Dinlenme bitince bir kez titrer.',
+  'Several': 'Birkaç',
+  'Add ({0})': 'Ekle ({0})',
 }

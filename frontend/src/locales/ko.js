@@ -2800,4 +2800,6 @@ export default {
   "What should I train today?": "오늘 무엇을 운동할까요?",
   '{0} for the other machines too?': '다른 머신에도 {0} 적용할까요?',
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': '무게, 횟수, 남은 휴식 시간을 보여 주는 무음 알림으로, 잠금 해제 없이 볼 수 있습니다. 휴식이 끝나면 한 번 진동합니다.',
+  'Several': '여러 개',
+  'Add ({0})': '추가 ({0})',
 }

@@ -2847,4 +2847,6 @@ export default {
   "What should I train today?": "Vad ska jag träna idag?",
   '{0} for the other machines too?': '{0} även för de andra maskinerna?',
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'En tyst avisering med vikten, repetitionerna och vilan som återstår, syns utan att låsa upp. När vilan är slut vibrerar den en gång.',
+  'Several': 'Flera',
+  'Add ({0})': 'Lägg till ({0})',
 }

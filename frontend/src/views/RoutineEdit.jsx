@@ -447,7 +447,7 @@ export default function RoutineEdit() {
       } else {
         exConfigSheet(ex, null, add, null, r, null, null, undefined, { backups: true })
       }
-    })
+    }, { multi: true })
   }
 
   const units = supersetUnits(r.ex)

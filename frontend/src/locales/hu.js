@@ -2803,4 +2803,6 @@ export default {
   "What should I train today?": "Mit eddzek ma?",
   '{0} for the other machines too?': '{0} a többi géphez is?',
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'Néma értesítés a súllyal, az ismétlésszámmal és a hátralévő pihenővel, feloldás nélkül is látszik. A pihenő végén egyet rezeg.',
+  'Several': 'Több',
+  'Add ({0})': 'Hozzáadás ({0})',
 }

@@ -2800,4 +2800,6 @@ export default {
   "What should I train today?": "O que devo treinar hoje?",
   '{0} for the other machines too?': '{0} também para as outras máquinas?',
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'Uma notificação silenciosa com o peso, as repetições e o descanso que falta, visível sem desbloquear. No fim do descanso vibra uma vez.',
+  'Several': 'Vários',
+  'Add ({0})': 'Adicionar ({0})',
 }

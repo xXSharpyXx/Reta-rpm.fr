@@ -2811,4 +2811,6 @@ export default {
   "What should I train today?": "วันนี้ควรฝึกอะไรดี?",
   '{0} for the other machines too?': 'ใช้ {0} กับเครื่องอื่นด้วยไหม',
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'การแจ้งเตือนแบบเงียบที่แสดงน้ำหนัก จำนวนครั้ง และเวลาพักที่เหลือ เห็นได้โดยไม่ต้องปลดล็อก เมื่อพักครบจะสั่นหนึ่งครั้ง',
+  'Several': 'หลายรายการ',
+  'Add ({0})': 'เพิ่ม ({0})',
 }

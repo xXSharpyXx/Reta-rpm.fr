@@ -2797,4 +2797,6 @@ export default {
   "What should I train today?": "Що мені тренувати сьогодні?",
   '{0} for the other machines too?': '{0} і для інших тренажерів?',
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'Беззвучне сповіщення з вагою, повтореннями та залишком відпочинку, видно без розблокування. Наприкінці відпочинку вібрує один раз.',
+  'Several': 'Кілька',
+  'Add ({0})': 'Додати ({0})',
 }

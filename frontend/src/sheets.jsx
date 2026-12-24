@@ -1468,7 +1468,7 @@ function usageMap(st) {
   st.workouts.forEach(w => w.entries.forEach(e => { u[e.id] = (u[e.id] || 0) + 1 }))
   return u
 }
-function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
+function ExercisePicker({ onPick, title, close, like, actionIcon, backups, multi = false }) {
   const st = useStore(s => s.S)
   const isSwap = !!like || title === t('Swap exercise') || title === t('Replace exercise') || title === 'Swap exercise' || title === 'Replace exercise'
   const quickIcon = actionIcon || (isSwap ? 'swap' : 'plus')
@@ -1495,6 +1495,11 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
   const [showAll, setShowAll] = useState(false)
   const [shown, setShown] = useState(50)
   const [byMuscle, setByMuscle] = useState(false)
+  // Several at once (`multi`, the two add flows): rows tick instead of adding, in the order tapped.
+  const [several, setSeveral] = useState(false)
+  const [chosen, setChosen] = useState([])
+  const toggle = e => setChosen(c => (c.some(x => x.id === e.id) ? c.filter(x => x.id !== e.id) : [...c, e]))
+  const addChosen = () => { chosen.forEach(e => onPick(e, true)); close() }
   const searchRef = useRef(null)
   const onSearchFocus = useSheetKeyboard(searchRef)
   const moreRef = useAutoMore(() => setShown(s => s + 50))
@@ -1544,7 +1549,9 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
     ? <span className={'pk-fig fs-fig ' + (BACK_MUSCLES.has(mus[0]) ? 'back' : 'front')} aria-hidden="true"><BodyMap className="bm-mini" load={{ [mus[0]]: 1 }} body={st.body} /></span>
     : <span className="pk-fig" aria-hidden="true"><Icon name={mus[0] === 'cardio' ? 'figureRun' : 'figureStrength'} /></span>
   const eqFig = <span className="pk-fig" aria-hidden="true"><Icon name={eqs.length ? (EQUIP_GROUPS.find(g => g.id === eqs[0])?.icon || 'dumbbell') : 'dumbbell'} /></span>
-  const pickRow = e => <div key={e.id} className="item" {...tappable(() => onPick(e))}>
+  const pickRow = e => {
+    const on = several && chosen.some(x => x.id === e.id)
+    return <div key={e.id} className={'item' + (on ? ' picked' : '')} data-ex={e.id} {...tappable(() => (several ? toggle(e) : onPick(e)))} aria-pressed={several ? on : undefined}>
         <Thumb ex={e} /><div className="grow"><div className={`tt ${exerciseNameClass(e)}`}>{isFav(st, e.id) && <Icon name="starFill" className="fav-star" />}{exerciseNameFor(e)}</div><div className="ss capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</div></div>
         {/* Accent tag = already in a routine/log ("Chosen"); the yellow star by the name = favourite. */}
         {usage[e.id] && <span className="tag acc"><Icon name="starFill" /></span>}
@@ -1554,9 +1561,12 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
             config right away. In a swap or replace flow (#561), the opposed-arrows glyph makes it clear
             this replaces the chosen exercise rather than adding a new one. Tapping the row itself still
             opens the detail/config sheet, for when you want to set sets/reps before committing. */}
-        <button className="iconbtn chev" aria-label={quickLabel(e)} style={{ padding: 8, margin: -8 }}
-          onClick={ev => { ev.stopPropagation(); onPick(e, true) }}><Icon name={quickIcon} /></button>
+        {several
+          ? <span className={'pick-tick' + (on ? ' on' : '')} aria-hidden="true">{on && <Icon name="check" />}</span>
+          : <button className="iconbtn chev" aria-label={quickLabel(e)} style={{ padding: 8, margin: -8 }}
+                    onClick={ev => { ev.stopPropagation(); onPick(e, true) }}><Icon name={quickIcon} /></button>}
       </div>
+  }
   const list = useMemo(() => (
     <div className={'list' + (st.exerciseView === 'cards' ? ' ex-grid' : '')}>
       {<div className="item ex-new" {...tappable(() => customExSheet(null, ex => onPick(ex), qLate.trim()))}>
@@ -1573,7 +1583,7 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
       {similar.length > 0 && <h4 className="sec similar-label">{f.length ? t('Similar exercises') : t('No exact match. These come close:')}</h4>}
       {similar.map(pickRow)}
     </div>
-  ), [st, f, similar, qLate, onPick])
+  ), [st, f, similar, qLate, onPick, several, chosen])
   if (byMuscle) return <>
     <div className="row between" style={{ marginBottom: 10 }}><h3>{title || t('Add exercise')}</h3>
       <Button size="sm" variant="ghost" onClick={() => setByMuscle(false)}>{t('All')}</Button>
@@ -1582,7 +1592,9 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
   </>
 
   return <>
-    <div className="row between" style={{ marginBottom: 10 }}><h3>{title || t('Add exercise')}</h3>
+    <div className="row between" style={{ marginBottom: 10, gap: 8 }}><h3 style={{ marginInlineEnd: 'auto' }}>{title || t('Add exercise')}</h3>
+      {multi && <button type="button" className={'chip nocap' + (several ? ' on' : '')} aria-pressed={several}
+        onClick={() => { setSeveral(v => !v); setChosen([]) }}>{t('Several')}</button>}
       <Button size="sm" variant="tinted" icon="figureStrength" onClick={() => setByMuscle(true)}>{t('By muscle')}</Button>
     </div>
     {/* .picker-search is what index.css keys the keyboard-aware sheet layout on: the sheet
@@ -1613,13 +1625,14 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
     </div>
     {list}
     {f.length > shown && <><div style={{ height: 8 }} /><Button ref={moreRef} onClick={() => setShown(s => s + 50)}>{t('Show more')}</Button></>}
+    {several && chosen.length > 0 && <div className="pick-cta"><Button variant="primary" onClick={addChosen}>{t('Add ({0})', chosen.length)}</Button></div>}
   </>
 }
 // `title` names what the pick is for when it is not an add — the routine editor's Replace (#110).
 // `like` is the exercise a swap or a replace is away from: the picker then opens on the ones that
 // train the same muscle, same equipment first (#473).
 // `backups`: the slot's planned substitutes (lib/routine-backups.js), listed first in a swap.
-export const exercisePicker = (onPick, { title, like, actionIcon, backups } = {}) => ui().openSheet(close => <ExercisePicker onPick={onPick} title={title} like={like} actionIcon={actionIcon} backups={backups} close={close} />)
+export const exercisePicker = (onPick, { title, like, actionIcon, backups, multi } = {}) => ui().openSheet(close => <ExercisePicker onPick={onPick} title={title} like={like} actionIcon={actionIcon} backups={backups} multi={multi} close={close} />)
 
 /** Start a safe swap for one exact active-workout occurrence. */
 export function swapActiveWorkoutExercise(index) {

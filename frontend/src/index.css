@@ -2474,3 +2474,9 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .hdr.redit-hdr{align-items:center}
 .redit-hdr .input{margin:0}
 .item-open .exhd-en{display:block}
+/* The picker with several ticked: a round tick on each row and one button stuck to the bottom */
+.pick-tick{flex:none;width:26px;height:26px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1.5px var(--sep)}
+.pick-tick.on{background:var(--acc);box-shadow:none;color:var(--on-acc)}
+.pick-tick .icn{width:14px;height:14px}
+.item.picked{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.pick-cta{position:sticky;bottom:calc(var(--sab) + 4px);z-index:3;margin-top:10px}

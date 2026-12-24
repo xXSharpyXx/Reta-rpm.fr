@@ -2855,4 +2855,6 @@ export default {
   "What should I train today?": "ماذا أتمرن اليوم؟",
   '{0} for the other machines too?': '{0} للأجهزة الأخرى أيضًا؟',
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'إشعار صامت يعرض الوزن والتكرارات والراحة المتبقية، يظهر دون فتح القفل. عند انتهاء الراحة يهتز مرة واحدة.',
+  'Several': 'عدة',
+  'Add ({0})': 'إضافة ({0})',
 }

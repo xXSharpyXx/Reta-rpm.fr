@@ -2800,4 +2800,6 @@ export default {
   "What should I train today?": "今天我该练什么？",
   '{0} for the other machines too?': '其他器械也用 {0}？',
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': '静音通知，显示重量、次数和剩余休息时间，无需解锁即可查看。休息结束时震动一次。',
+  'Several': '多选',
+  'Add ({0})': '添加（{0}）',
 }

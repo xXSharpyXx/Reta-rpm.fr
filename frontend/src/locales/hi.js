@@ -2800,4 +2800,6 @@ export default {
   "What should I train today?": "आज मुझे क्या ट्रेन करना चाहिए?",
   '{0} for the other machines too?': 'बाकी मशीनों के लिए भी {0}?',
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'वज़न, रेप और बचे हुए आराम के साथ एक मौन सूचना, बिना अनलॉक किए दिखती है। आराम खत्म होने पर एक बार कंपन करती है।',
+  'Several': 'कई',
+  'Add ({0})': 'जोड़ें ({0})',
 }

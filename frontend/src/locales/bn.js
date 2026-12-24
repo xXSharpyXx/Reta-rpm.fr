@@ -2879,4 +2879,6 @@ export default {
   "What should I train today?": "আজ আমার কী ট্রেন করা উচিত?",
   '{0} for the other machines too?': 'অন্য মেশিনগুলোর জন্যও {0}?',
   'A silent notification with the weight, the reps and the rest left, visible without unlocking. At the end of a rest it buzzes once.': 'ওজন, রেপ আর বাকি বিশ্রামসহ একটি নীরব নোটিফিকেশন, আনলক না করেই দেখা যায়। বিশ্রাম শেষে একবার কাঁপে।',
+  'Several': 'একাধিক',
+  'Add ({0})': 'যোগ করুন ({0})',
 }
