@@ -3142,10 +3142,15 @@ export function beginWorkout(routineIds, bw, { id = null, start = null } = {}) {
 // Where the phone is says which machines these are (lib/gym-detect.js): set on the exercises
 // nothing is ticked on yet, with an Undo.
 async function autoMachine(sessionId) {
+  // The fix can take seconds: an exercise changed by hand in the meantime is left as it is.
+  const state = e => JSON.stringify([e.id, e.gym || null, e.sets])
+  const before = (S().active?.entries || []).map(state)
   const gym = await machineHere(S()).catch(() => null)
   const A = S().active
   if (!gym || A?.id !== sessionId) return
-  const moved = machineFollowers(A.entries, -1, gym.id, e => usesMachine(exOr(e.id))).map(i => [i, A.entries[i].gym || null])
+  const moved = machineFollowers(A.entries, -1, gym.id, e => usesMachine(exOr(e.id)))
+    .filter(i => state(A.entries[i]) === before[i])
+    .map(i => [i, A.entries[i].gym || null])
   if (!moved.length) return
   const move = to => update(s => { if (s.active?.id === sessionId) moved.forEach(([i, was]) => setEntryGym(s, i, to(was))) })
   move(() => gym.id)

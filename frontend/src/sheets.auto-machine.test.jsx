@@ -33,6 +33,16 @@ describe('the machine list of the gym you are in', () => {
     expect(gymsNow()).toEqual([undefined, undefined])
   })
 
+  // The fix can take seconds: whatever was set by hand meanwhile stays.
+  it('leaves alone an exercise touched while the phone was looking', async () => {
+    here.value = { id: 'gf', name: 'Gigafit' }
+    beginWorkout(['r1'], null)
+    useStore.getState().update(s => { s.active.entries[0].sets[0].w = 55 })
+    await settle()
+    expect(gymsNow()).toEqual([undefined, undefined])
+    expect(useStore.getState().S.active.entries[0].sets[0].w).toBe(55)
+  })
+
   it('changes nothing when the phone cannot tell', async () => {
     here.value = null
     beginWorkout(['r1'], null)

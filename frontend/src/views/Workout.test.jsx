@@ -3570,6 +3570,20 @@ describe('the workout screen chrome (v1.3.11)', () => {
     expect(container.textContent).toContain('Best: 70 kg')
   })
 
+  it('offers a picked machine to the others, skipping what was ticked before "Apply"', async () => {
+    const { registerCustom } = await import('../lib/exercises.js')
+    registerCustom(['cable-a', 'cable-b', 'cable-c'].map(id => ({ id, n: id, bp: 'back', eq: 'cable', custom: true, tg: 'lats', sm: [] })))
+    const gyms = [{ id: 'giga', name: 'Gigafit' }]
+    await mount([exercise('cable-a', [false]), exercise('cable-b', [false]), exercise('cable-c', [false])], 0, { gyms, workouts: [], exWeights: {} })
+    await click(container.querySelector('.exact.gym'))
+    await act(async () => { typeSheet().onPick('giga') })
+    const offer = mocks.toast.mock.calls.at(-1)[1]
+    mocks.S.active.entries[1].sets[0].done = true
+    await act(async () => { offer.onAction() })
+    expect(mocks.S.active.entries.map(e => e.gym)).toEqual(['giga', undefined, 'giga'])
+    registerCustom([])
+  })
+
   it('stops to say so when the set just ticked is a record on this machine', async () => {
     const past = { id: 'w1', d: '2026-10-01', start: 1, entries: [{ id: 'plain-bench', gym: 'giga', sets: [{ w: 30, r: 5, done: true }] }] }
     const gyms = [{ id: 'giga', name: 'Gigafit' }]

@@ -102,13 +102,16 @@ export function machineFollowers(entries, from, gym, usesIt) {
   return (entries || []).flatMap((e, i) => (i !== from && e && e.gym !== gym && usesIt(e) && !(e.sets || []).some(logged) ? [i] : []))
 }
 
-/** [workout id, entry index] of every saved machine exercise (`usesIt`) that names no machine. */
+// Old records can have no id: their date and start stand in for it.
+const workoutKey = w => w.id ?? `${w.d}|${w.start}`
+
+/** [workout key, entry index] of every saved machine exercise (`usesIt`) that names no machine. */
 export function untaggedEntries(workouts, usesIt) {
-  return (workouts || []).flatMap(w => (w.gym ? [] : (w.entries || []).flatMap((e, i) => (e && !e.gym && usesIt(e) ? [[w.id, i]] : []))))
+  return (workouts || []).flatMap(w => (w.gym ? [] : (w.entries || []).flatMap((e, i) => (e && !e.gym && usesIt(e) ? [[workoutKey(w), i]] : []))))
 }
 
 const eachRef = (workouts, refs, fn) => {
-  const byId = new Map(workouts.map(w => [w.id, w]))
+  const byId = new Map(workouts.map(w => [workoutKey(w), w]))
   for (const [id, i] of refs) { const e = byId.get(id)?.entries?.[i]; if (e) fn(e) }
 }
 

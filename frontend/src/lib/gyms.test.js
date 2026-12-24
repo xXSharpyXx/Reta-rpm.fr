@@ -109,6 +109,15 @@ describe('old sessions with no machine', () => {
     expect(untaggedEntries(log(), usesIt)).toEqual([['a', 0], ['d', 0]])
   })
 
+  it('tells apart old records that have no id', () => {
+    const workouts = [
+      { d: '2025-01-01', start: 1, entries: [{ id: 'press', sets: [] }] },
+      { d: '2025-01-02', start: 2, entries: [{ id: 'press', gym: 'gf', sets: [] }] },
+    ]
+    tagEntries(workouts, untaggedEntries(workouts, usesIt), 'mx')
+    expect(workouts.map(w => w.entries[0].gym)).toEqual(['mx', 'gf'])
+  })
+
   it('puts them on one machine, and takes exactly those back off', () => {
     const workouts = log()
     const found = untaggedEntries(workouts, usesIt)

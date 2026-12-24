@@ -1491,7 +1491,8 @@ function ActiveWorkout() {
         if (!others.length) return
         useUI.getState().toast(t('{0} for the other machines too?', gymNameOf(now, id)), {
           action: t('Apply'),
-          onAction: () => update(s => { if (s.active?.id === activeId) others.forEach(i => setEntryGym(s, i, id)) }),
+          // Read again at the tap: a set may have been ticked, or a card moved, since the toast showed.
+          onAction: () => update(s => { if (s.active?.id === activeId) machineFollowers(s.active.entries, -1, id, e => usesMachine(exOr(e.id))).forEach(i => setEntryGym(s, i, id)) }),
         })
       },
     })
