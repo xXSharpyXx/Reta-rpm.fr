@@ -2516,3 +2516,6 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .fin2-body .bm-v{flex:none;height:170px;width:auto}
 .fin2-body .bm-v path{transition:fill .35s ease}
 .fin2-pr .icn{animation:reccup .7s cubic-bezier(.2,1.6,.4,1) .3s both}
+/* Finish summary: the duration's pencil stays beside its label, so the three numbers line up */
+.fin2-stats .l{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.fin2-stats button .l .icn{display:inline-block}
