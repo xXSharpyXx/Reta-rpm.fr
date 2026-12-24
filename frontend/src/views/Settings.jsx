@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, forwardRef, useSyncExternalStore } from 'react'
 import { useNavigate, useParams, useLocation, Navigate } from 'react-router-dom'
 import { useStore, DEF, hasData } from '../store/useStore.js'
+import { BodySyncButton } from './Body.jsx'
 import { healthStatus, loadHealth, enableHealth, disableHealth, openHealthConnect, onHealthChange, enableRead, disableRead } from '../lib/health-sync.js'
 import { workoutControls } from '../lib/workout-controls.js'
 import { speedUnitOf } from '../lib/speed.js'
@@ -15,8 +16,6 @@ import { effortOf } from '../lib/history.js'
 import { figureOf } from '../lib/exercises.js'
 import { unlock, chime, playOnSilentSupported, vibrateSupported, appleTouchDevice } from '../lib/sound.js'
 import { REST_SOUND_IDS, restSoundOf } from '../lib/rest-sounds.js'
-import { scheduleModeOf, chooseFixedWeek, chooseRotation } from '../lib/rotation.js'
-import { queueOf } from '../lib/queue.js'
 import { api, webauthnOK, passkeyRegister, passkeyError, IS_ANDROID } from '../lib/api.js'
 import { pushSupported, enablePush, disablePush, sendTestPush, syncPushSubscription } from '../lib/push.js'
 import { wakeLockSupported } from '../lib/wakelock.js'
@@ -50,6 +49,7 @@ import { ServerSyncSection, KeptChangesRows, leaveServer, connectServer, passkey
 import { passwordOn, PasswordRow, openPasswordSignIn, openPasswordRegister } from '../components/PasswordAuth.jsx'
 import { usePasskeys, PasskeysRow, DeviceLinkRow, openDeviceLinkRedeem, PairSheet } from '../components/Passkeys.jsx'
 import { DeleteAccountRow } from '../components/DeleteAccount.jsx'
+import { openGeminiKeySheet, useHasGeminiKey } from '../components/GeminiKeySheet.jsx'
 import { Section, Row, SelectRow, Switch, Segmented, Button, TextField, SearchField } from '../components/ui.jsx'
 import { PAGES, ROOT_GROUPS, pageVisible, searchSettings, pageTrail } from './settings-pages.js'
 import { platformNow } from '../lib/platform-now.js'
@@ -60,6 +60,10 @@ import { csvExportSheet } from '../components/CsvExportSheet.jsx'
 import GymReminderPage, { GymEditPage } from './GymReminder.jsx'
 import { readGymConfig } from '../lib/gym-reminder.js'
 import { THEMES, inSeason, seasonChoice, activeSeason } from '../lib/seasonal.js'
+import { gymsOf } from '../lib/gyms.js'
+import { gymSheet } from '../components/GymSheet.jsx'
+import { themeSheet, themeName } from '../components/ThemePicker.jsx'
+import { themeOf } from '../lib/app-themes.js'
 
 /* Settings (v1.3.11). The root is one screen: an account card, eleven rows that each open a page
    (/settings/<page>), and a search over every row. Rare things live one level further down
@@ -125,13 +129,9 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   const importRef = useRef(null)
   const body = useRef(null)
   const wakeOK = wakeLockSupported()
+  const hasGeminiKey = useHasGeminiKey()
   // The gym reminder's switch lives on its own page and on this device only (lib/gym-reminder.js).
   const gymOn = MOBILE && readGymConfig().on
-
-  // A planner's own queue (no rotationId, or one that doesn't match the saved rotation here) is
-  // not this app's to switch off or overwrite. The Scheduling row goes read-only for it.
-  const liveQ = queueOf(S)
-  const externalQ = !!liveQ && (!S.rotation || liveQ.rotationId !== S.rotation.id)
 
   // Two honest choices on a unit switch (issue #22): convert the numbers, or keep them and only
   // change the label — the old behaviour, still right for someone who logged in lb all along
@@ -146,32 +146,6 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         { icon: 'pencil', label: t('Keep the numbers, change the label'), onClick: () => setUnit(v, { convert: false }) },
       ],
     })
-  }
-
-  // Fixed Week or Rotation. A live queue always wins (scheduleModeOf, lib/rotation.js) — a queue
-  // written by a planner switches the app to Rotation on its own — but choosing Rotation with
-  // nothing built yet has no queue to derive from, so S.scheduleMode is what keeps it selected
-  // (and the weekday grid hidden, on both Home and Plan) until the first routine is added.
-  // Fixed Week behaves as on Plan (views/Plan.jsx setMode), with the same words: with no loop
-  // running there is nothing to lose and it switches at once; a running loop asks first.
-  const setScheduleMode = v => {
-    if (v === scheduleModeOf(S)) return
-    if (v === 'week') {
-      // A planner's own queue is never this app's to drop — this control is text-only while one
-      // is live (below), but the guard stays here too rather than trust the render alone.
-      if (!liveQ) { update(s => { chooseFixedWeek(s) }); return }
-      confirmSheet({
-        title: t('Back to a fixed week?'),
-        message: t('The loop stops. Your weekdays stay as they are, and the loop is saved for later.'),
-        confirmText: t('Use Fixed Week'),
-        onConfirm: () => update(s => { chooseFixedWeek(s) }),
-      })
-      return
-    }
-    // The same switch as Plan's "How you train" (lib/rotation.js). With nothing to start (no
-    // saved sequence, or a malformed queue Plan has to sort out) the choice holds and you stay
-    // here: the page then offers the way to Plan (below), so picking a value never leaves it.
-    update(s => { chooseRotation(s) })
   }
 
   // --- update check state ---
@@ -435,17 +409,16 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     pushOK: !MOBILE && pushSupported(), reminderOn: !!S.reminder?.on, nudge: !!S.reminder?.nudge,
     autoBackup: !!S.autoBackup, synced: !!sync, installTip: !MOBILE && !standalone(), androidWeb: IS_ANDROID, desktopWeb: !IS_ANDROID && !APPLE_UA,
   }
-  const mode = scheduleModeOf(S)
   const layout = ['list', 'compact', 'focus'].includes(S.workoutView) ? S.workoutView : 'cards'
   const layoutLabel = { cards: t('Cards'), list: t('List'), compact: t('Compact') }[layout]
   const activeProfile = (S.equipProfiles || []).find(p => p.id === S.activeEquipId)
-  const themeLabel = { dark: t('Dark'), light: t('Light'), system: t('System') }[S.theme || 'dark'] || t('Dark')
+  const themeLabel = themeName(S.theme === 'system' ? 'system' : themeOf(S.theme).id)
   // The value a root row shows, so most questions are answered without opening the page.
   const preview = {
     workout: () => (S.restSec > 0 ? t('{0} rest', fmtRest(S.restSec)) : t('No rest timer')) + ' · ' + layoutLabel,
     alerts: () => [S.sound ? t('Sound') : null, canVibrate && S.vibrate !== false ? t('Vibrate') : null, S.timerFlash ? t('Flash') : null].filter(Boolean).join(' · ') || t('Silent'),
     reminders: () => (S.reminder?.on ? (S.reminder.time || DEF.reminder?.time || '') : t('Off')),
-    plan: () => (mode === 'rotation' ? t('Rotation') : t('Fixed Week')) + ' · ' + shortWeekday(weekStartOf(S) === SUNDAY ? 0 : 1),
+    plan: () => t('Fixed Week') + ' · ' + shortWeekday(weekStartOf(S) === SUNDAY ? 0 : 1),
     units: () => (S.unit || 'kg') + ' · ' + (LANGS[lang] || lang),
     equipment: () => (S.equipFilterOn && activeProfile ? activeProfile.name : ownsNoDumbbells(S) ? t('Everything but dumbbells') : t('Everything')),
     look: () => themeLabel + ' · ' + accentLabel(S),
@@ -698,6 +671,14 @@ export default function Settings({ page = null, find = null, via = null, entryKe
             <Switch checked={!!S.timerFlash} onChange={v => update(s => { s.timerFlash = v })} />
           </Row>
         </Section>
+        {/* Android app: the running workout on the lock screen (lib/live-activity.js, LiveSessionService):
+            the rest counting down, the exercise and the next set, with +30 s, Skip rest and Set done.
+            On by default; off brings back the separate rest countdown and rest-over alert. */}
+        {MOBILE && android && <Section footer={t('A silent notification with the rest countdown, the exercise and the next set, visible without unlocking. At the end of a rest it buzzes once.')}>
+          <Row icon="stopwatch" iconTint="var(--acc)" title={t('Workout on the lock screen')}>
+            <Switch checked={S.lockScreenWorkout !== false} onChange={v => update(s => { s.lockScreenWorkout = v })} />
+          </Row>
+        </Section>}
       </>
     },
 
@@ -710,18 +691,6 @@ export default function Settings({ page = null, find = null, via = null, entryKe
 
     plan: () => <>
       <Section>
-        {/* Fixed Week (S.week) or Rotation (the live queue, lib/queue.js + lib/rotation.js).
-            Derived from the queue, never stored. */}
-        <Row icon="repeat" iconTint="var(--orange)" title={t('How you train')}>
-          {externalQ
-            ? <span className="small dim">{t('Rotation')} · {t('Externally managed')}</span>
-            : <Segmented className="seg-inline"
-                options={[{ value: 'week', label: t('Fixed Week') }, { value: 'rotation', label: t('Rotation') }]}
-                value={mode} onChange={setScheduleMode} />}
-        </Row>
-        {/* Rotation chosen with no loop running yet: the loop is built on Plan. */}
-        {mode === 'rotation' && !liveQ && <Row icon="calendar" iconTint="var(--orange)" title={t('Build your loop in Plan')}
-          accessory="chevron" onClick={() => nav('/plan')} />}
         {/* Monday or Sunday: the Plan list, the Home strip, the calendar grid and every "this
             week" total follow it. Stored as a getDay() index (see lib/format.js). */}
         <Row icon="calendar" iconTint="var(--orange)" title={t('Week starts on')}>
@@ -732,6 +701,10 @@ export default function Settings({ page = null, find = null, via = null, entryKe
       </Section>
       <Section>
         <Row icon="clipboard" iconTint="var(--green)" title={t('Load starter plan')} accessory="chevron" onClick={starterPlanSheet} />
+      </Section>
+      <Section title={t('AI review (Gemini)')} footer={t('Used by Analyze my latest performance, in Plan. The key stays on this phone.')}>
+        <Row icon="key" iconTint="var(--indigo)" title={t('Gemini API key')} value={hasGeminiKey == null ? '' : hasGeminiKey ? t('Saved') : t('None')}
+          accessory="chevron" onClick={openGeminiKeySheet} />
       </Section>
     </>,
 
@@ -809,23 +782,18 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     equipment: () => <EquipmentCard S={S} update={update} />,
 
     look: () => <>
-      <Section footer={DEMO || MOBILE || !user ? undefined : t('synced with your profile')}>
-        <Row icon="moon" iconTint="var(--indigo)" title={t('Theme')}>
-          <Segmented
-            className="seg-inline"
-            options={[
-              { value: 'dark', icon: 'moon', label: t('Dark') },
-              { value: 'light', icon: 'sun', label: t('Light') },
-              { value: 'system', icon: 'gear', label: t('System') },
-            ]}
-            value={S.theme || 'dark'}
-            onChange={v => update(s => { s.theme = v })}
-          />
+      <Section footer={t('Folds away pyramid sets, drop-sets, warm-up planning, plate loading, progression rules, supersets and the effort column. Nothing is deleted: switch it off to get them back.')}>
+        <Row icon="slider" iconTint="var(--acc)" title={t('Simple mode')} subtitle={t('Only what you need to train')}>
+          <Switch checked={S.simple === true} onChange={v => update(s => { s.simple = v })} />
         </Row>
+      </Section>
+      <Section footer={DEMO || MOBILE || !user ? undefined : t('synced with your profile')}>
+        {/* Light, Dark, Reta-rpm and the extra looks, as tiles in a sheet (components/ThemePicker.jsx). */}
+        <Row icon="moon" iconTint="var(--indigo)" title={t('Theme')} value={themeLabel} accessory="chevron" onClick={themeSheet} />
         <div className="lrow" style={{ flexWrap: 'wrap', rowGap: 12, paddingBottom: 14 }}>
           <span className="lrow-i" style={{ '--tint': 'var(--purple)' }}><Icon name="palette" /></span>
           <span className="lrow-m"><span className="lrow-t">{t('Accent color')}</span></span>
-          <span className="lrow-v">{accentLabel(S)}</span>
+          <span className="lrow-v accent-v">{accentLabel(S)}</span>
           <AccentSwatches S={S} update={update} />
         </div>
         {/* The home-screen icon: the phone's own, not synced. iPhone only in 1.4.3 (Android follows). */}
@@ -1504,6 +1472,7 @@ function EquipmentCard({ S, update }) {
     <Row icon="plate" iconTint="var(--orange)" title={t('Plates')} subtitle={plateSummary} accessory="chevron" onClick={() => plateInventorySheet()} />
     <Row icon="dumbbell" iconTint="var(--teal)" title={t('Dumbbells')} subtitle={dumbbellSummary} accessory="chevron" onClick={() => dumbbellInventorySheet()} />
     <Row icon="barbell" iconTint="var(--blue)" title={t('Your bars')} subtitle={barSummary} accessory="chevron" onClick={() => barDefaultsSheet()} />
+    <Row icon="mapPin" iconTint="var(--red)" title={t('Machines')} subtitle={gymsOf(S).map(g => g.name).join(' · ') || t('Weights are remembered per machine. Add yours.')} accessory="chevron" onClick={() => gymSheet({ manage: true })} />
     {profiles.length > 0 && <Row icon="kettlebell" iconTint="var(--acc)" title={t('Filter by equipment')}>
       <Switch checked={!!S.equipFilterOn} onChange={v => update(s => { s.equipFilterOn = v })} />
     </Row>}
@@ -1633,6 +1602,7 @@ const HEALTH_COPY = {
 
 function HealthConnectCard({ S, toast, android }) {
   const getState = () => useStore.getState().S
+  const nav = useNavigate()
   const [st, setSt] = useState(null)
   const [h, setH] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -1715,6 +1685,12 @@ function HealthConnectCard({ S, toast, android }) {
         subtitle={t('Your smart scale’s weigh-ins land here. One you type in yourself always wins.')}>
         <Switch checked={!!h.readWeight} disabled={busy} onChange={toggleRead('weight')} />
       </Row>
+      {/* Android: weight, body fat and the rest of a scale's reading (Renpho Health...), read now. */}
+      {!ios && <Row icon="repeat" iconTint="var(--teal)" title={t('Weight and body composition')}
+        subtitle={t('Read at every start. Sync reads them now.')}>
+        <BodySyncButton withTime={false} />
+      </Row>}
+      {!ios && <Row icon="chartLine" iconTint="var(--teal)" title={t('Body')} accessory="chevron" onClick={() => nav('/body')} />}
       {reading && h.readError === 'permission' && <Row icon="warning" iconTint="var(--orange)"
         title={t('Permission withdrawn. Tap to allow again')} accessory="chevron"
         onClick={() => toggleRead(h.readHr ? 'hr' : 'weight')(true)} />}

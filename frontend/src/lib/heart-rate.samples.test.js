@@ -80,4 +80,12 @@ describe('hrFromSamples', () => {
     expect(hrFromSamples({ ...workout([set(100)]), end: null }, dense(0, 600, () => 120)).session).toBeNull()
     expect(hrFromSamples(workout([set(100)]), [[s(100), 120]]).session).toBeNull()
   })
+
+  it('keeps the minutes between the last set and the Finish tap in the last set\'s rest and in the session', () => {
+    // The last set was ticked at 100 s, the Finish tap came at 600 s: eight minutes of rest at 90.
+    const samples = [...dense(0, 100, x => (x > 76 ? 150 : 110)), ...dense(101, 600, () => 90)]
+    const r = hrFromSamples(workout([set(100)]), samples)
+    expect(r.sets.get('0:0').restHr).toEqual({ avg: 90, max: 90 })
+    expect(r.n).toBe(601)
+  })
 })

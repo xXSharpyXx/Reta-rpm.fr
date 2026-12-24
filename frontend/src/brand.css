@@ -1,0 +1,308 @@
+/* ============================================================================
+   Reta-rpm.fr — look taken from tom-rpm.fr
+   ----------------------------------------------------------------------------
+   Loaded after index.css and only overrides it. The palette, the glow and the card edges are
+   the "Reta-rpm" theme (data-skin="brand", lib/app-themes.js); the pills, the type and the
+   component styles below apply to every theme. Change the Reta palette here and nowhere else.
+
+     page          #0a0a0b        coral         #e0524e
+     cards         #131826        coral (dark)  #c4403c
+     raised        #1b2236        orange (bars) #e8803a
+     controls      #273049        brand red     #b5271b (the tachometer in the logo)
+   ========================================================================== */
+
+:root[data-skin="brand"] {
+  --bg:        #0a0a0b;
+  --bg-el:     #0f121b;
+  --surface:   #131826;
+  --surface-2: #1b2236;
+  --surface-3: #273049;
+
+  --label-2:   rgba(226,232,245,.62);
+  --label-3:   rgba(226,232,245,.36);
+  --label-4:   rgba(226,232,245,.20);
+
+  --sep:       rgba(255,255,255,.10);
+  --sep-op:    rgba(255,255,255,.07);
+
+  --orange:    #e8803a;
+}
+
+:root {
+  --r:14px; --r-lg:18px; --r-xl:26px; --r-card:20px;
+
+  --brand-coral: #e0524e;
+  --brand-coral-2: #c4403c;
+  --brand-orange: #e8803a;
+}
+
+/* The coral is the red accent, and the default one (store/useStore.js DEF). */
+:root[data-accent="red"] { --acc:var(--brand-coral); --acc-2:var(--brand-coral-2); --on-acc:#fff }
+
+/* Inter when the device has it, the system font otherwise. Nothing is downloaded: the app never
+   calls out to a font service. */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+  letter-spacing: -.005em;
+}
+h1, h2, h3 { font-weight: 700; letter-spacing: -.02em }
+
+/* Pills, like the buttons of the site. */
+.btn { border-radius: 999px }
+.btn.primary { box-shadow: 0 6px 18px -8px rgba(224,82,78,.7); box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--acc) 70%, transparent) }
+
+/* Navy cards with a hairline edge. */
+:root[data-skin="brand"] .card, :root[data-skin="brand"] .sect-b { border: 1px solid rgba(255,255,255,.07) }
+.field { border-radius: var(--r) }
+
+/* The workout's progress bar goes coral to orange, like the skill bars on the site. */
+.wprog > i { background: linear-gradient(90deg, var(--brand-coral), var(--brand-orange)) }
+
+/* The glow behind the pages: warm on the left, teal on the right, indigo underneath. */
+:root[data-skin="brand"]:not([data-theme="light"]) body { background: transparent }
+:root[data-skin="brand"]:not([data-theme="light"]) body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 42% at 0% 30%, rgba(150,52,40,.34), transparent 72%),
+    radial-gradient(55% 42% at 100% 38%, rgba(47,110,128,.30), transparent 72%),
+    radial-gradient(75% 38% at 60% 100%, rgba(52,52,130,.30), transparent 72%);
+}
+
+/* The logo (Tom.RPM) on the sign-in screen: white on the dark theme, black on the light one. */
+.brand-logo{display:block;width:min(62vw,240px);height:auto;margin:0 auto 18px}
+.brand-logo.on-light{display:none}
+:root[data-theme="light"] .brand-logo.on-dark{display:none}
+:root[data-theme="light"] .brand-logo.on-light{display:block}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------------------------------------------------------------- Performance review -- */
+/* Plan → Analyze my latest performance (views/PerfBilan.jsx). One column, 16px between blocks,
+   the same card and list as the rest of the app. */
+.plan-analyze{margin-bottom:18px}
+.bilan-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.bilan-kpis .tile{padding:14px 12px;min-width:0}
+.bilan-kpis .tile .l{font-size:13px;color:var(--label-2);line-height:1.25;min-height:2.5em}
+.bilan-kpis .tile .v{margin-top:6px}
+.bilan-ex{gap:12px}
+.bilan-ex .grow{min-width:0}
+.bilan-ex .ss{white-space:normal;overflow-wrap:anywhere}
+.bilan-ex .tag{flex:none;font-variant-numeric:tabular-nums}
+.bilan .list+.sect-f{padding-top:8px}
+.bilan .card{padding:16px}
+.bilan-ai{display:flex;flex-direction:column;gap:14px}
+.bilan-when{margin:0}
+.bilan-text{display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.45}
+.bilan-text p{margin:0}
+.bilan-h{margin:10px 0 2px;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--label)}
+.bilan-h:first-child{margin-top:0}
+.bilan-ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px}
+.bilan-err{padding:12px 14px;border-radius:var(--r);background:rgba(255,159,10,.14);background:color-mix(in srgb,var(--orange) 14%,transparent);font-size:14px;line-height:1.4}
+.bilan-err p{margin:0}
+.bilan-err-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bilan-acts{display:flex;flex-direction:column;gap:10px}
+.bilan-acts .btn{width:100%}
+.bilan-note{margin:0;line-height:1.4}
+.bilan-bars+.bilan-note{margin-top:14px}
+.bilan-bars{display:flex;flex-direction:column;gap:10px}
+.bilan-bar{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr) 34px;align-items:center;gap:12px;font-size:14px}
+.bilan-bar .nm{color:var(--label-2);line-height:1.25;overflow-wrap:anywhere}
+.bilan-bar .track{height:8px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.bilan-bar .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand-coral),var(--brand-orange))}
+.bilan-bar .v{text-align:end;font-variant-numeric:tabular-nums;color:var(--label)}
+.bilan-balance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--sep)}
+.bilan-balance div{display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-width:0}
+.bilan-balance .l{font-size:12px;line-height:1.25;color:var(--label-2)}
+.bilan-balance b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.bilan-flag{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;color:var(--orange)}
+.bilan-flag .icn{flex:none}
+
+/* French titles are not Title Case: the today row left a rest day as "Jour De Repos". */
+.today-row .ttl{text-transform:none}
+
+/* ----------------------------------------------------- Exercise library filters -- */
+/* Two buttons under the search field, each opening a sheet of tiles (components/FilterSheets.jsx). */
+.lib-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.fs-btn{display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.fs-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs-btn .icn{flex:none;font-size:12px;color:var(--label-2)}
+.fs-btn.on{background:var(--acc-soft);color:var(--acc)}
+.fs-btn.on .icn{color:inherit}
+.lib-filters .plan-textbtn{margin-inline-start:auto}
+.fs-title{text-align:center;margin:0 0 16px}
+.fs-sec{margin:18px 0 10px}
+.fs-sec:first-of-type{margin-top:0}
+.fs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fs-tile{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 12px 8px 8px;border-radius:var(--r-card);
+  background:var(--surface-2);border:1.5px solid transparent;color:var(--label);font:inherit;text-align:start;cursor:pointer;min-width:0}
+.fs-tile:active{background:var(--surface-3)}
+.fs-tile.on{border-color:var(--acc);background:var(--acc-soft)}
+.fs-tile.zero:not(.on){opacity:.4}
+.fs-ico{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;overflow:hidden;
+  background:var(--surface-3);color:var(--label);font-size:22px}
+.fs-name{min-width:0;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.fs-fig .bodymap.bm-mini{gap:0;--bm-base:var(--label-4)}
+.fs-fig .bodymap.bm-mini .bm-v{height:42px}
+.fs-fig .bodymap.bm-mini .bm-sil{fill:var(--label-3)}
+.fs-fig.front .bm-v:nth-child(2),.fs-fig.back .bm-v:nth-child(1){display:none}
+.fs-foot{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:18px;padding:14px 0 2px;
+  background:linear-gradient(to bottom,transparent,var(--bg-el) 16px)}
+.fs-foot .btn{width:100%;min-width:0;min-height:50px;line-height:1.15}
+.fs-foot .btn.fs-clear{background:var(--surface-2);color:var(--label)}
+
+/* ------------------------------------------------------------------- Set type (W / 1 / F) -- */
+/* views/Workout.jsx numGlyph and components/SetTypeSheet.jsx: a warm-up reads W in gold, a set
+   taken to failure F in red, like Hevy. The same colours on the row and in the sheet. */
+:root { --set-warm: #f5b82e }
+:root[data-theme="light"] { --set-warm: #b07800 }
+.setrow .n.warm,.setrow-side>.n.warm{color:var(--set-warm);font-weight:700;background:rgba(245,184,46,.16);background:color-mix(in srgb,var(--set-warm) 14%,var(--surface-2))}
+.setrow .n.fail,.setrow-side>.n.fail{color:var(--red);font-weight:700;background:rgba(255,69,58,.16);background:color-mix(in srgb,var(--red) 14%,var(--surface-2))}
+.settype .settype-item{min-height:58px}
+.settype-g{width:32px;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;line-height:1}
+.settype-g.warm{color:var(--set-warm)}
+.settype-g.norm{color:var(--label)}
+.settype-g.fail{color:var(--red)}
+.settype-g.del{color:var(--red);font-size:20px}
+.settype .settype-item.on{background:var(--surface-2);background:color-mix(in srgb,var(--acc) 10%,var(--surface))}
+/* ------------------------------------------------------------- Workout read-back -- */
+/* One finished workout (components/WorkoutSummary.jsx): the name large, a meta line, then a card
+   per exercise with its sets in a small aligned table. Smaller type for the sets than the name. */
+.wsum-title{margin:0 0 4px;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.wsum-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 14px;font-size:13px;color:var(--label-2)}
+.wsum-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.wsum-group{margin:6px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--sep)}
+.wsum-ex{background:var(--surface-2);border-radius:var(--r);padding:12px;min-width:0}
+.wsum-ex.tappable{cursor:pointer}
+.wsum-ex.tappable:active{background:var(--surface-3)}
+.wsum-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.wsum-head .thumb{width:44px;height:44px}
+.wsum-head .grow{flex:1;min-width:0}
+.wsum-head .chev{flex:none}
+.wsum-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:16px;font-weight:600;line-height:1.25}
+.wsum-name>span:first-child{overflow-wrap:anywhere}
+.wsum-bell{flex:none;font-size:12px;font-weight:500;color:var(--label-3)}
+.wsum-machine{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:12px;color:var(--label-2)}
+.wsum-machine .icn{font-size:11px}
+.wsum-sets{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.wsum-sets th{padding:0 0 4px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--label-3);text-align:start}
+.wsum-sets td{padding:5px 0;border-top:1px solid var(--sep);vertical-align:top}
+.wsum-sets th:first-child,.wsum-sets td.n{width:3.2em}
+.wsum-sets td.n{color:var(--label-2);font-weight:600}
+.wsum-sets td.w{width:42%;padding-inline-end:8px}
+.wsum-rc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.wsum-sets tr.warm td{color:var(--label-3)}
+.wsum-warm{font-size:11px;font-weight:600}
+.wsum-extra{font-size:12px;color:var(--label-2);margin-top:2px}
+.wsum-eff{font-size:11px;color:var(--label-3)}
+.wsum-badge{display:inline-flex;align-items:center;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:600}
+.wsum-badge.fail{background:rgba(224,82,78,.16);color:var(--brand-coral)}
+.wsum-sets .pr{padding:1px 7px;font-size:11px}
+.wsum-sets .pr .icn{font-size:11px}
+.wsum-note{margin-top:8px}
+.wsum-ss{display:flex;flex-direction:column;gap:8px;margin-bottom:0}
+.wsum-ss .ss-label{margin:0}
+
+/* ------------------------------------------------------------- Home: the picked day -- */
+/* The day tapped on the week (views/Home.jsx DayWorkouts): ringed in the accent, and under the
+   strip what was trained on it. */
+.wday.sel{background:var(--surface-2);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.dayw{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.dayw-lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--label-3)}
+.dayw-item{background:var(--surface-2);border-radius:var(--r);padding:12px 14px}
+.dayw-item .wsum-list{margin:10px 0 2px}
+.dayw-item .wsum-ex{background:var(--surface-3)}
+.dayw-head{cursor:pointer}
+.dayw-name{font-size:19px;font-weight:700;line-height:1.25;letter-spacing:-.015em;overflow-wrap:anywhere}
+.dayw-meta{margin-top:2px;font-size:13px;color:var(--label-2)}
+.dayw-more{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:4px 0;background:none;border:0;
+  color:var(--acc);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.dayw-more .icn{font-size:14px}
+.dayw-empty{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 14px;border-radius:var(--r);background:var(--surface-2)}
+.dayw-plan{font-size:14px;padding:4px 0;margin-top:2px}
+
+/* ------------------------------------------------------------------ Workouts page -- */
+/* views/Plan.jsx: the review, today's session with one big button, the others, the latest
+   workouts and the fixed week. Air between the blocks, one accent. */
+.plan .plan-h{margin-top:22px}
+.plan .plan-sub{margin-top:14px}
+.today-card{padding:18px}
+.today-card.on{border-color:var(--acc)}
+.today-lbl{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.today-card:not(.on) .today-lbl{color:var(--label-3)}
+.today-name{font-size:24px;font-weight:700;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}
+.today-sub{margin-top:3px;font-size:14px;color:var(--label-2)}
+.today-go{width:100%;margin-top:16px;min-height:52px;font-size:17px}
+.today-card .today-edit{display:flex;margin:8px auto 0}
+
+/* --------------------------------------------- Finish: keep the workout as the template -- */
+.tpl-choice{text-align:start;margin-bottom:14px;display:flex;flex-direction:column;gap:12px}
+.tpl-item{background:var(--surface-2);border-radius:var(--r);padding:12px 14px}
+.tpl-item h4.sec{margin:0 0 6px;text-transform:none;letter-spacing:0;font-size:15px;color:var(--label)}
+.tpl-lines{margin:0 0 10px;padding-inline-start:18px;font-size:13px;color:var(--label-2);display:flex;flex-direction:column;gap:2px}
+.tpl-acts{display:flex;flex-direction:column;gap:6px}
+.tpl-acts .btn{width:100%}
+
+/* ------------------------------------------------- Heart rate over the session -- */
+/* components/HeartRate.jsx and HeartRateChart.jsx: the curve on a workout's read-back, and the
+   sheet where a tap on it says the bpm at that minute. */
+.hr-card{background:var(--surface-2);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+.hr-card.tappable{cursor:pointer}
+.hr-card .chev{color:var(--label-3)}
+.hr-card-l{font-size:13px;color:var(--label-2)}
+.hr-card-v{font-size:22px;font-weight:700;margin-bottom:6px}
+.hr-card-max{font-size:14px;font-weight:500;color:var(--label-2)}
+.hrc{display:block;overflow:visible;touch-action:pan-y}
+.hrc.live{touch-action:none;cursor:crosshair}
+.hrc-area{fill:var(--red);fill-opacity:.85}
+.hrc-line{fill:none;stroke:var(--red);stroke-width:1.5;stroke-linejoin:round}
+.hrc-grid{stroke:var(--sep);stroke-dasharray:3 3}
+.hrc-base{stroke:var(--sep)}
+.hrc-pick{stroke:var(--label);stroke-width:1.5}
+.hrc-dot{fill:var(--red);stroke:var(--label);stroke-width:1.5}
+.hrc-mark{fill:var(--label-3)}
+.hrc-lbl{font-size:10px;fill:var(--label-3)}
+.hr-pick{min-height:52px;display:flex;flex-direction:column;justify-content:center;gap:4px;margin-bottom:8px}
+.hr-pick .thumb{width:32px;height:32px;flex:none}
+.hr-pick-ex{font-weight:600;overflow-wrap:anywhere}
+.hr-pick-v{font-size:17px}
+
+/* ------------------------------------------------- Finish: the plain summary -- */
+/* sheets.jsx FinishSummary: the name, a note, duration · volume · sets, photos, the gym, Save.
+   Then each routine's template question in its own dialog (TemplateAsk). */
+.fin2{text-align:start;padding:4px 0}
+.fin2-title{position:relative;margin:0 0 6px;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.fin2-note{width:100%;min-height:44px;resize:vertical;border:0;background:none;padding:0 0 10px;color:var(--label);
+  font:inherit;font-size:15px;border-bottom:1px solid var(--sep);outline:none}
+.fin2-note::placeholder{color:var(--label-3)}
+.fin2-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 0;border-bottom:1px solid var(--sep);margin-bottom:12px}
+.fin2-stats .l{font-size:12px;color:var(--label-2)}
+.fin2-stats .v{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.fin2-pr{gap:6px;margin-bottom:10px}
+.fin2-list{margin:12px 0 16px}
+.tpl-ask{text-align:center;padding:6px 0}
+.tpl-ask-ico{font-size:34px;display:flex;justify-content:center;color:var(--label-2);margin-bottom:6px}
+.tpl-ask h3{margin:0 0 6px}
+.tpl-ask p{margin:0 0 16px}
+
+/* ------------------------------------------------- Home: a day's workout as a card -- */
+.dayw-who{display:flex;flex-direction:column;margin-bottom:6px}
+.dayw-user{font-size:14px;font-weight:600}
+.dayw-who .dayw-meta{margin-top:0;font-size:12px}
+.dayw-stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:8px 0 10px}
+.dayw-stats .l{font-size:12px;color:var(--label-2)}
+.dayw-stats .v{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.dayw-stats .v .icn{font-size:14px}
+.dayw-ex{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--sep)}
+.dayw-exrow{display:flex;align-items:center;gap:12px;font-size:15px}
+.dayw-exrow .thumb{width:44px;height:44px;flex:none;border-radius:50%}
+.dayw-exrow .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.dayw-card .dayw-more{display:flex;margin:8px auto 0;color:var(--label-2)}
+/* The exercises under the heart-rate curve: a bar for the minutes each took, its picture where it began. */
+.hr-strip{position:relative;margin:2px 0 4px;direction:ltr}
+.hr-strip-bars{position:relative;height:6px;margin-bottom:6px}
+.hr-strip-bars i{position:absolute;top:0;height:6px;min-width:4px;border-radius:3px;background:var(--surface-3)}
+.hr-strip-bars i.on{background:var(--label-2)}
+.hr-strip-ex{position:relative;height:34px}
+.hr-strip-b{position:absolute;top:0;transform:translateX(-4px);padding:0;border:0;background:none;cursor:pointer;border-radius:50%}
+.hr-strip-b .thumb{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 2px var(--surface)}
+.hr-strip-b.on{z-index:1}
+.hr-strip-b.on .thumb{box-shadow:0 0 0 2px var(--red)}

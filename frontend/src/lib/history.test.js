@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { nextTrainingDay, modeOf, isTimed, fmtSec, setLabel, defaultConfig, pickedExerciseConfig, buildSets, freestyleConfig, exLine, workoutVolume, bestWeightFor, bestWeightForEntry, completedRepsOf, metricRowsForEntry, effortOf, stepEffort, capEffort, isBw, isPerSide, sideReps, repStep, cascadeWeight, insertWarmupRow, makeWarmupAt, canBeWarmup, makeWorkAt, removeRowAt, removeLastSet, setSpanAt, workSetsDone, setsDone, setsDoneActive, setUnits, doneUnits, setUnitsTotal, pairAdjacent, unpairSuperset, supersetUnits, sessionSections, applyIntensifierPlan, pinnedNoteFor, exNoteFor, effectiveRoutineIds, effectiveRoutines, effectiveRoutineId, effectiveRoutine, lastEntryFor, entryExcluded, entryRoutineId, setsRepsOf, onlyGym } from './history.js'
+import { nextTrainingDay, modeOf, isTimed, fmtSec, setLabel, defaultConfig, pickedExerciseConfig, buildSets, freestyleConfig, exLine, workoutVolume, bestWeightFor, bestWeightForEntry, completedRepsOf, metricRowsForEntry, effortOf, stepEffort, capEffort, isBw, isPerSide, sideReps, repStep, cascadeWeight, insertWarmupRow, makeWarmupAt, canBeWarmup, makeWorkAt, removeRowAt, removeLastSet, setSpanAt, workSetsDone, setsDone, setsDoneActive, setUnits, doneUnits, setUnitsTotal, pairAdjacent, unpairSuperset, supersetUnits, sessionSections, applyIntensifierPlan, pinnedNoteFor, exNoteFor, effectiveRoutineIds, effectiveRoutines, effectiveRoutineId, effectiveRoutine, lastEntryFor, entryExcluded, entryRoutineId, setsRepsOf } from './history.js'
 import { makeSideSet, setSideField, toggleSide, WEIGHT_ORIGIN_MANUAL } from './workout-model.js'
 import { EXDB } from './exercises.js'
 import { todayISO, isoOf } from './format.js'
@@ -1560,19 +1560,14 @@ describe('switching a row between warm-up and work', () => {
     expect(makeWarmupAt(rows, 0)).toBe(rows)
   })
 
-  it('makeWarmupAt turns a drop or rest-pause row into a plain warm-up, its drops and bursts gone', () => {
+  it('makeWarmupAt leaves drop and rest-pause rows as they are', () => {
     const drop = [{ w: 60, r: 8, done: true }, { w: 100, r: 5, done: true, type: 'dropset', drops: [{ w: 80, r: 4 }] }]
-    expect(makeWarmupAt(drop, 1)).toEqual([{ w: 100, r: 5, done: true, phase: 'warmup', warmup: true }, drop[0]])
-    // The rest-pause row's own reps are the total over its bursts: the warm-up keeps the activation set.
-    const rp = [{ w: 60, r: 8, done: true }, { w: 100, r: 12, done: true, type: 'restpause', clusters: [{ r: 4, rest: 15 }, { r: 3, rest: 15 }] }]
-    expect(makeWarmupAt(rp, 1)).toEqual([{ w: 100, r: 5, done: true, phase: 'warmup', warmup: true }, rp[0]])
+    expect(makeWarmupAt(drop, 1)).toBe(drop)
+    const rp = [{ w: 60, r: 8, done: true }, { w: 100, r: 12, done: true, type: 'restpause', clusters: [{ r: 4, rest: 15 }] }]
+    expect(makeWarmupAt(rp, 1)).toBe(rp)
     const sideDrop = [{ w: 30, r: 6 }, { w: 30, r: 10, type: 'dropset', sides: { L: { w: 30, r: 5, type: 'dropset', drops: [{ w: 20, r: 4 }] }, R: { w: 30, r: 5 } } }]
-    const side = makeWarmupAt(sideDrop, 1)[0]
-    expect(side).toMatchObject({ phase: 'warmup', warmup: true, sides: { L: { w: 30, r: 5, done: false }, R: { w: 30, r: 5, done: false } } })
-    expect(side.type).toBeUndefined()
-    expect(side.sides.L.drops).toBeUndefined()
-    expect([canBeWarmup(drop[1]), canBeWarmup(rp[1]), canBeWarmup(sideDrop[1]), canBeWarmup(drop[0])]).toEqual([true, true, true, true])
-    expect(canBeWarmup(makeWarmupAt(drop, 1)[0])).toBe(false)
+    expect(makeWarmupAt(sideDrop, 1)).toBe(sideDrop)
+    expect([canBeWarmup(drop[1]), canBeWarmup(rp[1]), canBeWarmup(sideDrop[1]), canBeWarmup(drop[0])]).toEqual([false, false, false, true])
   })
 
   // #575: the set menu of a per-side exercise had no "Make it a warm-up set".
@@ -1615,28 +1610,5 @@ describe('timed per-side pairs come off as a pair', () => {
     expect(removeRowAt(pairs(3), 2).map(r => r.side + r.k)).toEqual(['L0', 'R0', 'L2', 'R2'])
     expect(removeRowAt(pairs(3), 3).map(r => r.side + r.k)).toEqual(['L0', 'R0', 'L2', 'R2'])
     expect(setSpanAt([{ sec: 30, side: 'L' }, { sec: 30 }], 0)).toEqual([0, 1])
-  })
-})
-
-// The Best chip is held against the gym (equipment profile) a session is lifted in.
-describe('onlyGym', () => {
-  const day = (equipId, w) => ({ ...(equipId ? { equipId } : {}), d: '2026-10-01', entries: [{ id: LIFT, sets: [{ w, r: 5, done: true }] }] })
-  const S = { workouts: [day('matrix', 100), day('giga', 80), day(null, 120)], exWeights: { [LIFT]: { w: 120 } } }
-
-  it('keeps only the sessions logged under that gym, and not the per-exercise confirmed weight', () => {
-    const H = onlyGym(S, 'giga')
-    expect(H.workouts.map(w => w.equipId)).toEqual(['giga'])
-    expect(H.exWeights).toEqual({})
-    expect(bestWeightFor(H, LIFT)).toBe(80)
-    expect(bestWeightFor(onlyGym(S, 'matrix'), LIFT)).toBe(100)
-  })
-
-  it('has nothing to show on the first session at a gym', () => {
-    expect(bestWeightFor(onlyGym(S, 'new-gym'), LIFT)).toBe(0)
-  })
-
-  it('is the whole history with no gym', () => {
-    expect(onlyGym(S, '')).toBe(S)
-    expect(bestWeightFor(onlyGym(S, ''), LIFT)).toBe(120)
   })
 })

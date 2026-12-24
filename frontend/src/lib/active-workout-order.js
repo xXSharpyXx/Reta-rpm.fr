@@ -79,3 +79,23 @@ export function moveActiveWorkoutEntry(active, index, direction) {
   active.entries.splice(0, active.entries.length, ...reorderedEntries)
   return { indices }
 }
+
+// The Reorder screen: the block (a lone exercise, or a whole superset) holding entry `index` goes
+// to the place of the block holding entry `toIndex`, the others shifting over. Returns the same
+// { indices } permutation as moveActiveWorkoutUnit (new position -> old index) so the caller
+// remaps its per-entry state the same way; null when there is nothing to move.
+export function moveActiveWorkoutUnitTo(active, index, toIndex) {
+  if (!active || !Array.isArray(active.entries)) return null
+  const units = supersetUnits(active.entries)
+  const source = units.findIndex(unit => unit.includes(index))
+  const target = units.findIndex(unit => unit.includes(toIndex))
+  if (source < 0 || target < 0 || source === target) return null
+  const selected = active.entries[active.cur]
+  const reordered = [...units]
+  const [block] = reordered.splice(source, 1)
+  reordered.splice(target, 0, block)
+  const indices = reordered.flat()
+  active.entries.splice(0, active.entries.length, ...indices.map(i => active.entries[i]))
+  active.cur = Math.max(0, active.entries.indexOf(selected))
+  return { indices }
+}

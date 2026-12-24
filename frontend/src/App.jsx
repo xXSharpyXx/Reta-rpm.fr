@@ -20,6 +20,7 @@ import { installEdgeSwipeBack, BACK_PREVIEW_EVENT } from './lib/edge-swipe-back.
 import { pageMotion } from './lib/page-motion.js'
 import { startWatchSync, bindWatchAppActions, patchSetIn } from './lib/watch-sync.js'
 import { stampWorkout } from './lib/sync-merge.js'
+import { mergeHeartRate } from './lib/health-read.js'
 import { logWeighIn } from './lib/bodyweight.js'
 import { startWidgetSync } from './lib/widgets.js'
 import { startLiveActivitySync } from './lib/live-activity.js'
@@ -45,6 +46,9 @@ import MobileOnboarding from './views/MobileOnboarding.jsx'
 import PermissionSteps from './views/PermissionSteps.jsx'
 import Home from './views/Home.jsx'
 import Plan from './views/Plan.jsx'
+import { resolveAppTheme } from './lib/app-themes.js'
+import { themeWelcomeSheet } from './components/ThemePicker.jsx'
+import { DEMO } from './lib/demo.js'
 import Workout from './views/Workout.jsx'
 
 // Screens most sessions never open (the Coach, the admin dashboard, photos, measurements, the
@@ -65,6 +69,7 @@ function lazyView(load) {
 const Admin = lazyView(() => import('./views/Admin.jsx'))
 const CoachChat = lazyView(() => import('./views/CoachChat.jsx'))
 const Measurements = lazyView(() => import('./views/Measurements.jsx'))
+const Body = lazyView(() => import('./views/Body.jsx'))
 const CoachIntake = lazyView(() => import('./views/CoachIntake.jsx'))
 const CoachSetup = lazyView(() => import('./views/CoachSetup.jsx'))
 const StructuralBalance = lazyView(() => import('./views/StructuralBalance.jsx'))
@@ -73,6 +78,7 @@ const ProgressPhotos = lazyView(() => import('./views/ProgressPhotos.jsx'))
 // only needs Home, and these are fetched right behind it the same way.
 const CheckIn = lazyView(() => import('./views/CheckIn.jsx'))
 const RoutineEdit = lazyView(() => import('./views/RoutineEdit.jsx'))
+const PerfBilan = lazyView(() => import('./views/PerfBilan.jsx'))
 const Stats = lazyView(() => import('./views/Stats.jsx'))
 const History = lazyView(() => import('./views/History.jsx'))
 const Library = lazyView(() => import('./views/Library.jsx'))
@@ -92,17 +98,17 @@ const scrollPositions = new Map()
 
 bindUI(useUI)   // lets the shared controls open sheets without importing the store at module scope
 
+// The look (lib/app-themes.js): data-theme is its light or dark base, data-skin the look itself.
 // theme === 'system' follows the OS/browser preference instead of a fixed choice.
-const resolveTheme = theme => theme === 'light' || theme === 'dark'
-  ? theme
-  : (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-
 function applyPrefs(theme, accent) {
   const de = document.documentElement
-  de.dataset.theme = resolveTheme(theme)
+  const { base, skin } = resolveAppTheme(theme, !!window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+  de.dataset.theme = base
+  if (skin) de.dataset.skin = skin
+  else delete de.dataset.skin
   applyAccent(de, accent, de.dataset.theme)
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.content = de.dataset.theme === 'light' ? '#f2f2f7' : '#000000'
+  if (meta) meta.content = (typeof getComputedStyle === 'function' && getComputedStyle(de).getPropertyValue('--bg').trim()) || (base === 'light' ? '#f2f2f7' : '#000000')
   if (MOBILE) setSystemBarsLight(de.dataset.theme === 'light')
 }
 
@@ -280,6 +286,9 @@ function Shell() {
   const authed = user || isGuest
   // The boot screen in index.html covers the start; it goes once there is something to show.
   useEffect(() => { if (ready || authed) hideBoot() }, [ready, authed])
+  // The first launch asks for a look, once, before anything else (components/ThemePicker.jsx).
+  const askTheme = !!(authed && ready && !needsMobileOnboarding && !permSteps && !inWorkout && !S.themePicked && !DEMO)
+  useEffect(() => { if (askTheme) themeWelcomeSheet() }, [askTheme])
   if (!ready && !authed) return (
     <div id="app">
       <div style={{ paddingTop: '44vh', display: 'flex', justifyContent: 'center', fontSize: 34, color: 'var(--label-3)' }}>
@@ -296,6 +305,7 @@ function Shell() {
       {S.checkIn !== false && <Route path="/checkin" element={<CheckIn />} />}
       <Route path="/plan" element={<Plan />} />
       <Route path="/plan/r/:id" element={<RoutineEdit />} />
+      <Route path="/plan/bilan" element={<PerfBilan />} />
       <Route path="/workout" element={<Workout />} />
       <Route path="/stats" element={<Stats />} />
       <Route path="/history" element={<History />} />
@@ -304,6 +314,7 @@ function Shell() {
       <Route path="/structural-balance" element={<StructuralBalance />} />
       <Route path="/progress-photos" element={<ProgressPhotos />} />
       <Route path="/measurements" element={<Measurements />} />
+      <Route path="/body" element={<Body />} />
       <Route path="/settings" element={<SettingsRoute />} />
       <Route path="/settings/:page" element={<SettingsRoute />} />
       {/* The Coach screens gate themselves on the instance config; the routes exist
@@ -334,7 +345,7 @@ function Shell() {
           would ride along with the page for the length of it. Decides for itself when to show —
           including on the sign-in screen, when the server has just ended the session. */}
       <SyncBanner />
-      {!noTabs && <TabBar onStart={startFlow} />}
+      {!noTabs && <TabBar />}
       <RestTimer />
       <Modals />
       <Toast />
@@ -386,8 +397,8 @@ export default function App() {
   }, [])
   // iOS: swipe from the left edge for the page's own back button (lib/edge-swipe-back.js)
   useEffect(() => installEdgeSwipeBack(), [])
-  // iPhone app with an Apple Watch: the running workout goes to the watch, its ticks come back
-  // (lib/watch-sync.js). Nothing at all on the web, on Android, or without a paired watch.
+  // Phone app with an Apple Watch or a Wear OS watch: the running workout goes to the watch, its
+  // ticks come back (lib/watch-sync.js). Nothing at all on the web, or without a paired watch.
   useEffect(() => {
     if (!MOBILE) return
     let stop = null, gone = false
@@ -404,6 +415,11 @@ export default function App() {
       patchSet: (where, fields, opts = {}) => useStore.getState().update(s => {
         patchSetIn(s, where, fields, stampWorkout, { ...opts, recount: w => { w.vol = workoutVolume(w) } })
       }),
+      // The Wear OS watch's rest buttons move the phone's rest, as its own +15 s and Skip do.
+      restAdd: sec => useUI.getState().addRest(sec),
+      restSkip: () => useUI.getState().stopRest(),
+      // The Wear OS watch's heart rate for a saved workout: per set and for the session.
+      mergeHr: (wid, samples) => useStore.getState().update(s => { mergeHeartRate(s, wid, samples, 'wear') }),
       // Ticks from the watch are the workout screen's to apply: it opens, and drains the queue.
       openWorkout: () => { if (!String(window.location.hash || '').startsWith('#/workout')) navToWorkout() },
     })

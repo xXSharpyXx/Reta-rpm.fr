@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
-import { decideBack, makeBackHandler, EXIT_WINDOW } from './back.js'
+import { decideBack, makeBackHandler, EXIT_WINDOW, pushBackLayer } from './back.js'
 
 // Back on Android has to serve three layers with one event: the sheet stack on top, the
 // page history under it, and — because a registered listener stops the plugin from ever
@@ -130,6 +130,18 @@ describe('back from a root tab', () => {
     expect(h.handler({ canGoBack: true })).toBe('exit')
     expect(h.calls.exit).toBe(1)
     expect(h.calls.back).toBe(0)
+  })
+
+  it('closes what is open over the page before arming the exit on a root tab', () => {
+    const h = harness()
+    h.setLocation({ pathname: '/home', key: 'home' })
+    let closed = 0
+    const pop = pushBackLayer(() => { closed++ })
+    expect(h.handler({ canGoBack: true })).toBe('layer')
+    expect(closed).toBe(1)
+    expect(h.calls.toasts).toHaveLength(0)
+    pop()
+    expect(h.handler({ canGoBack: true })).toBe('arm-exit')
   })
 
   it('requires a fresh exit warning after switching tabs, including a round trip', () => {

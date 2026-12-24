@@ -5,7 +5,7 @@ import { fmtSpeed } from './speed.js'
 import { hasIncline, inclineFrom } from './incline.js'
 import { isCardio, isHold, isOneLimb, isBodyweightEq, isAssisted, betterWeight } from './exercises.js'
 import { barWeightFor } from './bar.js'
-import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isFailureSet, isDropSet, isRestPauseSet, normalizeMode, completedVolumeOf, hasCompletedWork, nextDropWeight, splitBurstReps, makeSideSet, isSideSet, syncSideAggregate, WEIGHT_ORIGIN_MANUAL, dropsOf, clustersOf, plainSet } from './workout-model.js'
+import { phaseForSet, modeForSet, modeForEntry, isWarmupRow, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, normalizeMode, completedVolumeOf, hasCompletedWork, nextDropWeight, splitBurstReps, makeSideSet, isSideSet, syncSideAggregate, WEIGHT_ORIGIN_MANUAL, dropsOf, clustersOf } from './workout-model.js'
 import { backoffAt, backoffStepOf, backoffWeights } from './backoff.js'
 import { dbLoadOf, bellsIn, volumeFactor, historyAs, ownedFloor } from './dumbbells.js'
 const objectOf = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {}
@@ -476,17 +476,6 @@ export function bestWeightFor(S, exId, as) {
   }))
   return best
 }
-/**
- * The history as one gym saw it: only the workouts logged under that equipment profile (their
- * `equipId`, lib/equipment.js gymIdOf). A session from before the gym was written down, or from
- * another one, is not in it, and neither is the confirmed-weight shortcut (`exWeights`), which is
- * kept per exercise and not per gym. With no gym the history is returned as it is.
- */
-export function onlyGym(S, gymId) {
-  if (!gymId) return S
-  return { ...S, workouts: (S.workouts || []).filter(w => w?.equipId === gymId), exWeights: {} }
-}
-
 /**
  * The routines planned for a date, in merge order. Plural is the primary form now that a
  * weekday can hold several routines (`S.week[wd]` is `string[]`); the singular helpers below
@@ -1118,17 +1107,15 @@ export function insertWarmupRow(rows, mode, target, step = 2.5, floor = 0) {
 // warm-up (its weight, reps and tick kept; drops, bursts, sides and effort dropped, since a
 // warm-up has none) and moves to the end of the warm-ups, so it is numbered, rested and left out
 // of progression and records like any other warm-up. A row that is one already is left alone.
-// A drop set or a rest-pause row becomes one too, on a tap, with its drops or bursts gone (a
-// warm-up is one weight times one rep count): a set that was started as the wrong kind has to be
-// changeable from the same menu, not only by deleting its drops one by one first. The rest-pause
-// total goes back to the activation reps (plainSet). A per-side row
+// Only a straight set: a warm-up is one weight times one rep count, so a drop set would lose its
+// drops and a rest-pause row would add its bursts into one inflated rep count. A per-side row
 // (#575) stays per side, the way insertWarmupRow adds a warm-up to a unilateral exercise: each
 // side keeps its own weight, reps and tick, so it can be made a work set again with nothing lost.
-export const canBeWarmup = row => !!row && !isWarmupRow(row)
+export const canBeWarmup = row => !!row && !isWarmupRow(row) && !isDropSet(row) && !isRestPauseSet(row)
 
 export function makeWarmupAt(rows, i) {
-  if (!canBeWarmup(rows[i])) return rows
-  const src = plainSet(rows[i])
+  const src = rows[i]
+  if (!canBeWarmup(src)) return rows
   if (isSideSet(src)) {
     const side = v => ({ w: v.w || 0, r: v.r, done: !!v.done })
     const warm = syncSideAggregate({ phase: 'warmup', warmup: true, sides: { L: side(src.sides.L), R: side(src.sides.R) } })
@@ -1151,6 +1138,37 @@ const placeRow = (rows, i, row) => {
   const next = rows.filter((_, j) => j !== i)
   const firstWork = next.findIndex(x => !isWarmupRow(x))
   next.splice(firstWork === -1 ? next.length : firstWork, 0, row)
+  return next
+}
+
+/* ---------- set type (the W / 1 / F on a set's number) ---------- */
+// What the button in front of a set shows and its type sheet picks: 'warmup' (W), 'failure' (F,
+// a work set taken to failure) or 'normal' (its number).
+export const setTypeOf = row => (isWarmupRow(row) ? 'warmup' : isFailureSet(row) ? 'failure' : 'normal')
+
+/** Whether set i may become a warm-up: a reps set that can be one (no drops or bursts on it),
+ *  and never the last work set of the exercise. */
+export const canTypeWarmupAt = (rows, i, mode) =>
+  mode === 'reps' && canBeWarmup(rows[i]) && rows.some((x, j) => j !== i && !isWarmupRow(x))
+
+/** Set i turned into `type`, as a new array (the same one when nothing changes). Warm-ups stay
+ *  in front of the work sets, so a set that changes phase moves to the edge of the warm-ups, the
+ *  way "Make it a warm-up set" always did. A timed per-side pair is one set: both halves get the
+ *  failure mark. A warm-up never carries one. */
+export function setTypeAt(rows, i, type) {
+  const row = rows[i]
+  if (!row || setTypeOf(row) === type) return rows
+  if (type === 'warmup') return makeWarmupAt(rows, i)
+  let next = rows
+  let at = i
+  if (isWarmupRow(row)) {
+    next = makeWorkAt(rows, i)
+    at = next.filter(isWarmupRow).length // where placeRow put it: the first work set
+  }
+  const on = type === 'failure'
+  const [start, count] = setSpanAt(next, at)
+  next = next.slice()
+  for (let j = start; j < start + count; j++) if (isFailureSet(next[j]) !== on) next[j] = toggleFailure(next[j])
   return next
 }
 

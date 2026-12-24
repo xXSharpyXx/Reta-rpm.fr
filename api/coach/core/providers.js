@@ -30,7 +30,7 @@ export const HTTP_PROVIDERS = Object.freeze({
     defaultBase: 'https://generativelanguage.googleapis.com',
     // Stable and on the free tier, which is where the Discord setup guide sends people. The
     // 2.5 names are refused for keys made after Google retired them (#758).
-    defaultModel: 'gemini-3.8-flash',
+    defaultModel: 'gemini-3.5-flash',
     keyPlaceholder: 'AIza… or AQ.…'
   }),
   // Ollama, LM Studio, vLLM, OpenRouter, a corporate gateway: anything that serves the
