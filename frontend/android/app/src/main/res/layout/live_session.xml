@@ -15,9 +15,9 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:includeFontPadding="false"
-        android:maxLines="1"
+        android:maxLines="2"
         android:textColor="#FFFFFF"
-        android:textSize="22sp"
+        android:textSize="19sp"
         android:textStyle="bold" />
 
     <!-- Running: the system counts the rest down itself. -->

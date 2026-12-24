@@ -375,3 +375,12 @@ describe('+30 s from the lock screen', () => {
     expect(restAdd).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('loadLine', () => {
+  it('writes a pair of dumbbells as "2 × 20 kg", short enough for one notification line', () => {
+    const e = entry('0289', [], { target: { mode: 'reps', dbLoad: 'each' } })  // dumbbell bench press
+    const line = L.loadLine(S(null), e, set({ w: 20, r: 10 }))
+    expect(line).not.toContain('dumbbell')
+    expect(line).toBe('2 × 20 kg × 10 reps')
+  })
+})

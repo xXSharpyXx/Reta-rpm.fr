@@ -83,7 +83,7 @@ export function upcomingSets (S) {
 
 /**
  * The set to do, as the Android lock screen spells it: "60 kg × 8 reps", "+10 kg × 12 reps" or
- * "12 reps" for a bodyweight set, "20 kg per dumbbell × 10 reps", a hold's duration. Empty when the set has
+ * "12 reps" for a bodyweight set, "2 × 20 kg × 10 reps" for dumbbells, a hold's duration. Empty when the set has
  * nothing to say (the setLabel line stands in then).
  */
 export function loadLine (S, e, s) {
@@ -95,8 +95,9 @@ export function loadLine (S, e, s) {
   const r = Number(s?.r) || 0
   const cfg = { ...(e.target || {}), id: e.target?.id ?? e.id }
   if (isBw(cfg)) return w > 0 ? `+${fmtNum(w)} ${unit} × ${t('{0} reps', r)}` : t('{0} reps', r)
-  const bell = perBellOf(e) === 'each' ? ' ' + t('per dumbbell') : ''
-  return `${fmtNum(w)} ${unit}${bell} × ${t('{0} reps', r)}`
+  // "2 × 20 kg" says one bell of a pair without the words that pushed the reps off the card.
+  const pair = perBellOf(e) === 'each' ? '2 × ' : ''
+  return `${pair}${fmtNum(w)} ${unit} × ${t('{0} reps', r)}`
 }
 
 function setView (S, A, { entryIdx, setIdx, restAfter, unit }) {
