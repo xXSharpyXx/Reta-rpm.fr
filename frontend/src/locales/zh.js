@@ -2799,4 +2799,5 @@ export default {
   "Too easy": "太轻松",
   "Too hard": "太吃力",
   "What should I train today?": "今天我该练什么？",
+  '{0} for the other machines too?': '其他器械也用 {0}？',
 }

@@ -93,6 +93,15 @@ export function recordLog(S, exId, gym) {
   return (S.workouts || []).some(w => entriesOf(w, exId).some(didIt)) ? null : S
 }
 
+/**
+ * The other exercises of a session that could follow a machine just picked on `from`: done on a
+ * machine (`usesIt`), not on that one already, and with nothing ticked yet.
+ */
+export function machineFollowers(entries, from, gym, usesIt) {
+  const logged = x => x.done || x.sides?.L?.done || x.sides?.R?.done
+  return (entries || []).flatMap((e, i) => (i !== from && e && e.gym !== gym && usesIt(e) && !(e.sets || []).some(logged) ? [i] : []))
+}
+
 /** A machine name as it is kept: trimmed, one line, capped. Empty when there is nothing left. */
 export const cleanGymName = name => String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, GYM_NAME_MAX)
 

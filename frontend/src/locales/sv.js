@@ -2846,4 +2846,5 @@ export default {
   "Too easy": "För lätt",
   "Too hard": "För tungt",
   "What should I train today?": "Vad ska jag träna idag?",
+  '{0} for the other machines too?': '{0} även för de andra maskinerna?',
 }

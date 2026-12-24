@@ -45,7 +45,7 @@ import { glyphOf } from '../lib/glyphs.js'
 import { markAllSetsDone, sessionHistory } from '../lib/backfill.js'
 import { bindWatchActions, markDiscarded } from '../lib/watch-sync.js'
 import { bestSetFor } from '../lib/exercise-history.js'
-import { gymHistory, gymNameOf, machineRecords, usesMachine } from '../lib/gyms.js'
+import { gymHistory, gymNameOf, machineFollowers, machineRecords, usesMachine } from '../lib/gyms.js'
 import { editedRecord } from '../lib/session-edit.js'
 import WorkoutMediaSection from '../components/WorkoutMedia.jsx'
 import { isSimple } from '../lib/simple.js'
@@ -1454,10 +1454,21 @@ function ActiveWorkout() {
     const activeId = useStore.getState().S.active.id
     gymSheet({
       current: entry.gym || null, allowNone: !editing,
-      onPick: id => update(s => {
-        if (s.active?.id !== activeId || s.active.entries?.[idx]?.id !== entry.id) return
-        setEntryGym(s, idx, id)
-      }),
+      onPick: id => {
+        update(s => {
+          if (s.active?.id !== activeId || s.active.entries?.[idx]?.id !== entry.id) return
+          setEntryGym(s, idx, id)
+        })
+        if (!id || editing) return
+        // One tap for the whole visit: a different club means different machines all session.
+        const now = useStore.getState().S
+        const others = machineFollowers(now.active?.entries, idx, id, e => usesMachine(exOr(e.id)))
+        if (!others.length) return
+        useUI.getState().toast(t('{0} for the other machines too?', gymNameOf(now, id)), {
+          action: t('Apply'),
+          onAction: () => update(s => { if (s.active?.id === activeId) others.forEach(i => setEntryGym(s, i, id)) }),
+        })
+      },
     })
   }
   const blockProps = idx => ({

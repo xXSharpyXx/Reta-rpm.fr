@@ -2854,4 +2854,5 @@ export default {
   "Too easy": "سهل جداً",
   "Too hard": "صعب جداً",
   "What should I train today?": "ماذا أتمرن اليوم؟",
+  '{0} for the other machines too?': '{0} للأجهزة الأخرى أيضًا؟',
 }

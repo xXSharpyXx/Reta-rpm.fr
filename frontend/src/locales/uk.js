@@ -2796,4 +2796,5 @@ export default {
   "Too easy": "Надто легко",
   "Too hard": "Надто важко",
   "What should I train today?": "Що мені тренувати сьогодні?",
+  '{0} for the other machines too?': '{0} і для інших тренажерів?',
 }

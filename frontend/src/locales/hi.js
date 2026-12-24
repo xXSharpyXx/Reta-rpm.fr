@@ -2799,4 +2799,5 @@ export default {
   "Too easy": "बहुत आसान",
   "Too hard": "बहुत कठिन",
   "What should I train today?": "आज मुझे क्या ट्रेन करना चाहिए?",
+  '{0} for the other machines too?': 'बाकी मशीनों के लिए भी {0}?',
 }

@@ -2799,4 +2799,5 @@ export default {
   "Too easy": "너무 쉬움",
   "Too hard": "너무 힘듦",
   "What should I train today?": "오늘 무엇을 운동할까요?",
+  '{0} for the other machines too?': '다른 머신에도 {0} 적용할까요?',
 }

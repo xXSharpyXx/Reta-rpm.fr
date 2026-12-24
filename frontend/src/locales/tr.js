@@ -2799,4 +2799,5 @@ export default {
   "Too easy": "Çok kolay",
   "Too hard": "Çok zor",
   "What should I train today?": "Bugün ne çalışmalıyım?",
+  '{0} for the other machines too?': 'Diğer makineler için de {0}?',
 }

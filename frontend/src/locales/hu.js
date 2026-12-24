@@ -2802,4 +2802,5 @@ export default {
   "Too easy": "Túl könnyű",
   "Too hard": "Túl nehéz",
   "What should I train today?": "Mit eddzek ma?",
+  '{0} for the other machines too?': '{0} a többi géphez is?',
 }

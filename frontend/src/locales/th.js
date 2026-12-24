@@ -2810,4 +2810,5 @@ export default {
   "Too easy": "ง่ายเกินไป",
   "Too hard": "หนักเกินไป",
   "What should I train today?": "วันนี้ควรฝึกอะไรดี?",
+  '{0} for the other machines too?': 'ใช้ {0} กับเครื่องอื่นด้วยไหม',
 }

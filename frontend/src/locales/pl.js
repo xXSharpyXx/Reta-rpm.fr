@@ -2799,4 +2799,5 @@ export default {
   "Too easy": "Za łatwo",
   "Too hard": "Za ciężko",
   "What should I train today?": "Co dziś trenować?",
+  '{0} for the other machines too?': '{0} także dla pozostałych maszyn?',
 }

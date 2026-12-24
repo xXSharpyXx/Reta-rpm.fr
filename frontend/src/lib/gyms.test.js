@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { gymsOf, gymNameOf, entryGym, defaultGymFor, gymHistory, machineRecords, recordLog, cleanGymName, withGym, renamedGym, suggestedGyms, GYM_SUGGESTIONS, MAX_GYMS, GYM_NAME_MAX, usesMachine } from './gyms.js'
+import { gymsOf, gymNameOf, entryGym, defaultGymFor, gymHistory, machineRecords, recordLog, machineFollowers, cleanGymName, withGym, renamedGym, suggestedGyms, GYM_SUGGESTIONS, MAX_GYMS, GYM_NAME_MAX, usesMachine } from './gyms.js'
 import { lastEntryFor, bestWeightFor } from './history.js'
 
 const done = (w, r = 8) => ({ w, r, done: true })
@@ -83,6 +83,16 @@ describe('recordLog', () => {
   it('is the whole log with no machine, or for an exercise never done', () => {
     expect(recordLog(S, 'bench', null)).toBe(S)
     expect(recordLog(S, 'squat', 'tg')).toBe(S)
+  })
+})
+
+describe('machineFollowers', () => {
+  const rows = (id, gym, ticked = false) => ({ id, ...(gym ? { gym } : {}), sets: [{ w: 20, r: 5, done: ticked }] })
+  const usesIt = e => e.id !== 'curl'
+
+  it('lists the other machine exercises still untouched and elsewhere', () => {
+    const entries = [rows('press', 'tg'), rows('row'), rows('curl'), rows('fly', 'bf'), rows('leg', 'tg'), rows('pull', 'bf', true)]
+    expect(machineFollowers(entries, 0, 'tg', usesIt)).toEqual([1, 3])
   })
 })
 
